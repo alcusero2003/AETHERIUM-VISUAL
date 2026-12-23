@@ -34,7 +34,7 @@ La versión 0.2.0 integra los recursos del paquete visual histórico:
 - 15 ilustraciones PNG para fondos del menú.
 - 15 miniaturas PNG para previsualizar los fondos en la galería.
 - Selector de marcos y fondos con previsualización y desplazamiento.
-- El marco elegido se dibuja alrededor del retrato del jugador.
+- El marco elegido se muestra en el juego (HUD), arriba a la izquierda, con datos del jugador en vivo.
 - El fondo elegido se aplica al menú principal con una capa oscura para conservar la legibilidad.
 - Se conserva el modelo 3D del jugador, la cuadrícula desplazable de secciones y la conexión con CONTROL.
 

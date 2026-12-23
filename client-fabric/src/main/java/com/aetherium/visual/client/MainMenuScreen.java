@@ -4,7 +4,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
@@ -22,17 +21,6 @@ public final class MainMenuScreen extends Screen {
     private static final int CARD_HEIGHT = 76;
     private static final int GAP_X = 14;
     private static final int GAP_Y = 12;
-
-    // Medidas de cada marco, como fracción de su imagen:
-    // centro X, centro Y y radio (sobre el ancho) del retrato, inicio X del texto, centro Y de la 1.ª y 7.ª fila.
-    private static final float[][] FRAME_LAYOUT = {
-            {.26F, .59F, .15F, .50F, .503F, .823F}, {.31F, .58F, .18F, .58F, .461F, .843F},
-            {.31F, .60F, .18F, .57F, .438F, .838F}, {.28F, .59F, .17F, .54F, .440F, .837F},
-            {.29F, .54F, .15F, .55F, .440F, .815F}, {.29F, .59F, .16F, .53F, .510F, .866F},
-            {.28F, .59F, .165F, .53F, .477F, .864F}, {.27F, .57F, .18F, .54F, .435F, .861F},
-            {.29F, .45F, .19F, .60F, .315F, .799F}, {.28F, .43F, .19F, .59F, .288F, .771F},
-            {.28F, .44F, .18F, .56F, .287F, .755F}, {.26F, .43F, .17F, .58F, .260F, .715F}
-    };
 
     private record Entry(String id, String label, String description, String target) {}
 
@@ -94,7 +82,7 @@ public final class MainMenuScreen extends Screen {
         menuButtons.clear();
 
         margin = 0;
-        leftWidth = Math.max(230, Math.min(width * (VisualAppearance.frame < 0 ? 34 : 40) / 100, 520));
+        leftWidth = Math.max(230, Math.min(width * 34 / 100, 520));
         rightX = leftWidth;
         rightWidth = width - rightX;
 
@@ -201,54 +189,7 @@ public final class MainMenuScreen extends Screen {
     private void drawProfile(DrawContext context, int mouseX, int mouseY) {
         context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
                 leftWidth / 2, 22, GOLD);
-        if (VisualAppearance.frame < 0) drawPlainProfile(context, mouseX, mouseY);
-        else drawFramedProfile(context, mouseX, mouseY);
-    }
-
-    private void drawFramedProfile(DrawContext context, int mouseX, int mouseY) {
-        int index = VisualAppearance.frame;
-        float[] layout = FRAME_LAYOUT[index];
-        int sourceHeight = VisualAppearance.frameTextureHeight(index);
-        int frameWidth = leftWidth - 12;
-        int frameHeight = frameWidth * sourceHeight / 900;
-        if (frameHeight > height - 90) {
-            frameHeight = height - 90;
-            frameWidth = frameHeight * 900 / sourceHeight;
-        }
-        int frameX = (leftWidth - frameWidth) / 2;
-        int frameY = Math.max(40, (height - frameHeight) / 2 - 10);
-        context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(index),
-                frameX, frameY, 0.0F, 0.0F, frameWidth, frameHeight,
-                900, sourceHeight, 900, sourceHeight);
-
-        int centerX = frameX + Math.round(frameWidth * layout[0]);
-        int centerY = frameY + Math.round(frameHeight * layout[1]);
-        int radius = Math.round(frameWidth * layout[2]);
-        drawPlatform(context, centerX, centerY + radius * 3 / 4, radius * 3 / 4);
-        PortraitDecoration.draw(context, centerX, centerY, centerY - radius * 18 / 25, radius);
-        if (client != null && client.player != null) {
-            InventoryScreen.drawEntity(context, centerX - radius, centerY - radius,
-                    centerX + radius, centerY + radius, radius * 4 / 5,
-                    0.0625F, mouseX, mouseY, client.player);
-        }
-
-        // Orden de los iconos dibujados en los marcos; el 12 los tiene distintos.
-        String[] info = index == 11
-                ? new String[]{"Rango F", "Sin raza", "Sin clase", "Sin título", "Sin clan", "Sin pacto", "0 AC"}
-                : new String[]{"Rango F", "Sin título", "Sin clase", "Sin clan", "Sin pacto", "0 AC", "Sin raza"};
-        float step = (layout[5] - layout[4]) * frameHeight / 6.0F;
-        float scale = Math.max(0.6F, Math.min(1.5F, step / 11.0F));
-        float textX = frameX + frameWidth * layout[3];
-        for (int i = 0; i < info.length; i++) {
-            float textY = frameY + frameHeight * layout[4] + step * i - 4 * scale;
-            context.getMatrices().push();
-            context.getMatrices().translate(textX, textY, 0);
-            context.getMatrices().scale(scale, scale, 1);
-            context.drawTextWithShadow(textRenderer, info[i], 0, 0, PALE);
-            context.getMatrices().pop();
-        }
-        context.drawCenteredTextWithShadow(textRenderer, playerName(),
-                leftWidth / 2, Math.min(height - 16, frameY + frameHeight + 4), PALE);
+        drawPlainProfile(context, mouseX, mouseY);
     }
 
     private void drawPlainProfile(DrawContext context, int mouseX, int mouseY) {

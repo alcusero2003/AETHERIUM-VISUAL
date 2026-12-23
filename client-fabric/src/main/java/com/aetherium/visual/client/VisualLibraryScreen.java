@@ -134,7 +134,7 @@ public final class VisualLibraryScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         context.drawCenteredTextWithShadow(textRenderer, "BIBLIOTECA VISUAL",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
-        context.drawCenteredTextWithShadow(textRenderer, "Haz clic en una opción para aplicarla",
+        context.drawCenteredTextWithShadow(textRenderer, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
                 width / 2, panelTop + 23, 0xFFB8B5C9);
         String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda: ver más" : "");
         context.drawTextWithShadow(textRenderer, footer,
