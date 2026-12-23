@@ -37,3 +37,16 @@ gradle build
 ```
 
 Los artefactos se generan en los directorios `build/libs` de cada módulo.
+
+## Reconstrucción de la interfaz clásica
+
+La pantalla principal se está reconstruyendo con la composición anterior de AETHERIUM:
+- Panel del aventurero a la izquierda, con retrato en marco ornamental y datos de perfil compactos.
+- Área principal con las 16 secciones del menú en botones organizados en cuadrícula.
+- Cabecera AETHERIUM, lema del mundo y estado de sincronización de CONTROL.
+- El engranaje abre la Biblioteca Visual, separada del menú de juego.
+- Biblioteca Visual: categorías Temas, Marcos, Decoración y Fondos. La decoración del retrato se personaliza desde aquí.
+- Los cambios de tema, marco y ornamento actualizan la vista localmente; todavía falta persistencia de preferencias y sincronización de recursos desde CONTROL.
+- Las pantallas de sección son una navegación inicial; no representan todavía la integración funcional de cada plugin.
+
+**Recursos históricos:** el repositorio nuevo no contiene todavía el paquete anterior de imágenes (incluidas las 16 imágenes de estilos y el marco de retrato original). Esta reconstrucción reproduce la estructura y el lenguaje visual descritos, con elementos provisionales dibujados por código. No se reemplazaron ni se eliminaron recursos históricos; deben importarse desde el archivo original cuando esté disponible.
