@@ -24,7 +24,9 @@ El plugin [aetherium-control-mods_clients](https://github.com/yurizulag-pixel/ae
 
 El cliente ofrecerá un conjunto genérico de componentes y acciones registradas. Por eso CONTROL podrá agregar/quitar botones y secciones declarativas cuando usen capacidades ya soportadas. Una función que requiera código nuevo, un renderer especial o un protocolo incompatible sí necesitará actualizar el cliente.
 
-CONTROL no enviará código ejecutable ni comandos arbitrarios. Las acciones se validan en Paper y cada plugin conserva la autoridad sobre sus datos.
+CONTROL envía el manifiesto por el payload Fabric `aetherium:control`. El cliente procesa `ui.menus[player.main]` y dibuja los botones configurados, con fallback a las 16 secciones base si aún no recibió un manifiesto. La revisión recibida se muestra en el menú.
+
+CONTROL no enviará código ejecutable ni comandos arbitrarios. Las acciones se validan en Paper y cada plugin conserva la autoridad sobre sus datos. En esta primera etapa los botones dinámicos aparecen, pero sus pantallas y acciones de dominio todavía deben conectarse módulo por módulo. La descarga y visualización de imágenes dinámicas queda para la siguiente etapa.
 
 ## Compilar
 
