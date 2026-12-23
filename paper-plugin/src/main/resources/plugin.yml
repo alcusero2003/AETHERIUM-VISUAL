@@ -2,4 +2,13 @@ name: AETHERIUM-Visual
 version: 0.1.0
 main: com.aetherium.visual.paper.AetheriumVisualPlugin
 api-version: '1.21'
-description: Integración de servidor para AETHERIUM Visual.
+description: Interfaz de jugador y panel de administración de AETHERIUM.
+commands:
+  arquitecto:
+    description: Abre la autenticación del panel del Arquitecto.
+    usage: /arquitecto
+    permission: aetherium.arquitecto
+permissions:
+  aetherium.arquitecto:
+    description: Permite solicitar acceso al panel del Arquitecto.
+    default: op
