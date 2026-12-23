@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -13,8 +14,8 @@ public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
     private static final int PALE = 0xFFF0ECFA;
     private static final int MUTED = 0xFFB9B4CA;
-    private static final int PANEL = 0xFF101424;
-    private static final int INNER = 0xFF15182A;
+    private static final int PANEL = 0xE6101424;
+    private static final int INNER = 0xD915182A;
 
     private static final int GRID_TOP = 112;
     private static final int GRID_BOTTOM_GAP = 42;
@@ -131,8 +132,9 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Fondo opaco de pantalla completa: no deja ver el mundo por los bordes.
-        context.fill(0, 0, width, height, 0xFF090B15);
+        context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundTexture(),
+                0, 0, 0.0F, 0.0F, width, height, VisualAppearance.backgroundTextureWidth(), 540);
+        context.fill(0, 0, width, height, 0xA5090B15);
 
         drawPanel(context, 0, 0, leftWidth, height);
         drawPanel(context, rightX, 0, rightWidth, height);
@@ -144,42 +146,12 @@ public final class MainMenuScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
                 rightX + rightWidth / 2, 76, MUTED);
 
-        // Recorta el área desplazable para que los botones nunca invadan el encabezado o el pie.
         context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
         super.render(context, mouseX, mouseY, delta);
         context.disableScissor();
-        // El botón Cerrar se dibuja fuera del recorte del listado para que permanezca fijo.
         if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
-        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
-                leftWidth / 2, 22, GOLD);
-
-        if (client != null && client.player != null) {
-            int modelSize = Math.max(150, Math.min(height / 3, leftWidth - 72));
-            int centerX = leftWidth / 2;
-            int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
-            int modelTop = modelBottom - modelSize;
-            InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
-                    centerX + modelSize / 2, modelBottom, modelSize / 2,
-                    0.0F, 0.0F, 0.0F, client.player);
-            context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
-                    centerX, modelBottom + 8, PALE);
-        } else {
-            context.drawCenteredTextWithShadow(textRenderer, "Aventurero",
-                    leftWidth / 2, height / 3, PALE);
-        }
-
-        int modelSize = Math.max(150, Math.min(height / 3, leftWidth - 72));
-        int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
-        int infoY = modelBottom + 34;
-        String[] info = {"Raza  ·  Sin asignar", "Clase  ·  Sin asignar",
-                "Rango  ·  F", "Clan  ·  Ninguno", "Dinero  ·  0 AC",
-                "Título  ·  Ninguno", "Pacto  ·  Ninguno"};
-        int infoStep = height < 700 ? 16 : 19;
-        for (String line : info) {
-            context.drawTextWithShadow(textRenderer, line, 24, infoY, MUTED);
-            infoY += infoStep;
-        }
+        drawProfile(context);
 
         if (maxScroll > 0) {
             int trackX = gridRight - 5;
@@ -190,6 +162,72 @@ public final class MainMenuScreen extends Screen {
             int thumbY = trackTop + (trackHeight - thumbHeight) * scrollOffset / maxScroll;
             context.fill(trackX, trackTop, trackX + 3, trackBottom, 0x665D5875);
             context.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, GOLD);
+        }
+    }
+
+    private void drawProfile(DrawContext context) {
+        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
+                leftWidth / 2, 22, GOLD);
+
+        if (leftWidth >= 340 && height >= 600) {
+            int frameX = 8;
+            int availableWidth = leftWidth - 16;
+            int sourceHeight = VisualAppearance.frameTextureHeight(VisualAppearance.frame);
+            int frameWidth = availableWidth;
+            int frameHeight = frameWidth * sourceHeight / 900;
+            int availableHeight = height - 142;
+            if (frameHeight > availableHeight) {
+                frameHeight = availableHeight;
+                frameWidth = frameHeight * 900 / sourceHeight;
+                frameX = (leftWidth - frameWidth) / 2;
+            }
+            int frameY = 88;
+            context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(),
+                    frameX, frameY, 0.0F, 0.0F, frameWidth, frameHeight, 900, sourceHeight);
+
+            int avatarCenterX = frameX + frameWidth * 28 / 100;
+            int avatarCenterY = frameY + frameHeight * 52 / 100;
+            int avatarSize = Math.max(78, Math.min(142, frameWidth * 28 / 100));
+            if (client != null && client.player != null) {
+                InventoryScreen.drawEntity(context,
+                        avatarCenterX - avatarSize / 2, avatarCenterY - avatarSize / 2,
+                        avatarCenterX + avatarSize / 2, avatarCenterY + avatarSize / 2,
+                        avatarSize / 2, 0.0F, 0.0F, 0.0F, client.player);
+                context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
+                        avatarCenterX, frameY + frameHeight * 78 / 100, PALE);
+            } else {
+                context.drawCenteredTextWithShadow(textRenderer, "Aventurero",
+                        avatarCenterX, avatarCenterY, PALE);
+            }
+
+            String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
+                    "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
+            int infoX = frameX + frameWidth * 56 / 100;
+            int infoY = frameY + frameHeight * 37 / 100;
+            int step = Math.max(13, frameHeight * 5 / 100);
+            for (String line : info) {
+                context.drawTextWithShadow(textRenderer, line, infoX, infoY, MUTED);
+                infoY += step;
+            }
+        } else {
+            int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
+            int centerX = leftWidth / 2;
+            int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
+            int modelTop = modelBottom - modelSize;
+            if (client != null && client.player != null) {
+                InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
+                        centerX + modelSize / 2, modelBottom, modelSize / 2,
+                        0.0F, 0.0F, 0.0F, client.player);
+                context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
+                        centerX, modelBottom + 8, PALE);
+            }
+            int infoY = modelBottom + 34;
+            String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
+                    "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
+            for (String line : info) {
+                context.drawTextWithShadow(textRenderer, line, 16, infoY, MUTED);
+                infoY += 16;
+            }
         }
     }
 
