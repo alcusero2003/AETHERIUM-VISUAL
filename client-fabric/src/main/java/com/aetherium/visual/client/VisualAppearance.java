@@ -110,6 +110,18 @@ public final class VisualAppearance {
 
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
     public static void drawBackground(DrawContext context, int width, int height) {
+        DynamicAssetManager.TextureRef remote = DynamicAssetManager.texture(DynamicUiConfig.backgroundAsset());
+        if (remote != null) {
+            int textureWidth = remote.width();
+            int textureHeight = remote.height();
+            float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
+            int regionWidth = Math.min(textureWidth, Math.round(width / scale));
+            int regionHeight = Math.min(textureHeight, Math.round(height / scale));
+            context.drawTexture(RenderLayer::getGuiTextured, remote.identifier(), 0, 0,
+                    (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
+                    width, height, regionWidth, regionHeight, textureWidth, textureHeight);
+            return;
+        }
         int textureWidth = backgroundTextureWidth();
         int textureHeight = 540;
         float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
