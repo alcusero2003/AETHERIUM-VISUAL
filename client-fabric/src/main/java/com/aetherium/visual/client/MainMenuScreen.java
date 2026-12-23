@@ -6,6 +6,7 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,15 +14,25 @@ import java.util.List;
 public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
     private static final int PALE = 0xFFF0ECFA;
-    private static final int MUTED = 0xFFB9B4CA;
-    private static final int PANEL = 0xE6101424;
-    private static final int INNER = 0xD915182A;
+    private static final int PANEL = 0x66101424;
+    private static final int INNER = 0x4D15182A;
 
     private static final int GRID_TOP = 112;
     private static final int GRID_BOTTOM_GAP = 42;
     private static final int CARD_HEIGHT = 76;
     private static final int GAP_X = 14;
     private static final int GAP_Y = 12;
+
+    // Medidas de cada marco, como fracción de su imagen:
+    // centro X, centro Y y radio (sobre el ancho) del retrato, inicio X del texto, centro Y de la 1.ª y 7.ª fila.
+    private static final float[][] FRAME_LAYOUT = {
+            {.26F, .59F, .15F, .50F, .503F, .823F}, {.31F, .58F, .18F, .58F, .461F, .843F},
+            {.31F, .60F, .18F, .57F, .438F, .838F}, {.28F, .59F, .17F, .54F, .440F, .837F},
+            {.29F, .54F, .15F, .55F, .440F, .815F}, {.29F, .59F, .16F, .53F, .510F, .866F},
+            {.28F, .59F, .165F, .53F, .477F, .864F}, {.27F, .57F, .18F, .54F, .435F, .861F},
+            {.29F, .45F, .19F, .60F, .315F, .799F}, {.28F, .43F, .19F, .59F, .288F, .771F},
+            {.28F, .44F, .18F, .56F, .287F, .755F}, {.26F, .43F, .17F, .58F, .260F, .715F}
+    };
 
     private record Entry(String id, String label, String description, String target) {}
 
@@ -68,7 +79,7 @@ public final class MainMenuScreen extends Screen {
         menuButtons.clear();
 
         margin = 0;
-        leftWidth = Math.max(230, Math.min(width * 34 / 100, 520));
+        leftWidth = Math.max(230, Math.min(width * (VisualAppearance.frame < 0 ? 34 : 40) / 100, 520));
         rightX = leftWidth;
         rightWidth = width - rightX;
 
@@ -96,6 +107,7 @@ public final class MainMenuScreen extends Screen {
                             client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
                         }
                     }).dimensions(x, y, cardWidth, CARD_HEIGHT).build();
+            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
             menuButtons.add(button);
             addDrawableChild(button);
         }
@@ -113,6 +125,7 @@ public final class MainMenuScreen extends Screen {
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
             button.setX(x);
             button.setY(y);
+            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
         }
     }
 
@@ -131,27 +144,31 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundTexture(),
-                0, 0, 0.0F, 0.0F, width, height, VisualAppearance.backgroundTextureWidth(), 540);
-        context.fill(0, 0, width, height, 0xA5090B15);
-
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // Sin desenfoque: el fondo elegido debe verse nítido detrás de paneles translúcidos.
+        VisualAppearance.drawBackground(context, width, height);
+        context.fill(0, 0, width, height, 0x33090B15);
         drawPanel(context, 0, 0, leftWidth, height);
         drawPanel(context, rightX, 0, rightWidth, height);
+    }
+
+    @Override
+    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+        renderBackground(context, mouseX, mouseY, delta);
 
         context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻",
                 rightX + rightWidth / 2, 20, 0xFFE8D8FF);
         context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
                 rightX + rightWidth / 2, 45, GOLD);
         context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
-                rightX + rightWidth / 2, 76, MUTED);
+                rightX + rightWidth / 2, 76, PALE);
 
         context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
-        super.render(context, mouseX, mouseY, delta);
+        for (ButtonWidget button : menuButtons) button.render(context, mouseX, mouseY, delta);
         context.disableScissor();
         if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
-        drawProfile(context);
+        drawProfile(context, mouseX, mouseY);
 
         if (maxScroll > 0) {
             int trackX = gridRight - 5;
@@ -165,69 +182,112 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private void drawProfile(DrawContext context) {
+    private void drawProfile(DrawContext context, int mouseX, int mouseY) {
         context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
                 leftWidth / 2, 22, GOLD);
+        if (VisualAppearance.frame < 0) drawPlainProfile(context, mouseX, mouseY);
+        else drawFramedProfile(context, mouseX, mouseY);
+    }
 
-        if (leftWidth >= 340 && height >= 600) {
-            int frameX = 8;
-            int availableWidth = leftWidth - 16;
-            int sourceHeight = VisualAppearance.frameTextureHeight(VisualAppearance.frame);
-            int frameWidth = availableWidth;
-            int frameHeight = frameWidth * sourceHeight / 900;
-            int availableHeight = height - 142;
-            if (frameHeight > availableHeight) {
-                frameHeight = availableHeight;
-                frameWidth = frameHeight * 900 / sourceHeight;
-                frameX = (leftWidth - frameWidth) / 2;
-            }
-            int frameY = 88;
-            context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(),
-                    frameX, frameY, 0.0F, 0.0F, frameWidth, frameHeight, 900, sourceHeight);
+    private void drawFramedProfile(DrawContext context, int mouseX, int mouseY) {
+        int index = VisualAppearance.frame;
+        float[] layout = FRAME_LAYOUT[index];
+        int sourceHeight = VisualAppearance.frameTextureHeight(index);
+        int frameWidth = leftWidth - 12;
+        int frameHeight = frameWidth * sourceHeight / 900;
+        if (frameHeight > height - 90) {
+            frameHeight = height - 90;
+            frameWidth = frameHeight * 900 / sourceHeight;
+        }
+        int frameX = (leftWidth - frameWidth) / 2;
+        int frameY = Math.max(40, (height - frameHeight) / 2 - 10);
+        context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(index),
+                frameX, frameY, 0.0F, 0.0F, frameWidth, frameHeight,
+                900, sourceHeight, 900, sourceHeight);
 
-            int avatarCenterX = frameX + frameWidth * 28 / 100;
-            int avatarCenterY = frameY + frameHeight * 52 / 100;
-            int avatarSize = Math.max(78, Math.min(142, frameWidth * 28 / 100));
-            if (client != null && client.player != null) {
-                InventoryScreen.drawEntity(context,
-                        avatarCenterX - avatarSize / 2, avatarCenterY - avatarSize / 2,
-                        avatarCenterX + avatarSize / 2, avatarCenterY + avatarSize / 2,
-                        avatarSize / 2, 0.0F, 0.0F, 0.0F, client.player);
-                context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
-                        avatarCenterX, frameY + frameHeight * 78 / 100, PALE);
-            } else {
-                context.drawCenteredTextWithShadow(textRenderer, "Aventurero",
-                        avatarCenterX, avatarCenterY, PALE);
-            }
+        int centerX = frameX + Math.round(frameWidth * layout[0]);
+        int centerY = frameY + Math.round(frameHeight * layout[1]);
+        int radius = Math.round(frameWidth * layout[2]);
+        drawPlatform(context, centerX, centerY + radius * 3 / 4, radius * 3 / 4);
+        if (client != null && client.player != null) {
+            InventoryScreen.drawEntity(context, centerX - radius, centerY - radius,
+                    centerX + radius, centerY + radius, radius * 4 / 5,
+                    0.0625F, mouseX, mouseY, client.player);
+        }
 
-            String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
-                    "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
-            int infoX = frameX + frameWidth * 56 / 100;
-            int infoY = frameY + frameHeight * 37 / 100;
-            int step = Math.max(13, frameHeight * 5 / 100);
-            for (String line : info) {
-                context.drawTextWithShadow(textRenderer, line, infoX, infoY, MUTED);
-                infoY += step;
+        // Orden de los iconos dibujados en los marcos; el 12 los tiene distintos.
+        String[] info = index == 11
+                ? new String[]{"Rango F", "Sin raza", "Sin clase", "Sin título", "Sin clan", "Sin pacto", "0 AC"}
+                : new String[]{"Rango F", "Sin título", "Sin clase", "Sin clan", "Sin pacto", "0 AC", "Sin raza"};
+        float step = (layout[5] - layout[4]) * frameHeight / 6.0F;
+        float scale = Math.max(0.6F, Math.min(1.5F, step / 11.0F));
+        float textX = frameX + frameWidth * layout[3];
+        for (int i = 0; i < info.length; i++) {
+            float textY = frameY + frameHeight * layout[4] + step * i - 4 * scale;
+            context.getMatrices().push();
+            context.getMatrices().translate(textX, textY, 0);
+            context.getMatrices().scale(scale, scale, 1);
+            context.drawTextWithShadow(textRenderer, info[i], 0, 0, PALE);
+            context.getMatrices().pop();
+        }
+        context.drawCenteredTextWithShadow(textRenderer, playerName(),
+                leftWidth / 2, Math.min(height - 16, frameY + frameHeight + 4), PALE);
+    }
+
+    private void drawPlainProfile(DrawContext context, int mouseX, int mouseY) {
+        int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
+        int centerX = leftWidth / 2;
+        int modelBottom = Math.min(height - 150, Math.max(modelSize + 46, height * 48 / 100));
+        int modelTop = modelBottom - modelSize;
+        drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
+        if (client != null && client.player != null) {
+            InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
+                    centerX + modelSize / 2, modelBottom, modelSize / 2,
+                    0.0625F, mouseX, mouseY, client.player);
+        }
+        context.drawCenteredTextWithShadow(textRenderer, playerName(), centerX, modelBottom + 12, PALE);
+
+        int infoY = modelBottom + 30;
+        int step = Math.max(10, Math.min(16, (height - infoY - 8) / 7));
+        String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
+                "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
+        for (String line : info) {
+            context.drawTextWithShadow(textRenderer, line, 16, infoY, PALE);
+            infoY += step;
+        }
+    }
+
+    private String playerName() {
+        return client != null && client.player != null ? client.player.getName().getString() : "Aventurero";
+    }
+
+    /** Plataforma luminosa con partículas doradas bajo el personaje. */
+    private void drawPlatform(DrawContext context, int centerX, int centerY, int radius) {
+        double time = Util.getMeasuringTimeMs() / 1000.0;
+        int rgb = VisualAppearance.accent() & 0x00FFFFFF;
+        int pulse = (int) (10 * Math.sin(time * 2.0));
+
+        // Elipses superpuestas: cada capa más pequeña y más opaca.
+        for (int layer = 0; layer < 4; layer++) {
+            int layerWidth = radius - layer * radius / 5;
+            int layerHeight = Math.max(2, radius / 6 - layer * radius / 30);
+            int color = ((24 + layer * 20 + pulse) << 24) | rgb;
+            for (int dy = -layerHeight; dy <= layerHeight; dy++) {
+                double ratio = dy / (double) (layerHeight + 1);
+                int half = (int) (layerWidth * Math.sqrt(1.0 - ratio * ratio));
+                context.fill(centerX - half, centerY + dy, centerX + half, centerY + dy + 1, color);
             }
-        } else {
-            int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
-            int centerX = leftWidth / 2;
-            int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
-            int modelTop = modelBottom - modelSize;
-            if (client != null && client.player != null) {
-                InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
-                        centerX + modelSize / 2, modelBottom, modelSize / 2,
-                        0.0F, 0.0F, 0.0F, client.player);
-                context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
-                        centerX, modelBottom + 8, PALE);
-            }
-            int infoY = modelBottom + 34;
-            String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
-                    "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
-            for (String line : info) {
-                context.drawTextWithShadow(textRenderer, line, 16, infoY, MUTED);
-                infoY += 16;
-            }
+        }
+
+        // Partículas que orbitan la plataforma y suben suavemente.
+        for (int i = 0; i < 14; i++) {
+            double angle = time * 0.5 + i * (Math.PI * 2.0 / 14);
+            double rise = (time * 0.35 + i * 0.37) % 1.0;
+            int x = centerX + (int) (Math.cos(angle) * radius * (i % 3 == 0 ? 0.8 : 1.1));
+            int y = centerY + (int) (Math.sin(angle) * radius / 5.0) - (int) (rise * radius / 2.0);
+            int alpha = (int) (230 * (1.0 - rise)) + 25;
+            int size = i % 4 == 0 ? 3 : 2;
+            context.fill(x, y, x + size, y + size, (alpha << 24) | 0xF2CF7A);
         }
     }
 

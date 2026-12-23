@@ -2,20 +2,25 @@ package com.aetherium.visual.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 
 public final class VisualLibraryScreen extends Screen {
+    private static final int GAP = 8;
+
     private final Screen parent;
-    private String category = "Temas";
-    private int scrollOffset;
-    private int viewportTop;
-    private int viewportBottom;
+    private String category = "Fondos";
+    private int scrollRow;
+    private int maxScrollRow;
     private int panelLeft;
     private int panelWidth;
-    private int cardWidth;
-    private int maxScroll;
+    private int panelTop;
+    private int panelHeight;
+    private int viewportTop;
+    private int viewportBottom;
 
     private static final String[] THEMES = {"Imperial", "Celestial", "Arcano", "Naturaleza", "Infernal"};
     private static final String[] DECORATIONS = {"Ornamento astral", "Corona", "Constelación", "Laurel", "Sin decoración"};
@@ -27,77 +32,71 @@ public final class VisualLibraryScreen extends Screen {
 
     @Override
     protected void init() {
-        clearChildren();
-        panelWidth = Math.min(width - 36, 760);
+        panelWidth = Math.min(width - 24, 760);
         panelLeft = (width - panelWidth) / 2;
-        int top = Math.max(16, (height - 430) / 2);
+        panelHeight = Math.min(height - 16, 440);
+        panelTop = (height - panelHeight) / 2;
+        viewportTop = panelTop + 64;
+        viewportBottom = panelTop + panelHeight - 34;
+
         String[] categories = {"Temas", "Marcos", "Decoración", "Fondos"};
-        int tabWidth = Math.min(108, (panelWidth - 36) / 4);
+        int tabWidth = Math.min(120, (panelWidth - 31) / 4);
+        int tabsLeft = width / 2 - (tabWidth * 4 + 15) / 2;
         for (int i = 0; i < categories.length; i++) {
             String value = categories[i];
-            addDrawableChild(ButtonWidget.builder(Text.literal(value), b -> {
+            ButtonWidget tab = ButtonWidget.builder(Text.literal(value), b -> {
                 category = value;
-                scrollOffset = 0;
+                scrollRow = 0;
                 clearAndInit();
-            }).dimensions(panelLeft + 14 + i * (tabWidth + 5), top + 46, tabWidth, 22).build());
+            }).dimensions(tabsLeft + i * (tabWidth + 5), panelTop + 36, tabWidth, 20).build();
+            tab.active = !value.equals(category);
+            addDrawableChild(tab);
         }
 
-        viewportTop = top + 92;
-        viewportBottom = top + 326;
-        cardWidth = (panelWidth - 48) / 2;
-        String[] values = choices();
-        int rows = (values.length + 1) / 2;
-        int contentHeight = rows * 62;
-        maxScroll = Math.max(0, contentHeight - (viewportBottom - viewportTop));
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
-
-        for (int i = 0; i < values.length; i++) {
-            int row = i / 2;
-            int column = i % 2;
-            int x = panelLeft + 16 + column * (cardWidth + 12);
-            int y = viewportTop + row * 62 - scrollOffset;
-            if (y + 54 < viewportTop || y > viewportBottom) continue;
-            final int index = i;
-            if (hasImageChoices()) {
-                addDrawableChild(ButtonWidget.builder(Text.literal(values[i]), b -> {
-                    select(index);
-                    clearAndInit();
-                }).dimensions(x + 88, y, cardWidth - 88, 52).build());
-            } else {
-                addDrawableChild(ButtonWidget.builder(Text.literal("✧  " + values[i]), b -> {
-                    select(index);
-                    clearAndInit();
-                }).dimensions(x, y, cardWidth, 36).build());
-            }
-        }
+        if (hasImageChoices()) addImageGrid();
+        else addTextGrid();
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Volver al menú"), b -> client.setScreen(parent))
-                .dimensions(panelLeft + panelWidth - 142, top + 386, 128, 24).build());
+                .dimensions(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
+    }
+
+    /** Cuadrícula donde cada botón es la propia imagen que aplica. */
+    private void addImageGrid() {
+        boolean frames = category.equals("Marcos");
+        int innerWidth = panelWidth - 24;
+        int columns = Math.max(2, (innerWidth + GAP) / 124);
+        int cellWidth = (innerWidth - (columns - 1) * GAP) / columns;
+        int cellHeight = frames ? cellWidth * 2 / 3 : cellWidth * 9 / 16;
+        // Las casillas de "Marcos" incluyen la opción "Sin marco" (índice -1).
+        int count = frames ? 13 : VisualAppearance.backgroundCount();
+        int visibleRows = Math.max(1, (viewportBottom - viewportTop + GAP) / (cellHeight + GAP));
+        maxScrollRow = Math.max(0, (count + columns - 1) / columns - visibleRows);
+        scrollRow = Math.max(0, Math.min(scrollRow, maxScrollRow));
+
+        for (int i = scrollRow * columns; i < Math.min(count, (scrollRow + visibleRows) * columns); i++) {
+            int x = panelLeft + 12 + (i % columns) * (cellWidth + GAP);
+            int y = viewportTop + (i / columns - scrollRow) * (cellHeight + GAP);
+            addDrawableChild(new ImageChoice(x, y, cellWidth, cellHeight, frames ? i - 1 : i, frames));
+        }
+    }
+
+    private void addTextGrid() {
+        maxScrollRow = 0;
+        String[] values = category.equals("Temas") ? THEMES : DECORATIONS;
+        int cardWidth = (panelWidth - 36) / 2;
+        for (int i = 0; i < values.length; i++) {
+            final int index = i;
+            addDrawableChild(ButtonWidget.builder(Text.literal("✧  " + values[i]), b -> {
+                if (category.equals("Temas")) VisualAppearance.theme = index;
+                else VisualAppearance.portraitDecoration = index;
+                clearAndInit();
+            }).dimensions(panelLeft + 12 + (i % 2) * (cardWidth + 12), viewportTop + (i / 2) * 32,
+                    cardWidth, 26).build());
+        }
     }
 
     private boolean hasImageChoices() {
         return category.equals("Marcos") || category.equals("Fondos");
-    }
-
-    private String[] choices() {
-        return switch (category) {
-            case "Marcos" -> new String[]{
-                    "Marco 01", "Marco 02", "Marco 03", "Marco 04", "Marco 05", "Marco 06",
-                    "Marco 07", "Marco 08", "Marco 09", "Marco 10", "Marco 11", "Marco 12"
-            };
-            case "Decoración" -> DECORATIONS;
-            case "Fondos" -> VisualAppearance.backgroundNames();
-            default -> THEMES;
-        };
-    }
-
-    private void select(int index) {
-        switch (category) {
-            case "Marcos" -> VisualAppearance.frame = index;
-            case "Decoración" -> VisualAppearance.portraitDecoration = index;
-            case "Fondos" -> VisualAppearance.background = index;
-            default -> VisualAppearance.theme = index;
-        }
     }
 
     private String selected() {
@@ -109,72 +108,87 @@ public final class VisualLibraryScreen extends Screen {
         };
     }
 
-    private void drawImageChoices(DrawContext context) {
-        if (!hasImageChoices()) return;
-        String[] values = choices();
-        for (int i = 0; i < values.length; i++) {
-            int row = i / 2;
-            int column = i % 2;
-            int x = panelLeft + 16 + column * (cardWidth + 12);
-            int y = viewportTop + row * 62 - scrollOffset;
-            if (y + 54 < viewportTop || y > viewportBottom) continue;
-
-            if (category.equals("Marcos")) {
-                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(i),
-                        x, y, 0.0F, 0.0F, 82, 52, 900, VisualAppearance.frameTextureHeight(i));
-                if (VisualAppearance.frame == i) drawSelectionBorder(context, x, y, 82, 52);
-            } else {
-                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundThumbnail(i),
-                        x, y, 0.0F, 0.0F, 82, 52, 192, 108);
-                if (VisualAppearance.background == i) drawSelectionBorder(context, x, y, 82, 52);
-            }
-        }
-    }
-
-    private void drawSelectionBorder(DrawContext context, int x, int y, int w, int h) {
-        int color = VisualAppearance.accent();
-        context.fill(x, y, x + w, y + 2, color);
-        context.fill(x, y + h - 2, x + w, y + h, color);
-        context.fill(x, y, x + 2, y + h, color);
-        context.fill(x + w - 2, y, x + w, y + h, color);
-    }
-
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (mouseX >= panelLeft && mouseX <= panelLeft + panelWidth
-                && mouseY >= viewportTop && mouseY <= viewportBottom && maxScroll > 0) {
-            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 62));
-            if (next != scrollOffset) {
-                scrollOffset = next;
-                clearAndInit();
-                return true;
-            }
+        int next = Math.max(0, Math.min(maxScrollRow, scrollRow - (int) Math.signum(verticalAmount)));
+        if (next != scrollRow) {
+            scrollRow = next;
+            clearAndInit();
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
+    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+        // El fondo elegido se ve detrás del panel como vista previa inmediata.
+        VisualAppearance.drawBackground(context, width, height);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xB3101426);
+        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, VisualAppearance.accent());
+        context.fill(panelLeft, panelTop + panelHeight - 2, panelLeft + panelWidth, panelTop + panelHeight, 0xFF5D5274);
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        int top = Math.max(16, (height - 430) / 2);
-        context.fill(panelLeft, top, panelLeft + panelWidth, top + 420, 0xEE101426);
-        context.fill(panelLeft, top, panelLeft + panelWidth, top + 2, VisualAppearance.accent());
-        context.fill(panelLeft, top + 418, panelLeft + panelWidth, top + 420, 0xFF5D5274);
-        context.drawCenteredTextWithShadow(textRenderer, "BIBLIOTECA VISUAL",
-                width / 2, top + 16, 0xFFE9D9FF);
-        context.drawCenteredTextWithShadow(textRenderer, "Temas, marcos originales y fondos recuperados",
-                width / 2, top + 32, 0xFFB8B5C9);
-        context.drawTextWithShadow(textRenderer, "Categoría: " + category,
-                panelLeft + 18, top + 78, VisualAppearance.accent());
-        drawImageChoices(context);
-        context.drawTextWithShadow(textRenderer, "Seleccionado: " + selected(),
-                panelLeft + 18, top + 350, 0xFFE0C27A);
-        if (maxScroll > 0) {
-            context.drawTextWithShadow(textRenderer, "Rueda del ratón para ver más",
-                    panelLeft + 18, top + 390, 0xFF88899B);
-        }
         super.render(context, mouseX, mouseY, delta);
+        context.drawCenteredTextWithShadow(textRenderer, "BIBLIOTECA VISUAL",
+                width / 2, panelTop + 10, 0xFFE9D9FF);
+        context.drawCenteredTextWithShadow(textRenderer, "Haz clic en una opción para aplicarla",
+                width / 2, panelTop + 23, 0xFFB8B5C9);
+        String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda: ver más" : "");
+        context.drawTextWithShadow(textRenderer, footer,
+                panelLeft + 12, panelTop + panelHeight - 22, 0xFFE0C27A);
     }
 
     @Override public boolean shouldPause() { return false; }
+
+    private final class ImageChoice extends PressableWidget {
+        private final int index;
+        private final boolean frame;
+
+        ImageChoice(int x, int y, int width, int height, int index, boolean frame) {
+            super(x, y, width, height, Text.literal(!frame
+                    ? VisualAppearance.backgroundName(index)
+                    : index < 0 ? "Sin marco" : String.format("Marco %02d", index + 1)));
+            this.index = index;
+            this.frame = frame;
+        }
+
+        @Override
+        public void onPress() {
+            if (frame) VisualAppearance.frame = index;
+            else VisualAppearance.background = index;
+        }
+
+        @Override
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+            int x = getX();
+            int y = getY();
+            context.fill(x, y, x + width, y + height, 0xCC0B0D18);
+            if (!frame) {
+                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundThumbnail(index),
+                        x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
+            } else if (index >= 0) {
+                int sourceHeight = VisualAppearance.frameTextureHeight(index);
+                int drawHeight = Math.min(height, width * sourceHeight / 900);
+                int drawWidth = drawHeight * 900 / sourceHeight;
+                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(index),
+                        x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, 0.0F, 0.0F,
+                        drawWidth, drawHeight, 900, sourceHeight, 900, sourceHeight);
+            } else {
+                context.drawCenteredTextWithShadow(textRenderer, "Sin marco",
+                        x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
+            }
+            boolean current = index == (frame ? VisualAppearance.frame : VisualAppearance.background);
+            if (current || isSelected()) {
+                context.drawBorder(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
+                if (current) context.drawBorder(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
+            }
+        }
+
+        @Override
+        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+            appendDefaultNarrations(builder);
+        }
+    }
 }

@@ -1,10 +1,12 @@
 package com.aetherium.visual.client;
 
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.util.Identifier;
 
 public final class VisualAppearance {
     public static volatile int theme = 0;
-    public static volatile int frame = 0;
+    public static volatile int frame = -1; // -1 = sin marco
     public static volatile int portraitDecoration = 0;
     public static volatile int background = 0;
 
@@ -50,7 +52,7 @@ public final class VisualAppearance {
     }
 
     public static String frameName() {
-        return String.format("Marco %02d", Math.max(1, Math.min(frame + 1, 12)));
+        return frame < 0 ? "Sin marco" : String.format("Marco %02d", Math.min(frame + 1, 12));
     }
 
     public static String decorationName() {
@@ -94,15 +96,27 @@ public final class VisualAppearance {
 
     public static Identifier backgroundTexture(int index) {
         String id = BACKGROUND_IDS[Math.max(0, Math.min(index, BACKGROUND_IDS.length - 1))];
-        return Identifier.of("aetherium", "textures/gui/characters/" + id + ".jpg");
+        return Identifier.of("aetherium", "textures/gui/characters/" + id + ".png");
     }
 
     public static Identifier backgroundThumbnail(int index) {
         String id = BACKGROUND_IDS[Math.max(0, Math.min(index, BACKGROUND_IDS.length - 1))];
-        return Identifier.of("aetherium", "textures/gui/thumbs/" + id + ".jpg");
+        return Identifier.of("aetherium", "textures/gui/thumbs/" + id + ".png");
     }
 
     public static int backgroundTextureWidth() {
         return BACKGROUND_WIDTHS[Math.max(0, Math.min(background, BACKGROUND_WIDTHS.length - 1))];
+    }
+
+    /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
+    public static void drawBackground(DrawContext context, int width, int height) {
+        int textureWidth = backgroundTextureWidth();
+        int textureHeight = 540;
+        float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
+        int regionWidth = Math.min(textureWidth, Math.round(width / scale));
+        int regionHeight = Math.min(textureHeight, Math.round(height / scale));
+        context.drawTexture(RenderLayer::getGuiTextured, backgroundTexture(), 0, 0,
+                (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
+                width, height, regionWidth, regionHeight, textureWidth, textureHeight);
     }
 }

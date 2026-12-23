@@ -31,8 +31,8 @@ El cliente procesa `ui.menus[player.main]` y dibuja los botones configurados, co
 La versión 0.2.0 integra los recursos del paquete visual histórico:
 
 - 12 marcos PNG originales para el perfil del aventurero.
-- 15 ilustraciones JPG para fondos del menú.
-- 15 miniaturas JPG para previsualizar los fondos en la galería.
+- 15 ilustraciones PNG para fondos del menú.
+- 15 miniaturas PNG para previsualizar los fondos en la galería.
 - Selector de marcos y fondos con previsualización y desplazamiento.
 - El marco elegido se dibuja alrededor del retrato del jugador.
 - El fondo elegido se aplica al menú principal con una capa oscura para conservar la legibilidad.
