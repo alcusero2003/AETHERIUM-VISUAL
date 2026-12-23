@@ -56,6 +56,21 @@ public final class MainMenuScreen extends Screen {
             new Entry("divinities", "Divinidades", "Dioses y pactos", "module.divinities")
     );
 
+    /** Botones enviados por el servidor; si no hay, las 17 secciones base. */
+    private static List<Entry> entries() {
+        List<DynamicUiConfig.MenuButton> remote = DynamicUiConfig.mainMenu();
+        if (remote.isEmpty()) return ENTRIES;
+        List<Entry> result = new ArrayList<>();
+        for (DynamicUiConfig.MenuButton button : remote) {
+            result.add(new Entry(button.id(), button.label(), "", button.target()));
+        }
+        // Ajustes abre la Biblioteca Visual: nunca debe quedar inaccesible.
+        if (result.stream().noneMatch(entry -> entry.id().equals("settings"))) {
+            result.add(new Entry("settings", "Ajustes", "", "player.settings"));
+        }
+        return result;
+    }
+
     private final List<ButtonWidget> menuButtons = new ArrayList<>();
     private ButtonWidget closeButton;
     private int scrollOffset;
@@ -89,13 +104,14 @@ public final class MainMenuScreen extends Screen {
         gridBottom = height - GRID_BOTTOM_GAP;
         int gridWidth = gridRight - gridLeft;
         int cardWidth = (gridWidth - GAP_X) / 2;
-        int rows = (int) Math.ceil(ENTRIES.size() / 2.0);
+        List<Entry> entries = entries();
+        int rows = (int) Math.ceil(entries.size() / 2.0);
         int contentHeight = rows * CARD_HEIGHT + (rows - 1) * GAP_Y;
         maxScroll = Math.max(0, contentHeight - (gridBottom - gridTop));
-        scrollOffset = Math.min(scrollOffset, maxScroll);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
 
-        for (int i = 0; i < ENTRIES.size(); i++) {
-            Entry entry = ENTRIES.get(i);
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
             int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
             ButtonWidget button = ButtonWidget.builder(
@@ -209,6 +225,7 @@ public final class MainMenuScreen extends Screen {
         int centerY = frameY + Math.round(frameHeight * layout[1]);
         int radius = Math.round(frameWidth * layout[2]);
         drawPlatform(context, centerX, centerY + radius * 3 / 4, radius * 3 / 4);
+        PortraitDecoration.draw(context, centerX, centerY, centerY - radius * 18 / 25, radius);
         if (client != null && client.player != null) {
             InventoryScreen.drawEntity(context, centerX - radius, centerY - radius,
                     centerX + radius, centerY + radius, radius * 4 / 5,
@@ -240,6 +257,8 @@ public final class MainMenuScreen extends Screen {
         int modelBottom = Math.min(height - 150, Math.max(modelSize + 46, height * 48 / 100));
         int modelTop = modelBottom - modelSize;
         drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
+        int centerY = modelTop + modelSize / 2;
+        PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (client != null && client.player != null) {
             InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,

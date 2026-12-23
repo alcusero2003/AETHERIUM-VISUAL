@@ -1,0 +1,57 @@
+package com.aetherium.visual.client;
+
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/** Guarda la elección de la Biblioteca Visual en config/aetherium_visuals.properties. */
+public final class VisualSettings {
+    private VisualSettings() {}
+
+    private static Path file() {
+        return FabricLoader.getInstance().getConfigDir().resolve("aetherium_visuals.properties");
+    }
+
+    public static void load() {
+        if (!Files.exists(file())) return;
+        Properties properties = new Properties();
+        try (Reader reader = Files.newBufferedReader(file())) {
+            properties.load(reader);
+        } catch (IOException | IllegalArgumentException exception) {
+            System.err.println("[AETHERIUM Visual] No se pudo leer la configuración: " + exception.getMessage());
+            return;
+        }
+        VisualAppearance.theme = read(properties, "theme", 0, 0, 4);
+        VisualAppearance.frame = read(properties, "frame", -1, -1, 11);
+        VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, 4);
+        VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
+    }
+
+    public static void save() {
+        Properties properties = new Properties();
+        properties.setProperty("theme", Integer.toString(VisualAppearance.theme));
+        properties.setProperty("frame", Integer.toString(VisualAppearance.frame));
+        properties.setProperty("decoration", Integer.toString(VisualAppearance.portraitDecoration));
+        properties.setProperty("background", Integer.toString(VisualAppearance.background));
+        try (Writer writer = Files.newBufferedWriter(file())) {
+            properties.store(writer, "AETHERIUM Visual");
+        } catch (IOException exception) {
+            System.err.println("[AETHERIUM Visual] No se pudo guardar la configuración: " + exception.getMessage());
+        }
+    }
+
+    /** Un valor ausente, no numérico o fuera de rango vuelve al predeterminado. */
+    private static int read(Properties properties, String key, int fallback, int min, int max) {
+        try {
+            int value = Integer.parseInt(properties.getProperty(key, "").trim());
+            return value >= min && value <= max ? value : fallback;
+        } catch (NumberFormatException exception) {
+            return fallback;
+        }
+    }
+}

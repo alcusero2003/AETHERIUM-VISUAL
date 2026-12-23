@@ -17,6 +17,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        VisualSettings.load();
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID,
                 (payload, context) -> DynamicUiConfig.apply(payload.json()));

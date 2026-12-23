@@ -89,6 +89,7 @@ public final class VisualLibraryScreen extends Screen {
             addDrawableChild(ButtonWidget.builder(Text.literal("✧  " + values[i]), b -> {
                 if (category.equals("Temas")) VisualAppearance.theme = index;
                 else VisualAppearance.portraitDecoration = index;
+                VisualSettings.save();
                 clearAndInit();
             }).dimensions(panelLeft + 12 + (i % 2) * (cardWidth + 12), viewportTop + (i / 2) * 32,
                     cardWidth, 26).build());
@@ -158,6 +159,7 @@ public final class VisualLibraryScreen extends Screen {
         public void onPress() {
             if (frame) VisualAppearance.frame = index;
             else VisualAppearance.background = index;
+            VisualSettings.save();
         }
 
         @Override
