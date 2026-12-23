@@ -4,6 +4,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Util;
 
@@ -22,7 +23,11 @@ public final class MainMenuScreen extends Screen {
     private static final int GAP_X = 14;
     private static final int GAP_Y = 12;
 
-    private record Entry(String id, String label, String description, String target) {}
+    private record Entry(String id, String label, String description, String target, String iconAsset) {
+        Entry(String id, String label, String description, String target) {
+            this(id, label, description, target, "");
+        }
+    }
 
     private static final List<Entry> ENTRIES = List.of(
             new Entry("profile", "Perfil", "Tu aventurero", "player.profile"),
@@ -50,7 +55,7 @@ public final class MainMenuScreen extends Screen {
         if (remote.isEmpty()) return ENTRIES;
         List<Entry> result = new ArrayList<>();
         for (DynamicUiConfig.MenuButton button : remote) {
-            result.add(new Entry(button.id(), button.label(), "", button.target()));
+            result.add(new Entry(button.id(), button.label(), "", button.target(), button.iconAsset()));
         }
         // Ajustes abre la Biblioteca Visual: nunca debe quedar inaccesible.
         if (result.stream().noneMatch(entry -> entry.id().equals("settings"))) {
@@ -60,6 +65,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     private final List<ButtonWidget> menuButtons = new ArrayList<>();
+    private List<Entry> activeEntries = List.of();
     private ButtonWidget closeButton;
     private int scrollOffset;
     private int maxScroll;
@@ -93,6 +99,7 @@ public final class MainMenuScreen extends Screen {
         int gridWidth = gridRight - gridLeft;
         int cardWidth = (gridWidth - GAP_X) / 2;
         List<Entry> entries = entries();
+        activeEntries = entries;
         int rows = (int) Math.ceil(entries.size() / 2.0);
         int contentHeight = rows * CARD_HEIGHT + (rows - 1) * GAP_Y;
         maxScroll = Math.max(0, contentHeight - (gridBottom - gridTop));
@@ -103,7 +110,7 @@ public final class MainMenuScreen extends Screen {
             int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
             ButtonWidget button = ButtonWidget.builder(
-                    Text.literal(icon(entry.id()) + "   " + entry.label()),
+                    Text.literal((entry.iconAsset().isBlank() ? icon(entry.id()) : "    ") + "   " + entry.label()),
                     b -> {
                         if (entry.id().equals("settings")) {
                             client.setScreen(new VisualLibraryScreen(this));
@@ -168,7 +175,17 @@ public final class MainMenuScreen extends Screen {
                 rightX + rightWidth / 2, 76, PALE);
 
         context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
-        for (ButtonWidget button : menuButtons) button.render(context, mouseX, mouseY, delta);
+        for (int i = 0; i < menuButtons.size(); i++) {
+            ButtonWidget button = menuButtons.get(i);
+            button.render(context, mouseX, mouseY, delta);
+            DynamicAssetManager.TextureRef texture = DynamicAssetManager.texture(activeEntries.get(i).iconAsset());
+            if (texture != null) {
+                context.drawTexture(RenderLayer::getGuiTextured, texture.identifier(),
+                        button.getX() + 10, button.getY() + (CARD_HEIGHT - 20) / 2,
+                        0.0F, 0.0F, 20, 20, texture.width(), texture.height(),
+                        texture.width(), texture.height());
+            }
+        }
         context.disableScissor();
         if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
