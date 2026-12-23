@@ -1,5 +1,5 @@
 name: AETHERIUM-Visual
-version: 0.2.0
+version: 0.2.1
 main: com.aetherium.visual.paper.AetheriumVisualPlugin
 api-version: '1.21'
 description: Interfaz de jugador y panel de administración de AETHERIUM.
