@@ -1,0 +1,73 @@
+schemaVersion: 1
+minecraft: "1.21.4"
+java: "21"
+visual:
+  repository: alcusero2003/AETHERIUM-VISUAL
+  clientModId: aetherium_visuals
+  paperPlugin: AetheriumVisual
+  playerMenuKey: E
+  architectCommand: /arquitecto
+core:
+  repository: alcusero2003/AETHERIUM-CORE
+  protocolChannel: aetherium:main
+  protocolMajor: 1
+  protocolMinor: 1
+accounts:
+  alcusero2003:
+    - repository: alcusero2003/AETHERIUM-CORE
+      platforms: [paper, fabric]
+      integration: core-transport
+    - repository: alcusero2003/AETHERIUM-CHARACTERS
+      platforms: [paper]
+      integration: profile-ranks
+    - repository: alcusero2003/AETHERIUM-WORLDS
+      platforms: [paper, fabric, resource-pack]
+      integration: worlds
+    - repository: alcusero2003/Aetherium-entidades
+      platforms: [paper, fabric]
+      integration: bestiary-entities
+    - repository: alcusero2003/Aetherium-NPC-LIFE
+      platforms: [paper]
+      integration: npc-factions
+    - repository: alcusero2003/Aetherium-3D
+      platforms: [fabric]
+      integration: models-effects
+    - repository: alcusero2003/AETHERIUM-MOTD
+      platforms: [paper]
+      integration: server-status
+    - repository: alcusero2003/AETHERIUM-AI
+      platforms: [paper]
+      integration: admin-diagnostics
+  darcus0esp435-sketch:
+    - repository: darcus0esp435-sketch/AETHERIUM-ECONOMY-AC
+      platforms: [paper]
+      integration: economy-shop-auctions
+    - repository: darcus0esp435-sketch/AETHERIUM-DIVINIDADES-
+      platforms: [paper]
+      integration: divinities
+    - repository: darcus0esp435-sketch/AETHERIUM-GRIETAS
+      platforms: [paper]
+      integration: rifts
+    - repository: darcus0esp435-sketch/AETHERIUM-PORTALES-DEL-MUNDO-
+      platforms: [paper]
+      integration: portals
+    - repository: darcus0esp435-sketch/AETHERIUM-CIVILIZATIONS
+      platforms: [paper]
+      integration: civilizations
+    - repository: darcus0esp435-sketch/AETHERIUM-solo-leveling
+      platforms: [paper]
+      integration: progression-skills
+    - repository: darcus0esp435-sketch/AETHERIUM-FORJA
+      platforms: [unverified]
+      integration: pending-api-review
+    - repository: darcus0esp435-sketch/Aetherium.mobs-levels-
+      platforms: [empty]
+      integration: blocked-empty-repository
+    - repository: darcus0esp435-sketch/AETHERIUM-VISUAL2-EXTENSION
+      platforms: [empty]
+      integration: blocked-empty-repository
+  yurizulag-pixel:
+    - repository: yurizulag-pixel/Skill-Forge
+      platforms: [paper]
+      integration: skillbar-only
+      scope: only-yuri-repository-authorized
