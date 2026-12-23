@@ -122,10 +122,9 @@ public final class DynamicAssetManager {
             NativeImage finalImage = image;
             MinecraftClient.getInstance().execute(() -> {
                 try {
-                    NativeImageBackedTexture texture = new NativeImageBackedTexture(
-                            () -> "AETHERIUM CONTROL asset " + asset.id(), finalImage);
-                    Identifier textureId = MinecraftClient.getInstance().getTextureManager()
-                            .registerDynamicTexture("aetherium_control_" + asset.sha256().substring(0, 20), texture);
+                    NativeImageBackedTexture texture = new NativeImageBackedTexture(finalImage);
+                    Identifier textureId = Identifier.of("aetherium", "dynamic/" + asset.sha256().substring(0, 20));
+                    MinecraftClient.getInstance().getTextureManager().registerTexture(textureId, texture);
                     TEXTURES.put(asset.id(), new TextureRef(textureId, imageWidth, imageHeight));
                     ACTIVE_HASHES.put(asset.id(), asset.sha256());
                     DynamicUiConfig.setAssetStatus("Imágenes dinámicas listas");
