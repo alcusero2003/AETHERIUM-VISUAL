@@ -137,7 +137,7 @@ public final class DynamicAssetManager {
                 }
             });
         } catch (Exception exception) {
-            REQUESTED_HASHES.remove(asset.sha256());
+            REQUESTED_HASHES.remove(requestKey);
             DynamicUiConfig.setAssetStatus("Error al descargar una imagen: " + exception.getMessage());
         }
     }
