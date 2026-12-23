@@ -148,6 +148,8 @@ public final class MainMenuScreen extends Screen {
         context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
         super.render(context, mouseX, mouseY, delta);
         context.disableScissor();
+        // El botón Cerrar se dibuja fuera del recorte del listado para que permanezca fijo.
+        if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
         context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
                 leftWidth / 2, 22, GOLD);
