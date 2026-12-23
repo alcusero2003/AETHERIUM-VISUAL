@@ -55,9 +55,11 @@ public final class DynamicAssetManager {
                     DynamicUiConfig.setAssetStatus("Imagen rechazada: se requiere una URL HTTPS segura");
                     continue;
                 }
-                if (sha256.equals(ACTIVE_HASHES.get(id)) || !REQUESTED_HASHES.add(sha256)) continue;
+                if (sha256.equals(ACTIVE_HASHES.get(id))) continue;
+                String requestKey = id + "|" + sha256;
+                if (!REQUESTED_HASHES.add(requestKey)) continue;
                 Asset asset = new Asset(id, type, url, sha256, size);
-                CompletableFuture.runAsync(() -> downloadAndInstall(asset));
+                CompletableFuture.runAsync(() -> downloadAndInstall(asset, requestKey));
             } catch (Exception exception) {
                 DynamicUiConfig.setAssetStatus("No se pudo leer una imagen del manifiesto");
             }
@@ -68,7 +70,7 @@ public final class DynamicAssetManager {
         return id != null && id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
     }
 
-    private static void downloadAndInstall(Asset asset) {
+    private static void downloadAndInstall(Asset asset, String requestKey) {
         try {
             String extension = asset.type().equals("image/png") ? ".png" : ".jpg";
             var cacheDirectory = FabricLoader.getInstance().getConfigDir()
@@ -131,7 +133,7 @@ public final class DynamicAssetManager {
                     finalImage.close();
                     DynamicUiConfig.setAssetStatus("No se pudo registrar una imagen dinámica");
                 } finally {
-                    REQUESTED_HASHES.remove(asset.sha256());
+                    REQUESTED_HASHES.remove(requestKey);
                 }
             });
         } catch (Exception exception) {
