@@ -108,7 +108,7 @@ public final class MainMenuScreen extends Screen {
             // Renderiza el skin y la armadura reales del jugador conectado.
             InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
-                    0.0F, 0.0F, client.player);
+                    0.0F, 0.0F, 0.0F, client.player);
             context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
                     centerX, modelBottom + 8, PALE);
         } else {
