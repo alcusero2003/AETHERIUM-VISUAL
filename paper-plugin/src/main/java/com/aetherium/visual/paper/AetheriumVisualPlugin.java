@@ -60,6 +60,34 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
     private final Set<UUID> authenticated = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> openViews = new ConcurrentHashMap<>();
 
+    private static String button(String id, String label, int order, String target) {
+        return String.format(Locale.ROOT, "{\"type\":\"button\",\"id\":\"%s\",\"label\":\"%s\",\"order\":%d,\"visible\":true,\"action\":{\"type\":\"open_screen\",\"target\":\"%s\"}}", id, label, order, target);
+    }
+
+    private void sendManifest(Player player) {
+        if (!player.isOnline()) return;
+        try {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            DataOutputStream out = new DataOutputStream(bytes);
+            byte[] payload = CLIENT_MANIFEST.getBytes(StandardCharsets.UTF_8);
+            int length = payload.length;
+            while ((length & 0xFFFFFF80) != 0) {
+                out.writeByte((length & 0x7F) | 0x80);
+                length >>>= 7;
+            }
+            out.writeByte(length);
+            out.write(payload);
+            player.sendPluginMessage(this, CONTROL_CHANNEL, bytes.toByteArray());
+        } catch (IOException exception) {
+            getLogger().warning("No se pudo enviar el manifiesto visual: " + exception.getMessage());
+        }
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Bukkit.getScheduler().runTaskLater(this, () -> sendManifest(event.getPlayer()), 20L);
+    }
+
     @Override
     public void onEnable() {
         Objects.requireNonNull(getCommand("arquitecto")).setExecutor(this::handleArchitectCommand);
@@ -80,6 +108,7 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
         awaitingPassword.clear();
         authenticated.clear();
         openViews.clear();
+        getServer().getMessenger().unregisterOutgoingPluginChannel(this, CONTROL_CHANNEL);
     }
 
     private boolean handleArchitectCommand(CommandSender sender, Command command, String label, String[] args) {
