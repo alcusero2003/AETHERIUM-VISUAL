@@ -13,6 +13,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Verify recovered visual assets
+        run: |
+          test "$(find client-fabric/src/main/resources/assets/aetherium/textures/gui/frames -name 'frame*.png' | wc -l)" -eq 12
+          test "$(find client-fabric/src/main/resources/assets/aetherium/textures/gui/characters -name '*.jpg' | wc -l)" -eq 15
+          test "$(find client-fabric/src/main/resources/assets/aetherium/textures/gui/thumbs -name '*.jpg' | wc -l)" -eq 15
       - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
