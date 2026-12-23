@@ -1,0 +1,5 @@
+name: AETHERIUM-Visual
+version: 0.1.0
+main: com.aetherium.visual.paper.AetheriumVisualPlugin
+api-version: '1.21'
+description: Integración de servidor para AETHERIUM Visual.
