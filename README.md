@@ -24,9 +24,9 @@ El plugin `aetherium-control-mods_clients` será el centro de publicación de ma
 
 CONTROL no enviará código ejecutable ni comandos arbitrarios. Las acciones se validan en Paper y cada plugin conserva la autoridad sobre sus datos.
 
-El cliente procesa `ui.menus[player.main]` y dibuja los botones configurados, con fallback a las 17 secciones base. Las pantallas de sección y acciones de dominio todavía deben conectarse módulo por módulo. La descarga de recursos dinámicos desde CONTROL queda para una etapa posterior; los recursos históricos integrados en esta versión ya vienen dentro del JAR del cliente.
+El cliente procesa `ui.menus[player.main]` y dibuja los botones configurados, con fallback a las 17 secciones base. Las pantallas de sección y acciones de dominio todavía deben conectarse módulo por módulo. El cliente admite recursos dinámicos publicados por CONTROL: fondos de menú (`ui.background`) e iconos de botones (`components[].icon`). Descarga PNG/JPEG por HTTPS, valida tamaño, dimensiones y SHA-256, y los guarda en `config/aetherium_visuals/dynamic-assets`. CONTROL es el único publicador del manifiesto; Visual Paper no envía un manifiesto paralelo para evitar sobrescribir la configuración central.
 
-## Biblioteca Visual recuperada
+## Recursos dinámicos desde CONTROL (cliente 0.2.4)\n\n- Fondo remoto: `ui.background` referencia un ID declarado en `assets`.\n- Iconos remotos: cada botón puede incluir `icon` con el ID de un recurso declarado.\n- Límites: PNG/JPEG, hasta 2 MiB y 2048×2048 por imagen, URL HTTPS y SHA-256 obligatorio.\n- La Biblioteca Visual muestra el estado de sincronización de imágenes.\n\n## Biblioteca Visual recuperada
 
 La versión 0.2.0 integra los recursos del paquete visual histórico:
 
