@@ -35,10 +35,6 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
     private final Set<UUID> authenticated = ConcurrentHashMap.newKeySet();
     private final Map<UUID, String> openViews = new ConcurrentHashMap<>();
 
-    private static String button(String id, String label, int order, String target) {
-        return String.format(Locale.ROOT, "{\"type\":\"button\",\"id\":\"%s\",\"label\":\"%s\",\"order\":%d,\"visible\":true,\"action\":{\"type\":\"open_screen\",\"target\":\"%s\"}}", id, label, order, target);
-    }
-
     @Override
     public void onEnable() {
         Objects.requireNonNull(getCommand("arquitecto")).setExecutor(this::handleArchitectCommand);
