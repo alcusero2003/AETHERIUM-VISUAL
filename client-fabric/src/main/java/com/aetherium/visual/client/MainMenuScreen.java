@@ -149,7 +149,7 @@ public final class MainMenuScreen extends Screen {
 
     private void panel(DrawContext context, int x, int y, int w, int h) {
         context.fill(x, y, x + w, y + h, PANEL);
-        context.fill(x, y, x + w, y + 1, GOLD);
+        context.fill(x, y, x + w, y + 1, VisualAppearance.accent());
         context.fill(x, y + h - 1, x + w, y + h, 0xFF5D5274);
         context.fill(x, y, x + 1, y + h, 0xFF5D5274);
         context.fill(x + w - 1, y, x + w, y + h, 0xFF5D5274);
@@ -157,14 +157,28 @@ public final class MainMenuScreen extends Screen {
     }
 
     private void ornateFrame(DrawContext context, int x, int y, int w, int h) {
-        context.fill(x, y, x + w, y + h, 0xFF9A7845);
+        int metal = switch (VisualAppearance.frame) {
+            case 1 -> 0xFFB8C2D4;
+            case 2 -> 0xFF79C6D3;
+            case 3 -> 0xFF9274C8;
+            default -> 0xFFC5A86A;
+        };
+        context.fill(x, y, x + w, y + h, 0xFF493B2D);
         context.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF241D38);
-        context.fill(x + 4, y + 4, x + w - 4, y + h - 4, 0xFFC5A86A);
+        context.fill(x + 4, y + 4, x + w - 4, y + h - 4, metal);
         context.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFF211C35);
-        context.fill(x + 2, y + 2, x + 8, y + 8, 0xFFE6CF91);
-        context.fill(x + w - 8, y + 2, x + w - 2, y + 8, 0xFFE6CF91);
-        context.fill(x + 2, y + h - 8, x + 8, y + h - 2, 0xFFE6CF91);
-        context.fill(x + w - 8, y + h - 8, x + w - 2, y + h - 2, 0xFFE6CF91);
+        context.fill(x + 2, y + 2, x + 8, y + 8, metal);
+        context.fill(x + w - 8, y + 2, x + w - 2, y + 8, metal);
+        context.fill(x + 2, y + h - 8, x + 8, y + h - 2, metal);
+        context.fill(x + w - 8, y + h - 8, x + w - 2, y + h - 2, metal);
+        String ornament = switch (VisualAppearance.portraitDecoration) {
+            case 1 -> "♛";
+            case 2 -> "✧";
+            case 3 -> "❧";
+            case 4 -> "";
+            default -> "✦";
+        };
+        if (!ornament.isEmpty()) context.drawCenteredTextWithShadow(textRenderer, ornament, x + w / 2, y + 8, VisualAppearance.accent());
     }
 
     @Override public boolean shouldPause() { return false; }
