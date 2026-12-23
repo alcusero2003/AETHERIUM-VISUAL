@@ -2,183 +2,162 @@ package com.aetherium.visual.client;
 
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
 import java.util.List;
 
 public final class MainMenuScreen extends Screen {
-    private static final int GOLD = 0xFFE0C27A;
-    private static final int PALE = 0xFFE9E5F5;
-    private static final int MUTED = 0xFFAAA9BD;
+    private static final int GOLD = 0xFFE7C978;
+    private static final int PALE = 0xFFF0ECFA;
+    private static final int MUTED = 0xFFB9B4CA;
     private static final int PANEL = 0xE8101424;
-    private static final int PANEL_INNER = 0xD8171D31;
+    private static final int INNER = 0xC91A1B32;
+
+    private record Entry(String id, String label, String description, String target) {}
+
+    private static final List<Entry> ENTRIES = List.of(
+            new Entry("profile", "Perfil", "Tu aventurero", "player.profile"),
+            new Entry("inventory", "Inventario", "Objetos y equipo", "player.inventory"),
+            new Entry("races", "Razas", "Linajes", "player.races"),
+            new Entry("classes", "Clases", "Roles de combate", "player.classes"),
+            new Entry("skills", "Habilidades", "Técnicas y magia", "player.skills"),
+            new Entry("missions", "Misiones", "Encargos", "player.missions"),
+            new Entry("clans", "Clanes", "Clanes y gremios", "player.clans"),
+            new Entry("ranks", "Rangos", "Rango de aventurero", "player.ranks"),
+            new Entry("forge", "Forja", "Mejora tu equipo", "module.forge"),
+            new Entry("bestiary", "Bestiario", "Criaturas", "player.bestiary"),
+            new Entry("mounts", "Monturas", "Compañeros de viaje", "player.mounts"),
+            new Entry("shop", "Tienda", "Tienda general", "module.economy.shop"),
+            new Entry("auction", "Subasta", "Mercado de jugadores", "module.economy.auction"),
+            new Entry("npc", "NPC", "Personajes del mundo", "module.npc"),
+            new Entry("settings", "Ajustes", "Personaliza tu interfaz", "player.settings"),
+            new Entry("worlds", "Mundos", "Explora AETHERIUM", "module.worlds"),
+            new Entry("divinities", "Divinidades", "Dioses y pactos", "module.divinities")
+    );
 
     public MainMenuScreen() { super(Text.literal("AETHERIUM")); }
 
     @Override
     protected void init() {
         clearChildren();
-        int outerWidth = Math.min(width - 28, 1000);
-        int outerHeight = Math.min(height - 34, 520);
-        int left = (width - outerWidth) / 2;
-        int top = (height - outerHeight) / 2;
-        int profileWidth = Math.max(142, Math.min(184, outerWidth / 5));
-        int gap = 12;
-        int contentLeft = left + profileWidth + gap;
-        int contentWidth = outerWidth - profileWidth - gap;
+        int margin = Math.max(10, width / 100);
+        int outerW = width - margin * 2;
+        int outerH = height - margin * 2;
+        int leftW = Math.max(190, Math.min(outerW / 3, 330));
+        int gap = Math.max(12, width / 90);
+        int rightX = margin + leftW + gap;
+        int rightW = outerW - leftW - gap;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("⚙"), b ->
+        addDrawableChild(ButtonWidget.builder(Text.literal("⚙  Ajustes visuales"), b ->
                 client.setScreen(new VisualLibraryScreen(this)))
-                .dimensions(left + outerWidth - 38, top + 12, 26, 24).build());
+                .dimensions(rightX + rightW - 154, margin + 12, 142, 25).build());
 
-        List<DynamicUiConfig.MenuButton> configured = DynamicUiConfig.mainMenu();
-        if (configured.isEmpty()) configured = defaultMenu();
-        int columns = contentWidth >= 560 ? 4 : 3;
-        int buttonGap = 7;
-        int buttonWidth = Math.max(86, (contentWidth - 24 - (columns - 1) * buttonGap) / columns);
-        int buttonHeight = 38;
-        int startX = contentLeft + 12;
-        int startY = top + 100;
-        for (int i = 0; i < configured.size(); i++) {
-            DynamicUiConfig.MenuButton entry = configured.get(i);
-            int x = startX + (i % columns) * (buttonWidth + buttonGap);
-            int y = startY + (i / columns) * (buttonHeight + 8);
-            if (y + buttonHeight > top + outerHeight - 48) break;
-            addDrawableChild(ButtonWidget.builder(Text.literal(iconFor(entry.id()) + "  " + entry.label()),
-                    b -> client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target())))
-                    .dimensions(x, y, buttonWidth, buttonHeight).build());
+        int columns = rightW >= 900 ? 4 : rightW >= 560 ? 3 : 2;
+        int gridX = rightX + 10;
+        int gridY = margin + 88;
+        int gridW = rightW - 20;
+        int gapX = 9;
+        int gapY = 9;
+        int cardW = (gridW - (columns - 1) * gapX) / columns;
+        int availableH = outerH - 112;
+        int rows = (int) Math.ceil(ENTRIES.size() / (double) columns);
+        int cardH = Math.max(48, Math.min(82, (availableH - (rows - 1) * gapY) / rows));
+
+        for (int i = 0; i < ENTRIES.size(); i++) {
+            Entry entry = ENTRIES.get(i);
+            int x = gridX + (i % columns) * (cardW + gapX);
+            int y = gridY + (i / columns) * (cardH + gapY);
+            addDrawableChild(ButtonWidget.builder(Text.literal(icon(entry.id()) + "  " + entry.label()), b ->
+                    client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target())))
+                    .dimensions(x, y, cardW, cardH).build());
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
-                .dimensions(left + outerWidth - 104, top + outerHeight - 34, 88, 22).build());
-    }
-
-    private List<DynamicUiConfig.MenuButton> defaultMenu() {
-        String[][] items = {
-                {"profile","Perfil","player.profile"},{"inventory","Inventario","player.inventory"},
-                {"races","Razas","player.races"},{"classes","Clases","player.classes"},
-                {"skills","Habilidades","player.skills"},{"missions","Misiones","player.missions"},
-                {"clans","Clanes","player.clans"},{"factions","Facciones","player.factions"},
-                {"ranks","Rangos","player.ranks"},{"forge","Forja","module.forge"},
-                {"bestiary","Bestiario","player.bestiary"},{"mounts","Monturas","player.mounts"},
-                {"trade","Comercio","module.economy.shop"},{"world","Mundo","module.worlds"},
-                {"deities","Dioses","module.divinities"},{"settings","Ajustes","player.settings"}
-        };
-        java.util.ArrayList<DynamicUiConfig.MenuButton> list = new java.util.ArrayList<>();
-        for (int i = 0; i < items.length; i++)
-            list.add(new DynamicUiConfig.MenuButton(items[i][0], items[i][1], i * 10, "open_screen", items[i][2]));
-        return list;
-    }
-
-    private String iconFor(String id) {
-        String key = id.toLowerCase(java.util.Locale.ROOT);
-        if (key.contains("profile")) return "◈";
-        if (key.contains("inventory")) return "▣";
-        if (key.contains("race")) return "✧";
-        if (key.contains("class")) return "⚔";
-        if (key.contains("skill")) return "✦";
-        if (key.contains("mission")) return "⚑";
-        if (key.contains("clan")) return "♜";
-        if (key.contains("faction")) return "⚜";
-        if (key.contains("rank")) return "★";
-        if (key.contains("forge")) return "⚒";
-        if (key.contains("bestiary")) return "♞";
-        if (key.contains("mount")) return "♘";
-        if (key.contains("trade")) return "◇";
-        if (key.contains("world")) return "◎";
-        if (key.contains("deit")) return "☼";
-        return "⚙";
+                .dimensions(rightX + rightW - 88, margin + outerH - 30, 78, 20).build());
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
-        int outerWidth = Math.min(width - 28, 1000);
-        int outerHeight = Math.min(height - 34, 520);
-        int left = (width - outerWidth) / 2;
-        int top = (height - outerHeight) / 2;
-        int profileWidth = Math.max(142, Math.min(184, outerWidth / 5));
-        int gap = 12;
-        int contentLeft = left + profileWidth + gap;
-        int contentWidth = outerWidth - profileWidth - gap;
+        int margin = Math.max(10, width / 100);
+        int outerW = width - margin * 2;
+        int outerH = height - margin * 2;
+        int leftW = Math.max(190, Math.min(outerW / 3, 330));
+        int gap = Math.max(12, width / 90);
+        int rightX = margin + leftW + gap;
+        int rightW = outerW - leftW - gap;
 
-        panel(context, left, top, outerWidth, outerHeight);
-        panel(context, left + 8, top + 8, profileWidth - 4, outerHeight - 16);
-        panel(context, contentLeft, top + 8, contentWidth - 8, outerHeight - 16);
-
+        drawPanel(context, margin, margin, leftW, outerH);
+        drawPanel(context, rightX, margin, rightW, outerH);
         context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻",
-                contentLeft + contentWidth / 2, top + 22, 0xFFE8D8FF);
+                rightX + rightW / 2, margin + 18, 0xFFE8D8FF);
         context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
-                contentLeft + contentWidth / 2, top + 40, GOLD);
-        context.drawCenteredTextWithShadow(textRenderer, DynamicUiConfig.status(),
-                contentLeft + contentWidth / 2, top + 57, MUTED);
+                rightX + rightW / 2, margin + 39, GOLD);
+        context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
+                rightX + rightW / 2, margin + 62, MUTED);
 
-        int px = left + 18;
-        int pw = profileWidth - 24;
-        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO", px + pw / 2, top + 22, GOLD);
-        int portraitSize = Math.min(92, pw - 30);
-        int portraitX = px + (pw - portraitSize) / 2;
-        int portraitY = top + 54;
-        ornateFrame(context, portraitX, portraitY, portraitSize, portraitSize);
-        context.fill(portraitX + 5, portraitY + 5, portraitX + portraitSize - 5, portraitY + portraitSize - 5, 0xFF25213C);
-        context.drawCenteredTextWithShadow(textRenderer, "✦", portraitX + portraitSize / 2,
-                portraitY + portraitSize / 2 - 13, 0xFFE7C978);
-        context.drawCenteredTextWithShadow(textRenderer, playerName(), px + pw / 2,
-                portraitY + portraitSize + 12, PALE);
+        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
+                margin + leftW / 2, margin + 18, GOLD);
+        if (client != null && client.player != null) {
+            int modelSize = Math.min(outerH / 2, leftW - 34);
+            int centerX = margin + leftW / 2;
+            int modelBottom = margin + Math.min(outerH - 180, outerH / 2 + 90);
+            int modelTop = modelBottom - modelSize;
+            // Renderiza el skin y la armadura reales del jugador conectado.
+            InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
+                    centerX + modelSize / 2, modelBottom, modelSize / 2,
+                    0.0F, 0.0F, client.player);
+            context.drawCenteredTextWithShadow(textRenderer, client.player.getName().getString(),
+                    centerX, modelBottom + 8, PALE);
+        } else {
+            context.drawCenteredTextWithShadow(textRenderer, "Aventurero",
+                    margin + leftW / 2, margin + outerH / 2, PALE);
+        }
 
-        int infoY = portraitY + portraitSize + 34;
+        int infoY = margin + outerH - 154;
         String[] info = {"Raza  ·  Sin asignar", "Clase  ·  Sin asignar",
                 "Rango  ·  F", "Clan  ·  Ninguno", "Dinero  ·  0 AC",
                 "Título  ·  Ninguno", "Pacto  ·  Ninguno"};
-        int lineY = infoY;
         for (String line : info) {
-            context.drawTextWithShadow(textRenderer, line, px + 4, lineY, MUTED);
-            lineY += 19;
+            context.drawTextWithShadow(textRenderer, line, margin + 20, infoY, MUTED);
+            infoY += 17;
         }
         context.drawCenteredTextWithShadow(textRenderer, "AETHERIUM  •  1.21.4",
-                px + pw / 2, top + outerHeight - 28, 0xFF777B91);
-
-        context.drawTextWithShadow(textRenderer, "EXPLORAR", contentLeft + 16, top + 82, GOLD);
+                margin + leftW / 2, margin + outerH - 24, 0xFF85809B);
         super.render(context, mouseX, mouseY, delta);
     }
 
-    private String playerName() {
-        return client != null && client.player != null ? client.player.getName().getString() : "Aventurero";
-    }
-
-    private void panel(DrawContext context, int x, int y, int w, int h) {
+    private void drawPanel(DrawContext context, int x, int y, int w, int h) {
         context.fill(x, y, x + w, y + h, PANEL);
-        context.fill(x, y, x + w, y + 1, VisualAppearance.accent());
-        context.fill(x, y + h - 1, x + w, y + h, 0xFF5D5274);
-        context.fill(x, y, x + 1, y + h, 0xFF5D5274);
-        context.fill(x + w - 1, y, x + w, y + h, 0xFF5D5274);
-        context.fill(x + 4, y + 4, x + w - 4, y + h - 4, PANEL_INNER);
+        context.fill(x, y, x + w, y + 2, VisualAppearance.accent());
+        context.fill(x, y + h - 2, x + w, y + h, 0xFF6E5C91);
+        context.fill(x, y, x + 2, y + h, 0xFF6E5C91);
+        context.fill(x + w - 2, y, x + w, y + h, 0xFF6E5C91);
+        context.fill(x + 5, y + 5, x + w - 5, y + h - 5, INNER);
     }
 
-    private void ornateFrame(DrawContext context, int x, int y, int w, int h) {
-        int metal = switch (VisualAppearance.frame) {
-            case 1 -> 0xFFB8C2D4;
-            case 2 -> 0xFF79C6D3;
-            case 3 -> 0xFF9274C8;
-            default -> 0xFFC5A86A;
+    private String icon(String id) {
+        return switch (id) {
+            case "profile" -> "◈";
+            case "inventory" -> "▣";
+            case "races" -> "✧";
+            case "classes" -> "⚔";
+            case "skills" -> "✦";
+            case "missions" -> "⚑";
+            case "clans" -> "♜";
+            case "ranks" -> "★";
+            case "forge" -> "⚒";
+            case "bestiary" -> "♞";
+            case "mounts" -> "♘";
+            case "shop" -> "◇";
+            case "auction" -> "⚖";
+            case "npc" -> "♟";
+            case "settings" -> "⚙";
+            case "worlds" -> "◎";
+            default -> "☼";
         };
-        context.fill(x, y, x + w, y + h, 0xFF493B2D);
-        context.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xFF241D38);
-        context.fill(x + 4, y + 4, x + w - 4, y + h - 4, metal);
-        context.fill(x + 6, y + 6, x + w - 6, y + h - 6, 0xFF211C35);
-        context.fill(x + 2, y + 2, x + 8, y + 8, metal);
-        context.fill(x + w - 8, y + 2, x + w - 2, y + 8, metal);
-        context.fill(x + 2, y + h - 8, x + 8, y + h - 2, metal);
-        context.fill(x + w - 8, y + h - 8, x + w - 2, y + h - 2, metal);
-        String ornament = switch (VisualAppearance.portraitDecoration) {
-            case 1 -> "♛";
-            case 2 -> "✧";
-            case 3 -> "❧";
-            case 4 -> "";
-            default -> "✦";
-        };
-        if (!ornament.isEmpty()) context.drawCenteredTextWithShadow(textRenderer, ornament, x + w / 2, y + 8, VisualAppearance.accent());
     }
 
     @Override public boolean shouldPause() { return false; }
