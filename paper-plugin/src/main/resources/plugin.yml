@@ -1,14 +1,21 @@
 name: AETHERIUM-Visual
-version: 0.1.0
+version: 0.2.0
 main: com.aetherium.visual.paper.AetheriumVisualPlugin
 api-version: '1.21'
 description: Interfaz de jugador y panel de administración de AETHERIUM.
 commands:
+  visualsync:
+    description: Reenvía la configuración visual al cliente.
+    usage: /visualsync
+    permission: aetherium.visual.sync
   arquitecto:
     description: Abre la autenticación del panel del Arquitecto.
     usage: /arquitecto
     permission: aetherium.arquitecto
 permissions:
+  aetherium.visual.sync:
+    description: Permite sincronizar la interfaz visual del jugador.
+    default: op
   aetherium.arquitecto:
     description: Permite solicitar acceso al panel del Arquitecto.
     default: op
