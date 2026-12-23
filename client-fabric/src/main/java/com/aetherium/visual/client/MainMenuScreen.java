@@ -50,10 +50,6 @@ public final class MainMenuScreen extends Screen {
         int rightX = margin + leftW + gap;
         int rightW = outerW - leftW - gap;
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("⚙  Ajustes visuales"), b ->
-                client.setScreen(new VisualLibraryScreen(this)))
-                .dimensions(rightX + rightW - 154, margin + 12, 142, 25).build());
-
         int columns = rightW >= 900 ? 4 : rightW >= 560 ? 3 : 2;
         int gridX = rightX + 10;
         int gridY = margin + 88;
@@ -69,8 +65,10 @@ public final class MainMenuScreen extends Screen {
             Entry entry = ENTRIES.get(i);
             int x = gridX + (i % columns) * (cardW + gapX);
             int y = gridY + (i / columns) * (cardH + gapY);
-            addDrawableChild(ButtonWidget.builder(Text.literal(icon(entry.id()) + "  " + entry.label()), b ->
-                    client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target())))
+            addDrawableChild(ButtonWidget.builder(Text.literal(icon(entry.id()) + "  " + entry.label()), b -> {
+                        if (entry.id().equals("settings")) client.setScreen(new VisualLibraryScreen(this));
+                        else client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
+                    })
                     .dimensions(x, y, cardW, cardH).build());
         }
 
