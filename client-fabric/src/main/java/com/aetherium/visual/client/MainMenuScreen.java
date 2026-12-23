@@ -6,14 +6,21 @@ import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
     private static final int PALE = 0xFFF0ECFA;
     private static final int MUTED = 0xFFB9B4CA;
-    private static final int PANEL = 0xE8101424;
-    private static final int INNER = 0xC91A1B32;
+    private static final int PANEL = 0xFF101424;
+    private static final int INNER = 0xFF15182A;
+
+    private static final int GRID_TOP = 112;
+    private static final int GRID_BOTTOM_GAP = 42;
+    private static final int CARD_HEIGHT = 76;
+    private static final int GAP_X = 14;
+    private static final int GAP_Y = 12;
 
     private record Entry(String id, String label, String description, String target) {}
 
@@ -37,73 +44,119 @@ public final class MainMenuScreen extends Screen {
             new Entry("divinities", "Divinidades", "Dioses y pactos", "module.divinities")
     );
 
-    public MainMenuScreen() { super(Text.literal("AETHERIUM")); }
+    private final List<ButtonWidget> menuButtons = new ArrayList<>();
+    private ButtonWidget closeButton;
+    private int scrollOffset;
+    private int maxScroll;
+    private int gridLeft;
+    private int gridRight;
+    private int gridTop;
+    private int gridBottom;
+    private int leftWidth;
+    private int rightX;
+    private int rightWidth;
+    private int margin;
+
+    public MainMenuScreen() {
+        super(Text.literal("AETHERIUM"));
+    }
 
     @Override
     protected void init() {
         clearChildren();
-        int margin = Math.max(10, width / 100);
-        int outerW = width - margin * 2;
-        int outerH = height - margin * 2;
-        int leftW = Math.max(190, Math.min(outerW / 3, 330));
-        int gap = Math.max(12, width / 90);
-        int rightX = margin + leftW + gap;
-        int rightW = outerW - leftW - gap;
+        menuButtons.clear();
 
-        int columns = rightW >= 900 ? 4 : rightW >= 560 ? 3 : 2;
-        int gridX = rightX + 10;
-        int gridY = margin + 88;
-        int gridW = rightW - 20;
-        int gapX = 9;
-        int gapY = 9;
-        int cardW = (gridW - (columns - 1) * gapX) / columns;
-        int availableH = outerH - 112;
-        int rows = (int) Math.ceil(ENTRIES.size() / (double) columns);
-        int cardH = Math.max(48, Math.min(82, (availableH - (rows - 1) * gapY) / rows));
+        margin = 0;
+        leftWidth = Math.max(230, Math.min(width * 34 / 100, 520));
+        rightX = leftWidth;
+        rightWidth = width - rightX;
+
+        gridLeft = rightX + 22;
+        gridRight = width - 22;
+        gridTop = GRID_TOP;
+        gridBottom = height - GRID_BOTTOM_GAP;
+        int gridWidth = gridRight - gridLeft;
+        int cardWidth = (gridWidth - GAP_X) / 2;
+        int rows = (int) Math.ceil(ENTRIES.size() / 2.0);
+        int contentHeight = rows * CARD_HEIGHT + (rows - 1) * GAP_Y;
+        maxScroll = Math.max(0, contentHeight - (gridBottom - gridTop));
+        scrollOffset = Math.min(scrollOffset, maxScroll);
 
         for (int i = 0; i < ENTRIES.size(); i++) {
             Entry entry = ENTRIES.get(i);
-            int x = gridX + (i % columns) * (cardW + gapX);
-            int y = gridY + (i / columns) * (cardH + gapY);
-            addDrawableChild(ButtonWidget.builder(Text.literal(icon(entry.id()) + "  " + entry.label()), b -> {
-                        if (entry.id().equals("settings")) client.setScreen(new VisualLibraryScreen(this));
-                        else client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
-                    })
-                    .dimensions(x, y, cardW, cardH).build());
+            int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
+            int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
+            ButtonWidget button = ButtonWidget.builder(
+                    Text.literal(icon(entry.id()) + "   " + entry.label()),
+                    b -> {
+                        if (entry.id().equals("settings")) {
+                            client.setScreen(new VisualLibraryScreen(this));
+                        } else {
+                            client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
+                        }
+                    }).dimensions(x, y, cardWidth, CARD_HEIGHT).build();
+            menuButtons.add(button);
+            addDrawableChild(button);
         }
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
-                .dimensions(rightX + rightW - 88, margin + outerH - 30, 78, 20).build());
+        closeButton = ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
+                .dimensions(width - 112, height - 34, 94, 22).build();
+        addDrawableChild(closeButton);
+    }
+
+    private void updateButtonPositions() {
+        int cardWidth = (gridRight - gridLeft - GAP_X) / 2;
+        for (int i = 0; i < menuButtons.size(); i++) {
+            ButtonWidget button = menuButtons.get(i);
+            int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
+            int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
+            button.setX(x);
+            button.setY(y);
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseX < gridLeft || mouseX > gridRight || mouseY < gridTop || mouseY > gridBottom || maxScroll <= 0) {
+            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+        }
+        int previous = scrollOffset;
+        scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 48));
+        if (previous != scrollOffset) {
+            updateButtonPositions();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
-        int margin = Math.max(10, width / 100);
-        int outerW = width - margin * 2;
-        int outerH = height - margin * 2;
-        int leftW = Math.max(190, Math.min(outerW / 3, 330));
-        int gap = Math.max(12, width / 90);
-        int rightX = margin + leftW + gap;
-        int rightW = outerW - leftW - gap;
+        // Fondo opaco de pantalla completa: no deja ver el mundo por los bordes.
+        context.fill(0, 0, width, height, 0xFF090B15);
 
-        drawPanel(context, margin, margin, leftW, outerH);
-        drawPanel(context, rightX, margin, rightW, outerH);
+        drawPanel(context, 0, 0, leftWidth, height);
+        drawPanel(context, rightX, 0, rightWidth, height);
+
         context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻",
-                rightX + rightW / 2, margin + 18, 0xFFE8D8FF);
+                rightX + rightWidth / 2, 20, 0xFFE8D8FF);
         context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
-                rightX + rightW / 2, margin + 39, GOLD);
+                rightX + rightWidth / 2, 45, GOLD);
         context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
-                rightX + rightW / 2, margin + 62, MUTED);
+                rightX + rightWidth / 2, 76, MUTED);
+
+        // Recorta el área desplazable para que los botones nunca invadan el encabezado o el pie.
+        context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
+        super.render(context, mouseX, mouseY, delta);
+        context.disableScissor();
 
         context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
-                margin + leftW / 2, margin + 18, GOLD);
+                leftWidth / 2, 22, GOLD);
+
         if (client != null && client.player != null) {
-            int modelSize = Math.min(outerH / 2, leftW - 34);
-            int centerX = margin + leftW / 2;
-            int modelBottom = margin + Math.min(outerH - 180, outerH / 2 + 90);
+            int modelSize = Math.max(150, Math.min(height / 3, leftWidth - 72));
+            int centerX = leftWidth / 2;
+            int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
             int modelTop = modelBottom - modelSize;
-            // Renderiza el skin y la armadura reales del jugador conectado.
             InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0F, 0.0F, 0.0F, client.player);
@@ -111,29 +164,40 @@ public final class MainMenuScreen extends Screen {
                     centerX, modelBottom + 8, PALE);
         } else {
             context.drawCenteredTextWithShadow(textRenderer, "Aventurero",
-                    margin + leftW / 2, margin + outerH / 2, PALE);
+                    leftWidth / 2, height / 3, PALE);
         }
 
-        int infoY = margin + outerH - 154;
+        int modelSize = Math.max(150, Math.min(height / 3, leftWidth - 72));
+        int modelBottom = Math.min(height - 150, Math.max(modelSize + 58, height * 48 / 100));
+        int infoY = modelBottom + 34;
         String[] info = {"Raza  ·  Sin asignar", "Clase  ·  Sin asignar",
                 "Rango  ·  F", "Clan  ·  Ninguno", "Dinero  ·  0 AC",
                 "Título  ·  Ninguno", "Pacto  ·  Ninguno"};
+        int infoStep = height < 700 ? 16 : 19;
         for (String line : info) {
-            context.drawTextWithShadow(textRenderer, line, margin + 20, infoY, MUTED);
-            infoY += 17;
+            context.drawTextWithShadow(textRenderer, line, 24, infoY, MUTED);
+            infoY += infoStep;
         }
-        context.drawCenteredTextWithShadow(textRenderer, "AETHERIUM  •  1.21.4",
-                margin + leftW / 2, margin + outerH - 24, 0xFF85809B);
-        super.render(context, mouseX, mouseY, delta);
+
+        if (maxScroll > 0) {
+            int trackX = gridRight - 5;
+            int trackTop = gridTop;
+            int trackBottom = gridBottom;
+            int trackHeight = trackBottom - trackTop;
+            int thumbHeight = Math.max(32, trackHeight * trackHeight / (trackHeight + maxScroll));
+            int thumbY = trackTop + (trackHeight - thumbHeight) * scrollOffset / maxScroll;
+            context.fill(trackX, trackTop, trackX + 3, trackBottom, 0x665D5875);
+            context.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, GOLD);
+        }
     }
 
     private void drawPanel(DrawContext context, int x, int y, int w, int h) {
         context.fill(x, y, x + w, y + h, PANEL);
-        context.fill(x, y, x + w, y + 2, VisualAppearance.accent());
-        context.fill(x, y + h - 2, x + w, y + h, 0xFF6E5C91);
-        context.fill(x, y, x + 2, y + h, 0xFF6E5C91);
-        context.fill(x + w - 2, y, x + w, y + h, 0xFF6E5C91);
-        context.fill(x + 5, y + 5, x + w - 5, y + h - 5, INNER);
+        context.fill(x, y, x + w, y + 3, VisualAppearance.accent());
+        context.fill(x, y + h - 3, x + w, y + h, 0xFF6E5C91);
+        context.fill(x, y, x + 3, y + h, 0xFF6E5C91);
+        context.fill(x + w - 3, y, x + w, y + h, 0xFF6E5C91);
+        context.fill(x + 7, y + 7, x + w - 7, y + h - 7, INNER);
     }
 
     private String icon(String id) {
@@ -158,5 +222,8 @@ public final class MainMenuScreen extends Screen {
         };
     }
 
-    @Override public boolean shouldPause() { return false; }
+    @Override
+    public boolean shouldPause() {
+        return false;
+    }
 }
