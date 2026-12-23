@@ -13,11 +13,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -31,26 +26,6 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class AetheriumVisualPlugin extends JavaPlugin implements Listener {
-    private static final String CONTROL_CHANNEL = "aetherium:control";
-    private static final String CLIENT_MANIFEST = "{\"schema\":\"aetherium:client_manifest\",\"schemaVersion\":1,\"revision\":2,\"ui\":{\"menus\":[{\"id\":\"player.main\",\"components\":["
-            + button("profile", "Perfil", 10, "player.profile") + ","
-            + button("inventory", "Inventario", 20, "player.inventory") + ","
-            + button("races", "Razas", 30, "player.races") + ","
-            + button("classes", "Clases", 40, "player.classes") + ","
-            + button("skills", "Habilidades", 50, "player.skills") + ","
-            + button("missions", "Misiones", 60, "player.missions") + ","
-            + button("clans", "Clanes", 70, "player.clans") + ","
-            + button("ranks", "Rangos", 80, "player.ranks") + ","
-            + button("forge", "Forja", 90, "module.forge") + ","
-            + button("bestiary", "Bestiario", 100, "player.bestiary") + ","
-            + button("mounts", "Monturas", 110, "player.mounts") + ","
-            + button("shop", "Tienda", 120, "module.economy.shop") + ","
-            + button("auction", "Subasta", 130, "module.economy.auction") + ","
-            + button("npc", "NPC", 140, "module.npc") + ","
-            + button("settings", "Ajustes", 150, "player.settings") + ","
-            + button("worlds", "Mundos", 160, "module.worlds") + ","
-            + button("divinities", "Divinidades", 170, "module.divinities")
-            + "]}]}}";
     // PBKDF2 hash; the password itself is never stored in the repository.
     private static final String PASSWORD_SALT = "m1nDqP/eipkE2uSe9nbGAQ==";
     private static final String PASSWORD_HASH = "3ujHQeurVbzs8tudNjVmqfw7mgXSb0gV7NqIONGi2fg=";
@@ -64,41 +39,23 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
         return String.format(Locale.ROOT, "{\"type\":\"button\",\"id\":\"%s\",\"label\":\"%s\",\"order\":%d,\"visible\":true,\"action\":{\"type\":\"open_screen\",\"target\":\"%s\"}}", id, label, order, target);
     }
 
-    private void sendManifest(Player player) {
-        if (!player.isOnline()) return;
-        try {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            DataOutputStream out = new DataOutputStream(bytes);
-            byte[] payload = CLIENT_MANIFEST.getBytes(StandardCharsets.UTF_8);
-            int length = payload.length;
-            while ((length & 0xFFFFFF80) != 0) {
-                out.writeByte((length & 0x7F) | 0x80);
-                length >>>= 7;
-            }
-            out.writeByte(length);
-            out.write(payload);
-            player.sendPluginMessage(this, CONTROL_CHANNEL, bytes.toByteArray());
-        } catch (IOException exception) {
-            getLogger().warning("No se pudo enviar el manifiesto visual: " + exception.getMessage());
-        }
-    }
-
-    @EventHandler
-    public void onJoin(PlayerJoinEvent event) {
-        Bukkit.getScheduler().runTaskLater(this, () -> sendManifest(event.getPlayer()), 20L);
-    }
-
     @Override
     public void onEnable() {
         Objects.requireNonNull(getCommand("arquitecto")).setExecutor(this::handleArchitectCommand);
         Objects.requireNonNull(getCommand("visualsync")).setExecutor((sender, command, label, args) -> {
             if (!(sender instanceof Player player)) { sender.sendMessage("Este comando solo puede usarse dentro del juego."); return true; }
             if (!player.isOp()) { player.sendMessage(Component.text("No tienes permiso.", NamedTextColor.RED)); return true; }
-            sendManifest(player);
-            player.sendMessage(Component.text("Configuración visual enviada.", NamedTextColor.GREEN));
+            Plugin control = Bukkit.getPluginManager().getPlugin("AETHERIUM-Control");
+            if (control == null || !control.isEnabled()) {
+                player.sendMessage(Component.text("AETHERIUM CONTROL no está activo; no se puede sincronizar la Biblioteca Visual.", NamedTextColor.RED));
+                return true;
+            }
+            boolean dispatched = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "aetheriumcontrol reload");
+            player.sendMessage(Component.text(dispatched
+                    ? "Sincronización solicitada a AETHERIUM CONTROL; se actualizarán los clientes conectados."
+                    : "No se pudo solicitar la sincronización a AETHERIUM CONTROL.", dispatched ? NamedTextColor.GREEN : NamedTextColor.RED));
             return true;
         });
-        getServer().getMessenger().registerOutgoingPluginChannel(this, CONTROL_CHANNEL);
         Bukkit.getPluginManager().registerEvents(this, this);
         getLogger().info("AETHERIUM-Visual iniciado. Menu de jugador: tecla E. Administracion: /arquitecto.");
     }
@@ -108,7 +65,6 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
         awaitingPassword.clear();
         authenticated.clear();
         openViews.clear();
-        getServer().getMessenger().unregisterOutgoingPluginChannel(this, CONTROL_CHANNEL);
     }
 
     private boolean handleArchitectCommand(CommandSender sender, Command command, String label, String[] args) {
