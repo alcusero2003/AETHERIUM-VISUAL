@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.NativeImage;
+import net.minecraft.client.texture.NativeImage;
 import net.minecraft.util.Identifier;
 
 import java.io.ByteArrayInputStream;
