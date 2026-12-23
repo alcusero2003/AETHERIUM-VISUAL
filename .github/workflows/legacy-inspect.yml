@@ -1,0 +1,27 @@
+name: Inspect legacy visual package
+
+on:
+  push:
+    paths:
+      - ".github/workflows/legacy-inspect.yml"
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract legacy package
+        run: |
+          mkdir -p legacy-unpacked
+          unzip -q aetherium-visual-legacy-pack.zip -d legacy-unpacked
+          echo "=== LEGACY FILES ==="
+          find legacy-unpacked -type f -printf '%P (%s bytes)\n' | sort
+          echo "=== FILE TYPES ==="
+          find legacy-unpacked -type f | sed 's/.*\.//' | sort | uniq -c
+      - name: Upload extracted package for inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: aetherium-legacy-extracted
+          path: legacy-unpacked/
+          if-no-files-found: error
