@@ -129,6 +129,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         String rank = Ranks.of(player);
         sentRanks.put(player.getUniqueId(), rank);
         if (!rank.isEmpty()) personal.addProperty("playerRank", rank);
+        personal.add("sections", Sections.forPlayer(getConfig(), player));
         byte[] encoded = encodeMinecraftString(personal.toString());
         if (encoded.length > 32_767) {
             getLogger().warning("Manifiesto demasiado grande para plugin messaging; no se envió a " + player.getName() + ".");

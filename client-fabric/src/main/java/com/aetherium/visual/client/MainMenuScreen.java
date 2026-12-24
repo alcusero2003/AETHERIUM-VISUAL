@@ -1,6 +1,7 @@
 package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.ActionPayload;
+import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -201,7 +202,7 @@ public final class MainMenuScreen extends Screen {
         } else if (id.equals("settings")) {
             client.setScreen(new VisualLibraryScreen(this));
         } else {
-            client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target(), icon(entry.id())));
+            client.setScreen(new MenuSectionScreen(this, id, entry.label(), icon(entry.id())));
         }
     }
 
@@ -280,9 +281,13 @@ public final class MainMenuScreen extends Screen {
         context.drawCenteredTextWithShadow(textRenderer, name, centerX, modelBottom + 8, PALE);
 
         // "—" = el mod todavía no recibe ese dato.
+        PlayerProfilePayload profile = DynamicUiConfig.profile();
+        String guild = profile == null || profile.guild().isBlank() ? "—" : profile.guild();
+        String title = profile == null || profile.titles().isEmpty() ? "—" : profile.titles().get(0);
+        String pact = profile == null || profile.pactName().isBlank() ? "—" : profile.pactName();
         String[][] info = {
                 {"Raza", "—"}, {"Clase", "—"}, {"Rango", rank < 0 ? "—" : Ranks.name(rank)},
-                {"Clan", "—"}, {"Dinero", "—"}, {"Título", "—"}, {"Pacto", "—"}
+                {"Clan", guild}, {"Dinero", "—"}, {"Título", title}, {"Pacto", pact}
         };
         int top = modelBottom + 22;
         int step = Math.max(10, Math.min(16, (height - top - 10) / info.length));

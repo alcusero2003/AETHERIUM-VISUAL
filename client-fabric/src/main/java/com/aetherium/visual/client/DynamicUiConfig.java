@@ -1,5 +1,6 @@
 package com.aetherium.visual.client;
 
+import com.aetherium.visual.client.network.PlayerProfilePayload;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -16,6 +17,8 @@ public final class DynamicUiConfig {
     private static volatile long revision = 0L;
     private static volatile Map<String, List<String>> rankBenefits = Map.of();
     private static volatile String playerRank = "";
+    private static volatile Map<String, List<SectionButton>> sections = Map.of();
+    private static volatile PlayerProfilePayload profile;
     private static volatile String status = "Sin configuración dinámica";
 
     private DynamicUiConfig() {}
@@ -71,6 +74,19 @@ public final class DynamicUiConfig {
                 }
             }
             rankBenefits = Map.copyOf(nextBenefits);
+            Map<String, List<SectionButton>> nextSections = new HashMap<>();
+            if (root.has("sections")) {
+                for (Map.Entry<String, JsonElement> section : root.getAsJsonObject("sections").entrySet()) {
+                    List<SectionButton> buttons = new ArrayList<>();
+                    for (JsonElement element : section.getValue().getAsJsonArray()) {
+                        JsonObject button = element.getAsJsonObject();
+                        buttons.add(new SectionButton(button.get("name").getAsString(),
+                                button.get("action").getAsString()));
+                    }
+                    nextSections.put(section.getKey(), List.copyOf(buttons));
+                }
+            }
+            sections = Map.copyOf(nextSections);
             playerRank = root.has("playerRank") ? root.get("playerRank").getAsString() : "";
             RemoteAssets.apply(root.getAsJsonArray("assets"));
             status = "Configuración recibida · revisión " + nextRevision;
@@ -85,7 +101,13 @@ public final class DynamicUiConfig {
         status = "Sin configuración dinámica";
         rankBenefits = Map.of();
         playerRank = "";
+        sections = Map.of();
+        profile = null;
     }
+
+    public static List<SectionButton> section(String id) { return sections.getOrDefault(id, List.of()); }
+    public static PlayerProfilePayload profile() { return profile; }
+    static void profile(PlayerProfilePayload value) { profile = value; }
 
     public static List<String> benefits(String rank) { return rankBenefits.getOrDefault(rank, List.of()); }
     public static String playerRank() { return playerRank; }
@@ -93,6 +115,8 @@ public final class DynamicUiConfig {
     public static List<MenuButton> mainMenu() { return mainMenu; }
     public static long revision() { return revision; }
     public static String status() { return status; }
+
+    public record SectionButton(String name, String action) {}
 
     public record MenuButton(String id, String label, int order, String actionType, String target) {}
 }

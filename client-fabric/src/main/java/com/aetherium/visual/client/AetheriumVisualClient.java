@@ -4,6 +4,8 @@ import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.AssetChunkPayload;
 import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
+import com.aetherium.visual.client.network.OpenMenuPayload;
+import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -34,6 +36,21 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         });
         ClientPlayNetworking.registerGlobalReceiver(AssetChunkPayload.ID,
                 (payload, context) -> RemoteAssets.receive(payload));
+        // Otro mod de AETHERIUM podría haber registrado ya estos canales: en ese caso se le ceden.
+        try {
+            PayloadTypeRegistry.playS2C().register(PlayerProfilePayload.ID, PlayerProfilePayload.CODEC);
+            ClientPlayNetworking.registerGlobalReceiver(PlayerProfilePayload.ID,
+                    (payload, context) -> DynamicUiConfig.profile(payload));
+        } catch (IllegalArgumentException exception) {
+            System.err.println("[AETHERIUM Visual] Canal de perfil ocupado: " + exception.getMessage());
+        }
+        try {
+            PayloadTypeRegistry.playS2C().register(OpenMenuPayload.ID, OpenMenuPayload.CODEC);
+            ClientPlayNetworking.registerGlobalReceiver(OpenMenuPayload.ID,
+                    (payload, context) -> context.client().setScreen(new MainMenuScreen()));
+        } catch (IllegalArgumentException exception) {
+            System.err.println("[AETHERIUM Visual] Canal de menú ocupado: " + exception.getMessage());
+        }
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             DynamicUiConfig.reset();
             RemoteAssets.clear();
