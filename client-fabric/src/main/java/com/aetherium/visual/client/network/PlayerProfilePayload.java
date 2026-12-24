@@ -40,7 +40,7 @@ public record PlayerProfilePayload(String race, String playerClass, String rank,
             String playerClass = text(buffer);
             String pactType = text(buffer);
             String pactName = text(buffer);
-            text(buffer); // rango
+            String rank = text(buffer);
             String faction = text(buffer);
             String guild = text(buffer);
             boolean economyAvailable = buffer.readBoolean();
