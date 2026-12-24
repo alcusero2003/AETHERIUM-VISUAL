@@ -19,7 +19,8 @@ public final class VisualAppearance {
             "gif_cerezos", "gif_gatos", "gif_hechizo", "gif_luna",
             "gif_sakura", "portal_dioses", "portal_dioses2",
             "castillo_nubes", "cazadora_dragon", "celestial_girl", "conejita_lunar",
-            "ciudad_celeste", "diosa_solar", "dioses_olvidados"
+            "ciudad_celeste", "diosa_solar", "dioses_olvidados",
+            "kitsune_sakura", "kraken", "logo_aetherium", "navidad_campamento", "navidad_travesura", "portal_vacio", "reinas_medievales", "succubus_demon", "reino_elfico", "senor_vacio"
     };
     private static final String[] BACKGROUND_NAMES = {
             "Aventureros", "Bienvenida", "Conejita · Báculo", "Conejita · Maga",
@@ -27,11 +28,13 @@ public final class VisualAppearance {
             "Cerezos", "Gatos", "Hechizo", "Luna", "Sakura",
             "Portal de Dioses", "Portal de Dioses II",
             "Castillo en las Nubes", "Cazadora y Dragón", "Chica Celestial", "Conejita Lunar",
-            "Ciudad Celeste", "Diosa Solar", "Dioses Olvidados"
+            "Ciudad Celeste", "Diosa Solar", "Dioses Olvidados",
+            "Kitsune Sakura", "Kraken", "Logo AETHERIUM", "Navidad · Campamento", "Navidad · Travesura", "Portal del Vacío", "Reinas Medievales", "Súcubo", "Reino Élfico", "Señor del Vacío"
     };
     private static final int[] BACKGROUND_WIDTHS = {
             960, 960, 960, 960, 960, 960, 960, 821, 821, 821, 821, 821, 821, 960, 960,
-            960, 960, 960, 960, 960, 960, 960
+            960, 960, 960, 960, 960, 960, 960,
+            960, 960, 960, 960, 960, 960, 960, 960, 960, 960
     };
     private static final int[] FRAME_HEIGHTS = {
             600, 612, 593, 595, 603, 599, 602, 591, 607, 594, 600, 635, 360
