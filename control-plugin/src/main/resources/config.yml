@@ -1,0 +1,18 @@
+# AETHERIUM CONTROL
+# Imágenes: copia archivos PNG (máx. 2 MB, 2048 px) en
+#   plugins/AETHERIUM-Control/imagenes/fondos/
+#   plugins/AETHERIUM-Control/imagenes/marcos/
+# y ejecuta /aetheriumcontrol reload
+
+# Opcional, solo para marcos cuyo círculo o filas no coincidan con el Marco 01.
+# Siete fracciones: centro X, centro Y, radio, inicio X texto, fin X texto, Y primera fila, Y última fila.
+marcos: {}
+#  navidad: [0.28, 0.55, 0.17, 0.54, 0.85, 0.45, 0.85]
+
+# Botones interactivos. En manifest.json el botón usa
+#   "action": {"type": "send_module_action", "target": "evento"}
+# El comando lo ejecuta el propio jugador, con sus permisos.
+acciones:
+  evento:
+    comando: "warp evento"
+    permiso: ""

@@ -32,8 +32,9 @@ jobs:
       - name: Upload JARs
         uses: actions/upload-artifact@v4
         with:
-          name: aetherium-visual-0.2.3
+          name: aetherium-visual-0.3.0
           path: |
             client-fabric/build/libs/*.jar
             paper-plugin/build/libs/*.jar
+            control-plugin/build/libs/*.jar
           if-no-files-found: error

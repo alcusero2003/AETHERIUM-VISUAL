@@ -9,6 +9,9 @@ public final class VisualAppearance {
     public static volatile int frame = -1; // -1 = sin marco
     public static volatile int portraitDecoration = 0;
     public static volatile int background = 0;
+    /** ID de una imagen del servidor; vacío = usar la incluida en el mod. */
+    public static volatile String remoteFrame = "";
+    public static volatile String remoteBackground = "";
 
     private static final String[] BACKGROUND_IDS = {
             "aventureros", "bienvenida", "conejita_baculo", "conejita_maga",
@@ -110,12 +113,14 @@ public final class VisualAppearance {
 
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
     public static void drawBackground(DrawContext context, int width, int height) {
-        int textureWidth = backgroundTextureWidth();
-        int textureHeight = 540;
+        RemoteAssets.Asset remote = RemoteAssets.find(remoteBackground);
+        Identifier texture = remote != null ? remote.texture() : backgroundTexture();
+        int textureWidth = remote != null ? remote.width() : backgroundTextureWidth();
+        int textureHeight = remote != null ? remote.height() : 540;
         float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
         int regionWidth = Math.min(textureWidth, Math.round(width / scale));
         int regionHeight = Math.min(textureHeight, Math.round(height / scale));
-        context.drawTexture(RenderLayer::getGuiTextured, backgroundTexture(), 0, 0,
+        context.drawTexture(RenderLayer::getGuiTextured, texture, 0, 0,
                 (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
                 width, height, regionWidth, regionHeight, textureWidth, textureHeight);
     }

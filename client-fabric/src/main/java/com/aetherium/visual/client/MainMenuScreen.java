@@ -1,5 +1,7 @@
 package com.aetherium.visual.client;
 
+import com.aetherium.visual.client.network.ActionPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
@@ -22,26 +24,26 @@ public final class MainMenuScreen extends Screen {
     private static final int GAP_X = 14;
     private static final int GAP_Y = 12;
 
-    private record Entry(String id, String label, String description, String target) {}
+    private record Entry(String id, String label, String actionType, String target) {}
 
     private static final List<Entry> ENTRIES = List.of(
-            new Entry("profile", "Perfil", "Tu aventurero", "player.profile"),
-            new Entry("inventory", "Inventario", "Objetos y equipo", "player.inventory"),
-            new Entry("races", "Razas", "Linajes", "player.races"),
-            new Entry("classes", "Clases", "Roles de combate", "player.classes"),
-            new Entry("skills", "Habilidades", "Técnicas y magia", "player.skills"),
-            new Entry("missions", "Misiones", "Encargos", "player.missions"),
-            new Entry("clans", "Clanes", "Clanes y gremios", "player.clans"),
-            new Entry("ranks", "Rangos", "Rango de aventurero", "player.ranks"),
-            new Entry("forge", "Forja", "Mejora tu equipo", "module.forge"),
-            new Entry("bestiary", "Bestiario", "Criaturas", "player.bestiary"),
-            new Entry("mounts", "Monturas", "Compañeros de viaje", "player.mounts"),
-            new Entry("shop", "Tienda", "Tienda general", "module.economy.shop"),
-            new Entry("auction", "Subasta", "Mercado de jugadores", "module.economy.auction"),
-            new Entry("npc", "NPC", "Personajes del mundo", "module.npc"),
-            new Entry("settings", "Ajustes", "Personaliza tu interfaz", "player.settings"),
-            new Entry("worlds", "Mundos", "Explora AETHERIUM", "module.worlds"),
-            new Entry("divinities", "Divinidades", "Dioses y pactos", "module.divinities")
+            new Entry("profile", "Perfil", "open_screen", "player.profile"),
+            new Entry("inventory", "Inventario", "open_screen", "player.inventory"),
+            new Entry("races", "Razas", "open_screen", "player.races"),
+            new Entry("classes", "Clases", "open_screen", "player.classes"),
+            new Entry("skills", "Habilidades", "open_screen", "player.skills"),
+            new Entry("missions", "Misiones", "open_screen", "player.missions"),
+            new Entry("clans", "Clanes", "open_screen", "player.clans"),
+            new Entry("ranks", "Rangos", "open_screen", "player.ranks"),
+            new Entry("forge", "Forja", "open_screen", "module.forge"),
+            new Entry("bestiary", "Bestiario", "open_screen", "player.bestiary"),
+            new Entry("mounts", "Monturas", "open_screen", "player.mounts"),
+            new Entry("shop", "Tienda", "open_screen", "module.economy.shop"),
+            new Entry("auction", "Subasta", "open_screen", "module.economy.auction"),
+            new Entry("npc", "NPC", "open_screen", "module.npc"),
+            new Entry("settings", "Ajustes", "open_screen", "player.settings"),
+            new Entry("worlds", "Mundos", "open_screen", "module.worlds"),
+            new Entry("divinities", "Divinidades", "open_screen", "module.divinities")
     );
 
     /** Botones enviados por el servidor; si no hay, las 17 secciones base. */
@@ -50,11 +52,13 @@ public final class MainMenuScreen extends Screen {
         if (remote.isEmpty()) return ENTRIES;
         List<Entry> result = new ArrayList<>();
         for (DynamicUiConfig.MenuButton button : remote) {
-            result.add(new Entry(button.id(), button.label(), "", button.target()));
+            // CONTROL usa IDs como "button.profile".
+            String id = button.id().startsWith("button.") ? button.id().substring(7) : button.id();
+            result.add(new Entry(id, button.label(), button.actionType(), button.target()));
         }
         // Ajustes abre la Biblioteca Visual: nunca debe quedar inaccesible.
         if (result.stream().noneMatch(entry -> entry.id().equals("settings"))) {
-            result.add(new Entry("settings", "Ajustes", "", "player.settings"));
+            result.add(new Entry("settings", "Ajustes", "open_screen", "player.settings"));
         }
         return result;
     }
@@ -74,6 +78,11 @@ public final class MainMenuScreen extends Screen {
 
     public MainMenuScreen() {
         super(Text.literal("AETHERIUM"));
+    }
+
+    /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
+    void refresh() {
+        clearAndInit();
     }
 
     @Override
@@ -105,7 +114,12 @@ public final class MainMenuScreen extends Screen {
             ButtonWidget button = ButtonWidget.builder(
                     Text.literal(icon(entry.id()) + "   " + entry.label()),
                     b -> {
-                        if (entry.id().equals("settings")) {
+                        if (entry.actionType().equals("send_module_action")) {
+                            if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
+                                ClientPlayNetworking.send(new ActionPayload(entry.target()));
+                            }
+                            close();
+                        } else if (entry.id().equals("settings")) {
                             client.setScreen(new VisualLibraryScreen(this));
                         } else {
                             client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));

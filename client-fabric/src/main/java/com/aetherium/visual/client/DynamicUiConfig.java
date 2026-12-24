@@ -58,10 +58,17 @@ public final class DynamicUiConfig {
             parsed.sort(Comparator.comparingInt(MenuButton::order).thenComparing(MenuButton::id));
             mainMenu = List.copyOf(parsed);
             revision = nextRevision;
+            RemoteAssets.apply(root.getAsJsonArray("assets"));
             status = "Configuración recibida · revisión " + nextRevision;
         } catch (Exception exception) {
             status = "Manifiesto rechazado: " + exception.getMessage();
         }
+    }
+
+    static void reset() {
+        mainMenu = List.of();
+        revision = 0L;
+        status = "Sin configuración dinámica";
     }
 
     public static List<MenuButton> mainMenu() { return mainMenu; }

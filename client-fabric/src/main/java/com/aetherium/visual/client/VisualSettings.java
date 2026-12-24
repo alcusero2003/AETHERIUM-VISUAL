@@ -30,6 +30,8 @@ public final class VisualSettings {
         VisualAppearance.frame = read(properties, "frame", -1, -1, 11);
         VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, 4);
         VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
+        VisualAppearance.remoteFrame = properties.getProperty("remoteFrame", "");
+        VisualAppearance.remoteBackground = properties.getProperty("remoteBackground", "");
     }
 
     public static void save() {
@@ -38,6 +40,8 @@ public final class VisualSettings {
         properties.setProperty("frame", Integer.toString(VisualAppearance.frame));
         properties.setProperty("decoration", Integer.toString(VisualAppearance.portraitDecoration));
         properties.setProperty("background", Integer.toString(VisualAppearance.background));
+        properties.setProperty("remoteFrame", VisualAppearance.remoteFrame);
+        properties.setProperty("remoteBackground", VisualAppearance.remoteBackground);
         try (Writer writer = Files.newBufferedWriter(file())) {
             properties.store(writer, "AETHERIUM Visual");
         } catch (IOException exception) {

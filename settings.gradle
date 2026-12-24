@@ -16,4 +16,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = 'AETHERIUM-VISUAL'
-include 'client-fabric', 'paper-plugin'
+include 'client-fabric', 'paper-plugin', 'control-plugin'

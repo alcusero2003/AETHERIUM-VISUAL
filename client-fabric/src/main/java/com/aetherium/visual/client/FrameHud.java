@@ -25,7 +25,8 @@ public final class FrameHud {
         MinecraftClient client = MinecraftClient.getInstance();
         ClientPlayerEntity player = client.player;
         int index = VisualAppearance.frame;
-        if (index < 0 || player == null || client.options.hudHidden
+        RemoteAssets.Asset remote = RemoteAssets.find(VisualAppearance.remoteFrame);
+        if ((index < 0 && remote == null) || player == null || client.options.hudHidden
                 || client.getDebugHud().shouldShowDebugHud()
                 || client.currentScreen instanceof MainMenuScreen
                 || client.currentScreen instanceof MenuSectionScreen
@@ -33,14 +34,15 @@ public final class FrameHud {
             return;
         }
 
-        float[] layout = LAYOUT[index];
-        int sourceHeight = VisualAppearance.frameTextureHeight(index);
+        float[] layout = remote == null ? LAYOUT[index] : remote.layout() != null ? remote.layout() : LAYOUT[0];
+        int sourceWidth = remote == null ? 900 : remote.width();
+        int sourceHeight = remote == null ? VisualAppearance.frameTextureHeight(index) : remote.height();
         int width = Math.max(150, Math.min(240, context.getScaledWindowWidth() * 3 / 10));
-        int height = width * sourceHeight / 900;
+        int height = width * sourceHeight / sourceWidth;
         int x = 4;
         int y = 4;
-        context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(index),
-                x, y, 0.0F, 0.0F, width, height, 900, sourceHeight, 900, sourceHeight);
+        context.drawTexture(RenderLayer::getGuiTextured, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
+                x, y, 0.0F, 0.0F, width, height, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
 
         // Personaje de cuerpo entero, de frente, dentro del círculo (mide 1,8 bloques).
         int centerX = x + Math.round(width * layout[0]);
@@ -59,7 +61,7 @@ public final class FrameHud {
         String food = "Comida " + player.getHungerManager().getFoodLevel() + "/20";
         String position = player.getBlockX() + " " + player.getBlockY() + " " + player.getBlockZ();
         // El orden sigue los iconos de cada marco; el 12 los tiene distintos.
-        String[] info = index == 11
+        String[] info = remote == null && index == 11
                 ? new String[]{level, armor, health, name, online, position, food}
                 : new String[]{level, name, armor, online, health, food, position};
 

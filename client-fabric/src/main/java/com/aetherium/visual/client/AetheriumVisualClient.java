@@ -1,6 +1,10 @@
 package com.aetherium.visual.client;
 
+import com.aetherium.visual.client.network.ActionPayload;
+import com.aetherium.visual.client.network.AssetChunkPayload;
+import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -21,8 +25,19 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         VisualSettings.load();
         HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
-        ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID,
-                (payload, context) -> DynamicUiConfig.apply(payload.json()));
+        PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
+            DynamicUiConfig.apply(payload.json());
+            if (context.client().currentScreen instanceof MainMenuScreen menu) menu.refresh();
+        });
+        ClientPlayNetworking.registerGlobalReceiver(AssetChunkPayload.ID,
+                (payload, context) -> RemoteAssets.receive(payload));
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
+            DynamicUiConfig.reset();
+            RemoteAssets.clear();
+        }));
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.aetherium_visuals.open_menu",

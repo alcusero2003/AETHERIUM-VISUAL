@@ -7,6 +7,9 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+
+import java.util.List;
 
 public final class VisualLibraryScreen extends Screen {
     private static final int GAP = 8;
@@ -68,7 +71,9 @@ public final class VisualLibraryScreen extends Screen {
         int cellWidth = (innerWidth - (columns - 1) * GAP) / columns;
         int cellHeight = frames ? cellWidth * 2 / 3 : cellWidth * 9 / 16;
         // Las casillas de "Marcos" incluyen la opción "Sin marco" (índice -1).
-        int count = frames ? 13 : VisualAppearance.backgroundCount();
+        int builtIn = frames ? 13 : VisualAppearance.backgroundCount();
+        List<RemoteAssets.Asset> remote = RemoteAssets.list(frames ? "marco" : "fondo");
+        int count = builtIn + remote.size();
         int visibleRows = Math.max(1, (viewportBottom - viewportTop + GAP) / (cellHeight + GAP));
         maxScrollRow = Math.max(0, (count + columns - 1) / columns - visibleRows);
         scrollRow = Math.max(0, Math.min(scrollRow, maxScrollRow));
@@ -76,7 +81,8 @@ public final class VisualLibraryScreen extends Screen {
         for (int i = scrollRow * columns; i < Math.min(count, (scrollRow + visibleRows) * columns); i++) {
             int x = panelLeft + 12 + (i % columns) * (cellWidth + GAP);
             int y = viewportTop + (i / columns - scrollRow) * (cellHeight + GAP);
-            addDrawableChild(new ImageChoice(x, y, cellWidth, cellHeight, frames ? i - 1 : i, frames));
+            addDrawableChild(new ImageChoice(x, y, cellWidth, cellHeight, frames ? i - 1 : i, frames,
+                    i < builtIn ? null : remote.get(i - builtIn)));
         }
     }
 
@@ -101,6 +107,9 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     private String selected() {
+        RemoteAssets.Asset remote = RemoteAssets.find(category.equals("Marcos")
+                ? VisualAppearance.remoteFrame : VisualAppearance.remoteBackground);
+        if (hasImageChoices() && remote != null) return remote.name();
         return switch (category) {
             case "Marcos" -> VisualAppearance.frameName();
             case "Decoración" -> VisualAppearance.decorationName();
@@ -146,20 +155,35 @@ public final class VisualLibraryScreen extends Screen {
     private final class ImageChoice extends PressableWidget {
         private final int index;
         private final boolean frame;
+        private final RemoteAssets.Asset remote;
 
-        ImageChoice(int x, int y, int width, int height, int index, boolean frame) {
-            super(x, y, width, height, Text.literal(!frame
-                    ? VisualAppearance.backgroundName(index)
+        ImageChoice(int x, int y, int width, int height, int index, boolean frame, RemoteAssets.Asset remote) {
+            super(x, y, width, height, Text.literal(remote != null ? remote.name()
+                    : !frame ? VisualAppearance.backgroundName(index)
                     : index < 0 ? "Sin marco" : String.format("Marco %02d", index + 1)));
             this.index = index;
             this.frame = frame;
+            this.remote = remote;
         }
 
         @Override
         public void onPress() {
-            if (frame) VisualAppearance.frame = index;
-            else VisualAppearance.background = index;
+            String id = remote == null ? "" : remote.id();
+            if (frame) {
+                VisualAppearance.remoteFrame = id;
+                VisualAppearance.frame = remote == null ? index : -1;
+            } else {
+                VisualAppearance.remoteBackground = id;
+                if (remote == null) VisualAppearance.background = index;
+            }
             VisualSettings.save();
+        }
+
+        private boolean isCurrent() {
+            String chosen = frame ? VisualAppearance.remoteFrame : VisualAppearance.remoteBackground;
+            if (remote != null) return remote.id().equals(chosen);
+            return RemoteAssets.find(chosen) == null
+                    && index == (frame ? VisualAppearance.frame : VisualAppearance.background);
         }
 
         @Override
@@ -167,25 +191,33 @@ public final class VisualLibraryScreen extends Screen {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
-            if (!frame) {
+            if (remote != null) {
+                drawFitted(context, remote.texture(), remote.width(), remote.height());
+            } else if (!frame) {
                 context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
             } else if (index >= 0) {
-                int sourceHeight = VisualAppearance.frameTextureHeight(index);
-                int drawHeight = Math.min(height, width * sourceHeight / 900);
-                int drawWidth = drawHeight * 900 / sourceHeight;
-                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.frameTexture(index),
-                        x + (width - drawWidth) / 2, y + (height - drawHeight) / 2, 0.0F, 0.0F,
-                        drawWidth, drawHeight, 900, sourceHeight, 900, sourceHeight);
+                drawFitted(context, VisualAppearance.frameTexture(index), 900,
+                        VisualAppearance.frameTextureHeight(index));
             } else {
                 context.drawCenteredTextWithShadow(textRenderer, "Sin marco",
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
-            boolean current = index == (frame ? VisualAppearance.frame : VisualAppearance.background);
+            boolean current = isCurrent();
             if (current || isSelected()) {
                 context.drawBorder(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
                 if (current) context.drawBorder(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
+        }
+
+        /** Dibuja la imagen entera dentro del botón, sin deformarla. */
+        private void drawFitted(DrawContext context, Identifier texture, int textureWidth, int textureHeight) {
+            float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
+            int drawWidth = Math.round(textureWidth * scale);
+            int drawHeight = Math.round(textureHeight * scale);
+            context.drawTexture(RenderLayer::getGuiTextured, texture,
+                    getX() + (width - drawWidth) / 2, getY() + (height - drawHeight) / 2, 0.0F, 0.0F,
+                    drawWidth, drawHeight, textureWidth, textureHeight, textureWidth, textureHeight);
         }
 
         @Override

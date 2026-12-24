@@ -66,6 +66,8 @@ public final class AetheriumVisualPlugin extends JavaPlugin implements Listener 
 
     private void sendManifest(Player player) {
         if (!player.isOnline()) return;
+        // Si CONTROL está instalado, él publica el manifiesto; enviar otro lo pisaría.
+        if (Bukkit.getPluginManager().getPlugin("AETHERIUM-Control") != null) return;
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             DataOutputStream out = new DataOutputStream(bytes);
