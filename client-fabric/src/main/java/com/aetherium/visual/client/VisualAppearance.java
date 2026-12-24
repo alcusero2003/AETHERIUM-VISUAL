@@ -17,19 +17,24 @@ public final class VisualAppearance {
             "aventureros", "bienvenida", "conejita_baculo", "conejita_maga",
             "diosa_celestial", "diosa_reino", "gatos_corona", "gif_aventura",
             "gif_cerezos", "gif_gatos", "gif_hechizo", "gif_luna",
-            "gif_sakura", "portal_dioses", "portal_dioses2"
+            "gif_sakura", "portal_dioses", "portal_dioses2",
+            "castillo_nubes", "cazadora_dragon", "celestial_girl", "conejita_lunar",
+            "ciudad_celeste", "diosa_solar", "dioses_olvidados"
     };
     private static final String[] BACKGROUND_NAMES = {
             "Aventureros", "Bienvenida", "Conejita · Báculo", "Conejita · Maga",
             "Diosa Celestial", "Diosa del Reino", "Gatos y Corona", "Aventura",
             "Cerezos", "Gatos", "Hechizo", "Luna", "Sakura",
-            "Portal de Dioses", "Portal de Dioses II"
+            "Portal de Dioses", "Portal de Dioses II",
+            "Castillo en las Nubes", "Cazadora y Dragón", "Chica Celestial", "Conejita Lunar",
+            "Ciudad Celeste", "Diosa Solar", "Dioses Olvidados"
     };
     private static final int[] BACKGROUND_WIDTHS = {
-            960, 960, 960, 960, 960, 960, 960, 821, 821, 821, 821, 821, 821, 960, 960
+            960, 960, 960, 960, 960, 960, 960, 821, 821, 821, 821, 821, 821, 960, 960,
+            960, 960, 960, 960, 960, 960, 960
     };
     private static final int[] FRAME_HEIGHTS = {
-            600, 612, 593, 595, 603, 599, 602, 591, 607, 594, 600, 635
+            600, 612, 593, 595, 603, 599, 602, 591, 607, 594, 600, 635, 360
     };
 
     private VisualAppearance() {}
@@ -55,7 +60,7 @@ public final class VisualAppearance {
     }
 
     public static String frameName() {
-        return frame < 0 ? "Sin marco" : String.format("Marco %02d", Math.min(frame + 1, 12));
+        return frame < 0 ? "Sin marco" : String.format("Marco %02d", Math.min(frame + 1, FRAME_HEIGHTS.length));
     }
 
     public static String decorationName() {
@@ -66,6 +71,10 @@ public final class VisualAppearance {
             case 4 -> "Sin decoración";
             default -> "Ornamento astral";
         };
+    }
+
+    public static int frameCount() {
+        return FRAME_HEIGHTS.length;
     }
 
     public static int backgroundCount() {
@@ -85,7 +94,7 @@ public final class VisualAppearance {
     }
 
     public static Identifier frameTexture(int index) {
-        int safe = Math.max(0, Math.min(index, 11)) + 1;
+        int safe = Math.max(0, Math.min(index, FRAME_HEIGHTS.length - 1)) + 1;
         return Identifier.of("aetherium", "textures/gui/frames/frame" + safe + ".png");
     }
 

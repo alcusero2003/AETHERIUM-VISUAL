@@ -16,3 +16,22 @@ acciones:
   evento:
     comando: "warp evento"
     permiso: ""
+
+# Ventajas que se muestran al pulsar cada icono de rango. Escribe una línea por ventaja:
+#   F:
+#     - "Primera ventaja"
+#     - "Segunda ventaja"
+# Este texto es informativo: el efecto de cada ventaja lo debe aplicar el plugin correspondiente.
+rangos:
+  F: []
+  E: []
+  D: []
+  C: []
+  B: []
+  A: []
+  S: []
+  SS: []
+  SSS: []
+  SSS_PLUS: []
+  LEGENDARIO: []
+  MITICO: []

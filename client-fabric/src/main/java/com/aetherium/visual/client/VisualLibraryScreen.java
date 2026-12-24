@@ -71,7 +71,7 @@ public final class VisualLibraryScreen extends Screen {
         int cellWidth = (innerWidth - (columns - 1) * GAP) / columns;
         int cellHeight = frames ? cellWidth * 2 / 3 : cellWidth * 9 / 16;
         // Las casillas de "Marcos" incluyen la opción "Sin marco" (índice -1).
-        int builtIn = frames ? 13 : VisualAppearance.backgroundCount();
+        int builtIn = frames ? VisualAppearance.frameCount() + 1 : VisualAppearance.backgroundCount();
         List<RemoteAssets.Asset> remote = RemoteAssets.list(frames ? "marco" : "fondo");
         int count = builtIn + remote.size();
         int visibleRows = Math.max(1, (viewportBottom - viewportTop + GAP) / (cellHeight + GAP));

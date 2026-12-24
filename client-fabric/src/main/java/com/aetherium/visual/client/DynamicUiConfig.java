@@ -7,11 +7,15 @@ import com.google.gson.JsonParser;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class DynamicUiConfig {
     private static volatile List<MenuButton> mainMenu = List.of();
     private static volatile long revision = 0L;
+    private static volatile Map<String, List<String>> rankBenefits = Map.of();
+    private static volatile String playerRank = "";
     private static volatile String status = "Sin configuración dinámica";
 
     private DynamicUiConfig() {}
@@ -58,6 +62,16 @@ public final class DynamicUiConfig {
             parsed.sort(Comparator.comparingInt(MenuButton::order).thenComparing(MenuButton::id));
             mainMenu = List.copyOf(parsed);
             revision = nextRevision;
+            Map<String, List<String>> nextBenefits = new HashMap<>();
+            if (root.has("ranks")) {
+                for (Map.Entry<String, JsonElement> rank : root.getAsJsonObject("ranks").entrySet()) {
+                    List<String> lines = new ArrayList<>();
+                    for (JsonElement line : rank.getValue().getAsJsonArray()) lines.add(line.getAsString());
+                    nextBenefits.put(rank.getKey(), List.copyOf(lines));
+                }
+            }
+            rankBenefits = Map.copyOf(nextBenefits);
+            playerRank = root.has("playerRank") ? root.get("playerRank").getAsString() : "";
             RemoteAssets.apply(root.getAsJsonArray("assets"));
             status = "Configuración recibida · revisión " + nextRevision;
         } catch (Exception exception) {
@@ -69,7 +83,12 @@ public final class DynamicUiConfig {
         mainMenu = List.of();
         revision = 0L;
         status = "Sin configuración dinámica";
+        rankBenefits = Map.of();
+        playerRank = "";
     }
+
+    public static List<String> benefits(String rank) { return rankBenefits.getOrDefault(rank, List.of()); }
+    public static String playerRank() { return playerRank; }
 
     public static List<MenuButton> mainMenu() { return mainMenu; }
     public static long revision() { return revision; }

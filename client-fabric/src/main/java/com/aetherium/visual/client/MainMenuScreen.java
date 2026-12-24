@@ -119,6 +119,8 @@ public final class MainMenuScreen extends Screen {
                                 ClientPlayNetworking.send(new ActionPayload(entry.target()));
                             }
                             close();
+                        } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
+                            client.setScreen(new RankScreen(this));
                         } else if (entry.id().equals("settings")) {
                             client.setScreen(new VisualLibraryScreen(this));
                         } else {

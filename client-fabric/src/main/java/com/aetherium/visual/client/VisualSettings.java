@@ -27,7 +27,7 @@ public final class VisualSettings {
             return;
         }
         VisualAppearance.theme = read(properties, "theme", 0, 0, 4);
-        VisualAppearance.frame = read(properties, "frame", -1, -1, 11);
+        VisualAppearance.frame = read(properties, "frame", -1, -1, VisualAppearance.frameCount() - 1);
         VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, 4);
         VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
         VisualAppearance.remoteFrame = properties.getProperty("remoteFrame", "");

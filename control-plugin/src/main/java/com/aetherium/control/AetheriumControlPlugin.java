@@ -17,12 +17,16 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
 public final class AetheriumControlPlugin extends JavaPlugin implements Listener {
     public static final String CHANNEL = "aetherium:control";
     private static final int MAX_MANIFEST_BYTES = 30_000;
     private volatile byte[] manifestPayload;
     private ControlContent content;
+    private final Map<UUID, String> sentRanks = new HashMap<>();
 
     @Override
     public void onEnable() {
@@ -35,6 +39,13 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         if (!reloadManifest()) {
             getLogger().severe("Manifiesto inválido. CONTROL no enviará configuraciones hasta corregir plugins/AETHERIUM-Control/manifest.json.");
         }
+        // Reenvía el manifiesto solo a quien haya cambiado de rango.
+        Bukkit.getScheduler().runTaskTimer(this, () -> {
+            for (Player player : Bukkit.getOnlinePlayers()) {
+                String last = sentRanks.get(player.getUniqueId());
+                if (last != null && !last.equals(Ranks.of(player))) sendManifest(player);
+            }
+        }, 100L, 100L);
         getLogger().info("AETHERIUM CONTROL habilitado. Canal: " + CHANNEL);
     }
 
@@ -96,6 +107,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
                 return false;
             }
             json.add("assets", content.scanAssets());
+            json.add("ranks", Ranks.benefits(getConfig()));
             bytes = json.toString().getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_MANIFEST_BYTES) {
                 getLogger().warning("El manifiesto con las imágenes supera " + MAX_MANIFEST_BYTES + " bytes.");
@@ -113,7 +125,11 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     private void sendManifest(Player player) {
         byte[] json = manifestPayload;
         if (json == null || !player.isOnline()) return;
-        byte[] encoded = encodeMinecraftString(new String(json, StandardCharsets.UTF_8));
+        JsonObject personal = JsonParser.parseString(new String(json, StandardCharsets.UTF_8)).getAsJsonObject();
+        String rank = Ranks.of(player);
+        sentRanks.put(player.getUniqueId(), rank);
+        if (!rank.isEmpty()) personal.addProperty("playerRank", rank);
+        byte[] encoded = encodeMinecraftString(personal.toString());
         if (encoded.length > 32_767) {
             getLogger().warning("Manifiesto demasiado grande para plugin messaging; no se envió a " + player.getName() + ".");
             return;

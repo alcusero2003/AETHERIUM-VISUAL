@@ -16,7 +16,8 @@ public final class FrameHud {
             {.29F, .54F, .15F, .55F, .83F, .440F, .815F}, {.29F, .59F, .16F, .53F, .80F, .510F, .866F},
             {.28F, .59F, .165F, .53F, .83F, .477F, .864F}, {.27F, .57F, .18F, .54F, .85F, .435F, .861F},
             {.29F, .45F, .19F, .60F, .90F, .315F, .799F}, {.28F, .43F, .19F, .59F, .89F, .288F, .771F},
-            {.28F, .44F, .18F, .56F, .89F, .287F, .755F}, {.26F, .43F, .17F, .58F, .94F, .260F, .715F}
+            {.28F, .44F, .18F, .56F, .89F, .287F, .755F}, {.26F, .43F, .17F, .58F, .94F, .260F, .715F},
+            {.21F, .49F, .10F, .40F, .79F, .222F, .806F}
     };
 
     private FrameHud() {}
@@ -30,6 +31,7 @@ public final class FrameHud {
                 || client.getDebugHud().shouldShowDebugHud()
                 || client.currentScreen instanceof MainMenuScreen
                 || client.currentScreen instanceof MenuSectionScreen
+                || client.currentScreen instanceof RankScreen
                 || client.currentScreen instanceof VisualLibraryScreen) {
             return;
         }
@@ -37,7 +39,9 @@ public final class FrameHud {
         float[] layout = remote == null ? LAYOUT[index] : remote.layout() != null ? remote.layout() : LAYOUT[0];
         int sourceWidth = remote == null ? 900 : remote.width();
         int sourceHeight = remote == null ? VisualAppearance.frameTextureHeight(index) : remote.height();
-        int width = Math.max(150, Math.min(240, context.getScaledWindowWidth() * 3 / 10));
+        boolean wide = remote == null && index == 12; // marco alargado
+        int width = wide ? Math.max(190, Math.min(300, context.getScaledWindowWidth() * 3 / 8))
+                : Math.max(150, Math.min(240, context.getScaledWindowWidth() * 3 / 10));
         int height = width * sourceHeight / sourceWidth;
         int x = 4;
         int y = 4;
@@ -49,10 +53,12 @@ public final class FrameHud {
         int centerY = y + Math.round(height * layout[1]);
         int radius = Math.round(width * layout[2]);
         InventoryScreen.drawEntity(context, centerX - radius, centerY - radius,
-                centerX + radius, centerY + radius, Math.round(radius * 0.85F),
+                centerX + radius, centerY + radius, Math.round(radius * (wide ? 1.1F : 0.85F)),
                 0.0625F, centerX, centerY, player);
 
-        String level = "Nivel " + player.experienceLevel;
+        int rankIndex = Ranks.indexOf(DynamicUiConfig.playerRank());
+        String rank = rankIndex < 0 ? "Rango —" : "Rango " + Ranks.name(rankIndex);
+        String level = (rankIndex < 0 ? "" : rank + " · ") + "Nivel " + player.experienceLevel;
         String name = player.getName().getString();
         String armor = "Armadura " + player.getArmor();
         String online = client.getNetworkHandler() == null ? "" :
@@ -61,7 +67,10 @@ public final class FrameHud {
         String food = "Comida " + player.getHungerManager().getFoodLevel() + "/20";
         String position = player.getBlockX() + " " + player.getBlockY() + " " + player.getBlockZ();
         // El orden sigue los iconos de cada marco; el 12 los tiene distintos.
-        String[] info = remote == null && index == 11
+        // El marco 13 tiene: persona, gema, estrella, escudo, moneda, corona y destello.
+        String[] info = wide
+                ? new String[]{name, health, "Nivel " + player.experienceLevel, armor, "Dinero —", rank, position}
+                : remote == null && index == 11
                 ? new String[]{level, armor, health, name, online, position, food}
                 : new String[]{level, name, armor, online, health, food, position};
 
