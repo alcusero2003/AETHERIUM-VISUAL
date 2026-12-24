@@ -16,6 +16,8 @@ import net.minecraft.util.Util;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.text.NumberFormat;
+import java.util.Locale;
 
 public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
