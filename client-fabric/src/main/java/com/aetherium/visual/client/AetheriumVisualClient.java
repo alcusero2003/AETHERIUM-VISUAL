@@ -4,6 +4,8 @@ import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.AssetChunkPayload;
 import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
+import com.aetherium.visual.client.network.PlayerProfilePayload;
+import com.aetherium.visual.client.network.PlayerProfileRequestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -26,8 +28,10 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(PlayerProfilePayload.ID, PlayerProfilePayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(PlayerProfileRequestPayload.ID, PlayerProfileRequestPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
             if (context.client().currentScreen instanceof MainMenuScreen menu) menu.refresh();
@@ -36,7 +40,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
                 (payload, context) -> RemoteAssets.receive(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             DynamicUiConfig.reset();
-            RemoteAssets.clear();
+            RemoteAssets.clear();\n            PlayerProfileData.reset();
         }));
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
