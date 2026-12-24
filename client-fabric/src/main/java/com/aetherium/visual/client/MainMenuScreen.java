@@ -267,8 +267,11 @@ public final class MainMenuScreen extends Screen {
                     0.0625F, mouseX, mouseY, client.player);
         }
 
-        // Insignia del rango que informa el servidor.
-        int rank = Ranks.indexOf(DynamicUiConfig.playerRank());
+        // Rango, raza, clase y saldo llegan del servidor; el cliente solo los representa.
+        PlayerProfilePayload profile = DynamicUiConfig.profile();
+        String rankValue = profile == null || profile.rank().isBlank()
+                ? DynamicUiConfig.playerRank() : profile.rank();
+        int rank = Ranks.indexOf(rankValue);
         if (rank >= 0) {
             Identifier badge = Identifier.of("aetherium",
                     "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
@@ -280,14 +283,22 @@ public final class MainMenuScreen extends Screen {
                 ? client.player.getName().getString() : "Aventurero";
         context.drawCenteredTextWithShadow(textRenderer, name, centerX, modelBottom + 8, PALE);
 
-        // "—" = el mod todavía no recibe ese dato.
-        PlayerProfilePayload profile = DynamicUiConfig.profile();
-        String guild = profile == null || profile.guild().isBlank() ? "—" : profile.guild();
-        String title = profile == null || profile.titles().isEmpty() ? "—" : profile.titles().get(0);
-        String pact = profile == null || profile.pactName().isBlank() ? "—" : profile.pactName();
+        // Los campos no asignados o no disponibles se mantienen como "—".
+        String race = profile == null || profile.race().isBlank() ? "—" : profile.race();
+        String playerClass = profile == null || profile.playerClass().isBlank() ? "—" : profile.playerClass();
+        String guild = profile == null ? "—"
+                : !profile.guild().isBlank() ? profile.guild()
+                : profile.faction().isBlank() ? "—" : profile.faction();
+        String money = profile == null || !profile.economyAvailable() ? "—"
+                : NumberFormat.getIntegerInstance(Locale.forLanguageTag("es-AR")).format(profile.balanceAc()) + " AC";
+        String title = profile == null || profile.titles().isEmpty() || profile.titles().get(0).isBlank()
+                ? "—" : profile.titles().get(0);
+        String pact = profile == null ? "—"
+                : (profile.pactType() + " " + profile.pactName()).trim();
+        if (pact.isBlank()) pact = "—";
         String[][] info = {
-                {"Raza", "—"}, {"Clase", "—"}, {"Rango", rank < 0 ? "—" : Ranks.name(rank)},
-                {"Clan", guild}, {"Dinero", "—"}, {"Título", title}, {"Pacto", pact}
+                {"Raza", race}, {"Clase", playerClass}, {"Rango", rank < 0 ? "—" : Ranks.name(rank)},
+                {"Clan", guild}, {"Dinero", money}, {"Título", title}, {"Pacto", pact}
         };
         int top = modelBottom + 22;
         int step = Math.max(10, Math.min(16, (height - top - 10) / info.length));
