@@ -5,7 +5,7 @@ import com.aetherium.visual.client.network.AssetChunkPayload;
 import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
 import com.aetherium.visual.client.network.OpenMenuPayload;
-import com.aetherium.visual.client.network.PlayerProfilePayload;
+import com.aetherium.visual.client.network.PlayerProfilePayload;\nimport com.aetherium.visual.client.network.PlayerProfileRequestPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -22,6 +22,12 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     public static final String MOD_ID = "aetherium_visuals";
     private static KeyBinding openMenuKey;
 
+    private static void requestProfile() {
+        if (ClientPlayNetworking.canSend(PlayerProfileRequestPayload.ID)) {
+            ClientPlayNetworking.send(new PlayerProfileRequestPayload());
+        }
+    }
+
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
@@ -29,7 +35,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);\n        PayloadTypeRegistry.playC2S().register(PlayerProfileRequestPayload.ID, PlayerProfileRequestPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
             if (context.client().currentScreen instanceof MainMenuScreen menu) menu.refresh();
@@ -65,7 +71,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null) {
-                    client.setScreen(new MainMenuScreen());
+                    requestProfile();\n                    client.setScreen(new MainMenuScreen());
                 }
             }
         });
