@@ -5,8 +5,12 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.PressableWidget;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 
 import java.util.ArrayList;
@@ -15,12 +19,12 @@ import java.util.List;
 public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
     private static final int PALE = 0xFFF0ECFA;
+    private static final int MUTED = 0xFFB9B4CA;
 
-    private static final int GRID_TOP = 112;
-    private static final int GRID_BOTTOM_GAP = 42;
-    private static final int CARD_HEIGHT = 76;
-    private static final int GAP_X = 14;
-    private static final int GAP_Y = 12;
+    private static final int GRID_TOP = 58;
+    private static final int GRID_BOTTOM_GAP = 34;
+    private static final int CARD_HEIGHT = 74;
+    private static final int GAP = 6;
 
     private record Entry(String id, String label, String actionType, String target) {}
 
@@ -44,6 +48,25 @@ public final class MainMenuScreen extends Screen {
             new Entry("divinities", "Divinidades", "open_screen", "module.divinities")
     );
 
+    private static final String[] TABS = {"Todo", "Personaje", "Mundo", "Social", "Otros"};
+
+    /** Se recuerda la pestaña al volver al menú. */
+    private static int tab = 0;
+
+    private final List<MenuCard> cards = new ArrayList<>();
+    private int scrollOffset;
+    private int maxScroll;
+    private int columns;
+    private int cardWidth;
+    private int gridLeft;
+    private int gridRight;
+    private int gridBottom;
+    private int leftWidth;
+
+    public MainMenuScreen() {
+        super(Text.literal("AETHERIUM"));
+    }
+
     /** Botones enviados por el servidor; si no hay, las 17 secciones base. */
     private static List<Entry> entries() {
         List<DynamicUiConfig.MenuButton> remote = DynamicUiConfig.mainMenu();
@@ -61,21 +84,54 @@ public final class MainMenuScreen extends Screen {
         return result;
     }
 
-    private final List<ButtonWidget> menuButtons = new ArrayList<>();
-    private ButtonWidget closeButton;
-    private int scrollOffset;
-    private int maxScroll;
-    private int gridLeft;
-    private int gridRight;
-    private int gridTop;
-    private int gridBottom;
-    private int leftWidth;
-    private int rightX;
-    private int rightWidth;
-    private int margin;
+    /** Algunos manifiestos usan otros nombres para las mismas secciones. */
+    private static String canonical(String id) {
+        return switch (id) {
+            case "trade" -> "shop";
+            case "world" -> "worlds";
+            case "deities" -> "divinities";
+            case "factions" -> "clans";
+            default -> id;
+        };
+    }
 
-    public MainMenuScreen() {
-        super(Text.literal("AETHERIUM"));
+    private static int category(String id) {
+        return switch (canonical(id)) {
+            case "profile", "inventory", "races", "classes", "skills", "ranks", "forge", "mounts" -> 1;
+            case "missions", "bestiary", "worlds", "divinities", "npc" -> 2;
+            case "clans", "shop", "auction" -> 3;
+            default -> 4;
+        };
+    }
+
+    private static String description(String id) {
+        return switch (canonical(id)) {
+            case "profile" -> "Tu aventurero";
+            case "inventory" -> "Objetos y equipo";
+            case "races" -> "Linajes";
+            case "classes" -> "Roles de combate";
+            case "skills" -> "Técnicas y magia";
+            case "missions" -> "Encargos";
+            case "clans" -> "Clanes y gremios";
+            case "ranks" -> "Aventurero";
+            case "forge" -> "Mejora tu equipo";
+            case "bestiary" -> "Criaturas";
+            case "mounts" -> "Compañeros";
+            case "shop" -> "Tienda general";
+            case "auction" -> "Mercado";
+            case "npc" -> "Habitantes";
+            case "settings" -> "Apariencia";
+            case "worlds" -> "Explorar";
+            case "divinities" -> "Dioses y pactos";
+            default -> "";
+        };
+    }
+
+    /** null si la sección no tiene icono propio (botones nuevos del servidor). */
+    private static Identifier icon(String id) {
+        String name = canonical(id);
+        return description(name).isEmpty() ? null
+                : Identifier.of("aetherium", "textures/gui/icons/" + name + ".png");
     }
 
     /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
@@ -85,77 +141,75 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     protected void init() {
-        clearChildren();
-        menuButtons.clear();
-
-        margin = 0;
-        leftWidth = Math.max(230, Math.min(width * 34 / 100, 520));
-        rightX = leftWidth;
-        rightWidth = width - rightX;
-
-        gridLeft = rightX + 22;
-        gridRight = width - 22;
-        gridTop = GRID_TOP;
+        cards.clear();
+        leftWidth = Math.max(200, Math.min(width * 34 / 100, 420));
+        gridLeft = leftWidth + 8;
+        gridRight = width - 14;
         gridBottom = height - GRID_BOTTOM_GAP;
-        int gridWidth = gridRight - gridLeft;
-        int cardWidth = (gridWidth - GAP_X) / 2;
-        List<Entry> entries = entries();
-        int rows = (int) Math.ceil(entries.size() / 2.0);
-        int contentHeight = rows * CARD_HEIGHT + (rows - 1) * GAP_Y;
-        maxScroll = Math.max(0, contentHeight - (gridBottom - gridTop));
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
 
-        for (int i = 0; i < entries.size(); i++) {
-            Entry entry = entries.get(i);
-            int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
-            int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
-            ButtonWidget button = ButtonWidget.builder(
-                    Text.literal(icon(entry.id()) + "   " + entry.label()),
-                    b -> {
-                        if (entry.actionType().equals("send_module_action")) {
-                            if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
-                                ClientPlayNetworking.send(new ActionPayload(entry.target()));
-                            }
-                            close();
-                        } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
-                            client.setScreen(new RankScreen(this));
-                        } else if (entry.id().equals("settings")) {
-                            client.setScreen(new VisualLibraryScreen(this));
-                        } else {
-                            client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
-                        }
-                    }).dimensions(x, y, cardWidth, CARD_HEIGHT).build();
-            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
-            menuButtons.add(button);
+        int tabWidth = (gridRight - gridLeft - GAP * (TABS.length - 1)) / TABS.length;
+        for (int i = 0; i < TABS.length; i++) {
+            final int index = i;
+            ButtonWidget button = ButtonWidget.builder(Text.literal(TABS[i]), b -> {
+                tab = index;
+                scrollOffset = 0;
+                clearAndInit();
+            }).dimensions(gridLeft + i * (tabWidth + GAP), 34, tabWidth, 18).build();
+            button.active = i != tab;
             addDrawableChild(button);
         }
 
-        closeButton = ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
-                .dimensions(width - 112, height - 34, 94, 22).build();
-        addDrawableChild(closeButton);
+        List<Entry> visible = entries().stream()
+                .filter(entry -> tab == 0 || category(entry.id()) == tab).toList();
+        columns = Math.max(2, (gridRight - gridLeft + GAP) / (90 + GAP));
+        cardWidth = (gridRight - gridLeft - GAP * (columns - 1)) / columns;
+        int rows = (visible.size() + columns - 1) / columns;
+        int contentHeight = rows * (CARD_HEIGHT + GAP) - GAP;
+        maxScroll = Math.max(0, contentHeight - (gridBottom - GRID_TOP));
+        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+
+        for (int i = 0; i < visible.size(); i++) {
+            MenuCard card = new MenuCard(visible.get(i), i);
+            cards.add(card);
+            addDrawableChild(card);
+        }
+        updateCardPositions();
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
+                .dimensions(width - 108, height - 27, 94, 20).build());
     }
 
-    private void updateButtonPositions() {
-        int cardWidth = (gridRight - gridLeft - GAP_X) / 2;
-        for (int i = 0; i < menuButtons.size(); i++) {
-            ButtonWidget button = menuButtons.get(i);
-            int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
-            int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
-            button.setX(x);
-            button.setY(y);
-            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
+    private void updateCardPositions() {
+        for (MenuCard card : cards) {
+            int x = gridLeft + (card.index % columns) * (cardWidth + GAP);
+            int y = GRID_TOP + (card.index / columns) * (CARD_HEIGHT + GAP) - scrollOffset;
+            card.setX(x);
+            card.setY(y);
+            card.visible = y + CARD_HEIGHT > GRID_TOP && y < gridBottom;
+        }
+    }
+
+    private void open(Entry entry) {
+        String id = canonical(entry.id());
+        if (entry.actionType().equals("send_module_action")) {
+            if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
+                ClientPlayNetworking.send(new ActionPayload(entry.target()));
+            }
+            close();
+        } else if (id.equals("ranks") || entry.target().equals("player.ranks")) {
+            client.setScreen(new RankScreen(this));
+        } else if (id.equals("settings")) {
+            client.setScreen(new VisualLibraryScreen(this));
+        } else {
+            client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target(), icon(entry.id())));
         }
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (mouseX < gridLeft || mouseX > gridRight || mouseY < gridTop || mouseY > gridBottom || maxScroll <= 0) {
-            return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
-        }
-        int previous = scrollOffset;
-        scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 48));
-        if (previous != scrollOffset) {
-            updateButtonPositions();
+        if (mouseX >= gridLeft && maxScroll > 0) {
+            scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 40));
+            updateCardPositions();
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
@@ -163,75 +217,82 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Sin desenfoque: el fondo elegido debe verse nítido detrás de paneles translúcidos.
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
-        context.fill(0, 0, width, height, 0x80090B15);
+        context.fill(0, 0, width, height, 0x66090B15);
     }
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
 
-        context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻",
-                rightX + rightWidth / 2, 20, 0xFFE8D8FF);
-        context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
-                rightX + rightWidth / 2, 45, GOLD);
-        context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
-                rightX + rightWidth / 2, 76, PALE);
+        int centerX = (gridLeft + gridRight) / 2;
+        context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
+        context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO", centerX, 21, GOLD);
 
-        context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
-        for (ButtonWidget button : menuButtons) button.render(context, mouseX, mouseY, delta);
+        // Las tarjetas se recortan al área visible; pestañas y Cerrar no.
+        context.enableScissor(gridLeft, GRID_TOP, gridRight, gridBottom);
+        for (MenuCard card : cards) card.render(context, mouseX, mouseY, delta);
         context.disableScissor();
-        if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
+        for (var child : children()) {
+            if (child instanceof ButtonWidget button) button.render(context, mouseX, mouseY, delta);
+        }
 
         drawProfile(context, mouseX, mouseY);
 
         if (maxScroll > 0) {
-            int trackX = gridRight - 5;
-            int trackTop = gridTop;
-            int trackBottom = gridBottom;
-            int trackHeight = trackBottom - trackTop;
+            int trackX = gridRight + 4;
+            int trackHeight = gridBottom - GRID_TOP;
             int thumbHeight = Math.max(32, trackHeight * trackHeight / (trackHeight + maxScroll));
-            int thumbY = trackTop + (trackHeight - thumbHeight) * scrollOffset / maxScroll;
-            context.fill(trackX, trackTop, trackX + 3, trackBottom, 0x665D5875);
+            int thumbY = GRID_TOP + (trackHeight - thumbHeight) * scrollOffset / maxScroll;
+            context.fill(trackX, GRID_TOP, trackX + 3, gridBottom, 0x665D5875);
             context.fill(trackX, thumbY, trackX + 3, thumbY + thumbHeight, GOLD);
         }
     }
 
     private void drawProfile(DrawContext context, int mouseX, int mouseY) {
-        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
-                leftWidth / 2, 22, GOLD);
-        drawPlainProfile(context, mouseX, mouseY);
-    }
+        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO", leftWidth / 2, 10, GOLD);
 
-    private void drawPlainProfile(DrawContext context, int mouseX, int mouseY) {
-        int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
+        int modelSize = Math.max(112, Math.min(height / 3, leftWidth - 72));
         int centerX = leftWidth / 2;
-        int modelBottom = Math.min(height - 150, Math.max(modelSize + 46, height * 48 / 100));
+        int modelBottom = Math.max(modelSize + 26, height * 46 / 100);
         int modelTop = modelBottom - modelSize;
-        drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
         int centerY = modelTop + modelSize / 2;
+        drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (client != null && client.player != null) {
             InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0625F, mouseX, mouseY, client.player);
         }
-        context.drawCenteredTextWithShadow(textRenderer, playerName(), centerX, modelBottom + 12, PALE);
 
-        int infoY = modelBottom + 30;
-        int step = Math.max(10, Math.min(16, (height - infoY - 8) / 7));
-        String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
-                "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
-        for (String line : info) {
-            context.drawTextWithShadow(textRenderer, line, 16, infoY, PALE);
-            infoY += step;
+        // Insignia del rango que informa el servidor.
+        int rank = Ranks.indexOf(DynamicUiConfig.playerRank());
+        if (rank >= 0) {
+            Identifier badge = Identifier.of("aetherium",
+                    "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
+            context.drawTexture(RenderLayer::getGuiTextured, badge, leftWidth - 48, 24,
+                    0.0F, 0.0F, 40, 40, 256, 256, 256, 256);
         }
-    }
 
-    private String playerName() {
-        return client != null && client.player != null ? client.player.getName().getString() : "Aventurero";
+        String name = client != null && client.player != null
+                ? client.player.getName().getString() : "Aventurero";
+        context.drawCenteredTextWithShadow(textRenderer, name, centerX, modelBottom + 8, PALE);
+
+        // "—" = el mod todavía no recibe ese dato.
+        String[][] info = {
+                {"Raza", "—"}, {"Clase", "—"}, {"Rango", rank < 0 ? "—" : Ranks.name(rank)},
+                {"Clan", "—"}, {"Dinero", "—"}, {"Título", "—"}, {"Pacto", "—"}
+        };
+        int top = modelBottom + 22;
+        int step = Math.max(10, Math.min(16, (height - top - 10) / info.length));
+        context.fill(10, top - 4, leftWidth - 10, top + step * info.length, 0x99101426);
+        for (int i = 0; i < info.length; i++) {
+            int y = top + i * step;
+            context.drawTextWithShadow(textRenderer, info[i][0], 18, y, MUTED);
+            context.drawTextWithShadow(textRenderer, info[i][1],
+                    leftWidth - 18 - textRenderer.getWidth(info[i][1]), y, PALE);
+        }
     }
 
     /** Plataforma luminosa con partículas doradas bajo el personaje. */
@@ -264,30 +325,70 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private String icon(String id) {
-        return switch (id) {
-            case "profile" -> "◈";
-            case "inventory" -> "▣";
-            case "races" -> "✧";
-            case "classes" -> "⚔";
-            case "skills" -> "✦";
-            case "missions" -> "⚑";
-            case "clans" -> "♜";
-            case "ranks" -> "★";
-            case "forge" -> "⚒";
-            case "bestiary" -> "♞";
-            case "mounts" -> "♘";
-            case "shop" -> "◇";
-            case "auction" -> "⚖";
-            case "npc" -> "♟";
-            case "settings" -> "⚙";
-            case "worlds" -> "◎";
-            default -> "☼";
-        };
-    }
-
     @Override
     public boolean shouldPause() {
         return false;
+    }
+
+    /** Tarjeta translúcida con icono; al pasar el ratón se ilumina y el icono crece. */
+    private final class MenuCard extends PressableWidget {
+        private final Entry entry;
+        private final int index;
+
+        MenuCard(Entry entry, int index) {
+            super(0, 0, cardWidth, CARD_HEIGHT, Text.literal(entry.label()));
+            this.entry = entry;
+            this.index = index;
+        }
+
+        @Override
+        public void onPress() {
+            open(entry);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            // La parte recortada de una tarjeta no debe aceptar clics.
+            if (mouseY < GRID_TOP || mouseY >= gridBottom) return false;
+            return super.mouseClicked(mouseX, mouseY, button);
+        }
+
+        @Override
+        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+            int x = getX();
+            int y = getY();
+            boolean focused = isSelected() && mouseY >= GRID_TOP && mouseY < gridBottom;
+            context.fill(x, y, x + width, y + height, focused ? 0xD92E2858 : 0xA6141830);
+            context.fill(x, y + height - 2, x + width, y + height, VisualAppearance.accent());
+            if (focused) context.drawBorder(x, y, width, height, VisualAppearance.accent());
+
+            Identifier texture = icon(entry.id());
+            int size = focused ? 46 : 42;
+            if (texture != null) {
+                context.drawTexture(RenderLayer::getGuiTextured, texture,
+                        x + (width - size) / 2, y + 25 - size / 2, 0.0F, 0.0F,
+                        size, size, 128, 128, 128, 128);
+            } else {
+                context.drawCenteredTextWithShadow(textRenderer, "✦", x + width / 2, y + 21, GOLD);
+            }
+            drawFitted(context, entry.label(), x + width / 2, y + 49, 1.0F, focused ? GOLD : PALE);
+            drawFitted(context, description(entry.id()), x + width / 2, y + 62, 0.75F, MUTED);
+        }
+
+        /** Texto centrado que se reduce si no cabe en la tarjeta. */
+        private void drawFitted(DrawContext context, String text, int centerX, int y, float scale, int color) {
+            if (text.isEmpty()) return;
+            float fitted = Math.min(scale, (width - 6) / (float) Math.max(1, textRenderer.getWidth(text)));
+            context.getMatrices().push();
+            context.getMatrices().translate(centerX, y, 0);
+            context.getMatrices().scale(fitted, fitted, 1);
+            context.drawCenteredTextWithShadow(textRenderer, text, 0, 0, color);
+            context.getMatrices().pop();
+        }
+
+        @Override
+        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
+            appendDefaultNarrations(builder);
+        }
     }
 }
