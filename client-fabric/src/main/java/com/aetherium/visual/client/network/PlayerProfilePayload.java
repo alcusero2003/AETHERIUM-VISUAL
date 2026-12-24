@@ -9,10 +9,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Perfil que envía AETHERIUM-CHARACTERS (protocolo 1, formato DataOutputStream). */
-public record PlayerProfilePayload(String pactType, String pactName, String faction, String guild,
-                                   List<String> titles) implements CustomPayload {
-    public static final Id<PlayerProfilePayload> ID = new Id<>(Identifier.of("aetherium", "player_profile"));
+/** Perfil que envía AETHERIUM-CHARACTERS (v1 legacy y v2 con raza/clase/saldo AC). */
+public record PlayerProfilePayload(String race, String playerClass, String pactType, String pactName,
+                                   String faction, String guild, boolean economyAvailable,
+                                   long balanceAc, List<String> titles) implements CustomPayload {
+    public static final Id<PlayerProfilePayload> ID =
+            new Id<>(Identifier.of("aetherium", "player_profile"));
 
     public static final PacketCodec<RegistryByteBuf, PlayerProfilePayload> CODEC = PacketCodec.of(
             (payload, buffer) -> {
@@ -21,29 +23,55 @@ public record PlayerProfilePayload(String pactType, String pactName, String fact
             PlayerProfilePayload::read);
 
     private static PlayerProfilePayload read(RegistryByteBuf buffer) {
-        if (buffer.readByte() != 1) {
-            buffer.skipBytes(buffer.readableBytes());
-            return new PlayerProfilePayload("", "", "", "", List.of());
+        int version = buffer.readUnsignedByte();
+        if (version == 1) {
+            String pactType = text(buffer);
+            String pactName = text(buffer);
+            text(buffer); // rango: se conserva la insignia autoritativa de CONTROL
+            String faction = text(buffer);
+            String guild = text(buffer);
+            buffer.readDouble(); // dinero manual antiguo: nunca se muestra como saldo AC real
+            List<String> titles = readTitles(buffer);
+            return new PlayerProfilePayload("", "", pactType, pactName, faction, guild,
+                    false, 0L, titles);
         }
-        String pactType = text(buffer);
-        String pactName = text(buffer);
-        text(buffer); // rango libre: se usa el rango de aventurero del manifiesto
-        String faction = text(buffer);
-        String guild = text(buffer);
-        buffer.readDouble(); // dinero manual de CHARACTERS: no es el saldo de Economy
-        int count = buffer.readByte();
+        if (version == 2) {
+            String race = text(buffer);
+            String playerClass = text(buffer);
+            String pactType = text(buffer);
+            String pactName = text(buffer);
+            text(buffer); // rango
+            String faction = text(buffer);
+            String guild = text(buffer);
+            boolean economyAvailable = buffer.readBoolean();
+            long balanceAc = buffer.readLong();
+            List<String> titles = readTitles(buffer);
+            return new PlayerProfilePayload(race, playerClass, pactType, pactName, faction, guild,
+                    economyAvailable, balanceAc, titles);
+        }
+        buffer.skipBytes(buffer.readableBytes());
+        return empty();
+    }
+
+    private static List<String> readTitles(RegistryByteBuf buffer) {
+        int count = buffer.readUnsignedByte();
+        if (count > 12) throw new IllegalArgumentException("Demasiados títulos en el perfil");
         List<String> titles = new ArrayList<>();
         for (int i = 0; i < count; i++) {
-            text(buffer);
+            text(buffer); // categoría
             titles.add(text(buffer));
         }
-        return new PlayerProfilePayload(pactType, pactName, faction, guild, List.copyOf(titles));
+        return List.copyOf(titles);
     }
 
     private static String text(RegistryByteBuf buffer) {
         byte[] data = new byte[buffer.readUnsignedShort()];
         buffer.readBytes(data);
         return new String(data, StandardCharsets.UTF_8);
+    }
+
+    private static PlayerProfilePayload empty() {
+        return new PlayerProfilePayload("", "", "", "", "", "", false, 0L, List.of());
     }
 
     @Override
