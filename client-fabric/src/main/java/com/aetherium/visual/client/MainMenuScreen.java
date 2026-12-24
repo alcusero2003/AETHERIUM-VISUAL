@@ -266,8 +266,9 @@ public final class MainMenuScreen extends Screen {
                     0.0625F, mouseX, mouseY, client.player);
         }
 
-        // Insignia del rango que informa el servidor.
-        int rank = Ranks.indexOf(DynamicUiConfig.playerRank());
+        // Datos autoritativos recibidos desde AETHERIUM-CHARACTERS.
+        PlayerProfileData.Snapshot profile = PlayerProfileData.current();
+        int rank = Ranks.indexOf(profile.rankOr(DynamicUiConfig.playerRank()));
         if (rank >= 0) {
             Identifier badge = Identifier.of("aetherium",
                     "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
@@ -279,10 +280,15 @@ public final class MainMenuScreen extends Screen {
                 ? client.player.getName().getString() : "Aventurero";
         context.drawCenteredTextWithShadow(textRenderer, name, centerX, modelBottom + 8, PALE);
 
-        // "—" = el mod todavía no recibe ese dato.
+        // Raza y clase quedan como "—" hasta que sus módulos publiquen esos campos.
+        // El resto se actualiza desde el snapshot que envía CHARACTERS.
         String[][] info = {
-                {"Raza", "—"}, {"Clase", "—"}, {"Rango", rank < 0 ? "—" : Ranks.name(rank)},
-                {"Clan", "—"}, {"Dinero", "—"}, {"Título", "—"}, {"Pacto", "—"}
+                {"Raza", "—"}, {"Clase", "—"},
+                {"Rango", profile.rankOr(rank < 0 ? "—" : Ranks.name(rank))},
+                {"Clan", profile.clanOrFaction()},
+                {"Dinero", profile.moneyLabel()},
+                {"Título", profile.titleLabel()},
+                {"Pacto", profile.pactLabel()}
         };
         int top = modelBottom + 22;
         int step = Math.max(10, Math.min(16, (height - top - 10) / info.length));
