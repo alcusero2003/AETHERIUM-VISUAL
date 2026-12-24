@@ -15,8 +15,6 @@ import java.util.List;
 public final class MainMenuScreen extends Screen {
     private static final int GOLD = 0xFFE7C978;
     private static final int PALE = 0xFFF0ECFA;
-    private static final int PANEL = 0x66101424;
-    private static final int INNER = 0x4D15182A;
 
     private static final int GRID_TOP = 112;
     private static final int GRID_BOTTOM_GAP = 42;
@@ -167,9 +165,8 @@ public final class MainMenuScreen extends Screen {
     public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
         // Sin desenfoque: el fondo elegido debe verse nítido detrás de paneles translúcidos.
         VisualAppearance.drawBackground(context, width, height);
-        context.fill(0, 0, width, height, 0x33090B15);
-        drawPanel(context, 0, 0, leftWidth, height);
-        drawPanel(context, rightX, 0, rightWidth, height);
+        // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
+        context.fill(0, 0, width, height, 0x80090B15);
     }
 
     @Override
@@ -265,15 +262,6 @@ public final class MainMenuScreen extends Screen {
             int size = i % 4 == 0 ? 3 : 2;
             context.fill(x, y, x + size, y + size, (alpha << 24) | 0xF2CF7A);
         }
-    }
-
-    private void drawPanel(DrawContext context, int x, int y, int w, int h) {
-        context.fill(x, y, x + w, y + h, PANEL);
-        context.fill(x, y, x + w, y + 3, VisualAppearance.accent());
-        context.fill(x, y + h - 3, x + w, y + h, 0xFF6E5C91);
-        context.fill(x, y, x + 3, y + h, 0xFF6E5C91);
-        context.fill(x + w - 3, y, x + w, y + h, 0xFF6E5C91);
-        context.fill(x + 7, y + 7, x + w - 7, y + h - 7, INNER);
     }
 
     private String icon(String id) {

@@ -32,7 +32,7 @@ jobs:
       - name: Upload JARs
         uses: actions/upload-artifact@v4
         with:
-          name: aetherium-visual-0.4.1
+          name: aetherium-visual-0.4.2
           path: |
             client-fabric/build/libs/*.jar
             paper-plugin/build/libs/*.jar
