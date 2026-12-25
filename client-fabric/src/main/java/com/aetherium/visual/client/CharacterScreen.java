@@ -79,7 +79,7 @@ public final class CharacterScreen extends DataScreen {
                     confirming = false;
                 }
                 clearAndInit();
-            }).dimensions(listWidth + 26, height - 28, 96, 20).build());
+            }).dimensions(listWidth + 26, height - 52, 96, 20).build());
         }
         addFooter();
     }

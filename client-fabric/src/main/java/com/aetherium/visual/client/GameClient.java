@@ -88,6 +88,14 @@ final class GameClient {
         }
     }
 
+    /** Al abrir la pantalla se pide de nuevo: el nivel puede haber subido. */
+    static void refreshSkills() {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (GameData.character != null && !GameData.character.classId().isBlank() && client.player != null) {
+            client.player.networkHandler.sendChatCommand("habilidad menu");
+        }
+    }
+
     /** El plugin solo envía el árbol como respuesta a /habilidad menu. */
     private static void requestSkills(String classId) {
         if (classId.equals(skillsFor)) return;

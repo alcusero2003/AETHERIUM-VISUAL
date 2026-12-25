@@ -72,15 +72,15 @@ public final class ShopScreen extends DataScreen {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages), b -> {
                     page = (page + 1) % pages;
                     clearAndInit();
-                }).dimensions(10, height - 28, 80, 20).build());
+                }).dimensions(10, height - 28, 70, 20).build());
             }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Cantidad: " + AMOUNTS[amount]), b -> {
             amount = (amount + 1) % AMOUNTS.length;
             clearAndInit();
-        }).dimensions(96, height - 28, 80, 20).build());
+        }).dimensions(84, height - 28, 76, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Reclamar"),
-                b -> send(new GamePayloads.ShopBuy("reclamar"))).dimensions(182, height - 28, 70, 20).build());
+                b -> send(new GamePayloads.ShopBuy("reclamar"))).dimensions(164, height - 28, 60, 20).build());
         addFooter();
     }
 

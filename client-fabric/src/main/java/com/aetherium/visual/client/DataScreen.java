@@ -27,7 +27,7 @@ abstract class DataScreen extends Screen {
         if (!DynamicUiConfig.section(section).isEmpty()) {
             addDrawableChild(ButtonWidget.builder(Text.literal("Más opciones"),
                             b -> client.setScreen(new MenuSectionScreen(this, section, title.getString(), null)))
-                    .dimensions(width - 210, height - 28, 96, 20).build());
+                    .dimensions(width - 200, height - 28, 86, 20).build());
         }
     }
 

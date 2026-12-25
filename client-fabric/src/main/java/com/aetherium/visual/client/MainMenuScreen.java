@@ -209,6 +209,7 @@ public final class MainMenuScreen extends Screen {
             GameClient.requestCharacter();
             client.setScreen(new CharacterScreen(this, id.equals("races")));
         } else if (id.equals("skills") && ClientPlayNetworking.canSend(GamePayloads.SkillUse.ID)) {
+            GameClient.refreshSkills();
             client.setScreen(new SkillsScreen(this));
         } else if (id.equals("shop") && ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
             ClientPlayNetworking.send(new GamePayloads.ShopRequest(""));
