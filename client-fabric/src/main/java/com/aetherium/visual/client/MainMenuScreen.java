@@ -1,6 +1,7 @@
 package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.ActionPayload;
+import com.aetherium.visual.client.network.GamePayloads;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
@@ -203,6 +204,15 @@ public final class MainMenuScreen extends Screen {
             client.setScreen(new RankScreen(this));
         } else if (id.equals("settings")) {
             client.setScreen(new VisualLibraryScreen(this));
+        } else if ((id.equals("races") || id.equals("classes"))
+                && ClientPlayNetworking.canSend(GamePayloads.CharacterSelect.ID)) {
+            GameClient.requestCharacter();
+            client.setScreen(new CharacterScreen(this, id.equals("races")));
+        } else if (id.equals("skills") && ClientPlayNetworking.canSend(GamePayloads.SkillUse.ID)) {
+            client.setScreen(new SkillsScreen(this));
+        } else if (id.equals("shop") && ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
+            ClientPlayNetworking.send(new GamePayloads.ShopRequest(""));
+            client.setScreen(new ShopScreen(this));
         } else {
             client.setScreen(new MenuSectionScreen(this, id, entry.label(), icon(entry.id())));
         }
@@ -271,8 +281,8 @@ public final class MainMenuScreen extends Screen {
 
         // Rango, raza, clase y saldo llegan del servidor; el cliente solo los representa.
         PlayerProfilePayload profile = DynamicUiConfig.profile();
-        String rankValue = profile == null || profile.rank().isBlank()
-                ? DynamicUiConfig.playerRank() : profile.rank();
+        String rankValue = !DynamicUiConfig.playerRank().isBlank() ? DynamicUiConfig.playerRank()
+                : profile == null ? "" : profile.rank();
         int rank = Ranks.indexOf(rankValue);
         if (rank >= 0) {
             Identifier badge = Identifier.of("aetherium",

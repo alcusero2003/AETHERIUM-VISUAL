@@ -49,3 +49,12 @@ gradle build
 ```
 
 Los artefactos se generan en los directorios `build/libs` de cada módulo.
+
+## 0.7.0 (CONTROL 0.5.0)
+
+- Razas y clases: elección desde el menú (AETHERIUM-CHARACTERS 0.7.2).
+- Habilidades: asignación a 9 ranuras, rejilla en pantalla y teclas del teclado numérico (reasignables).
+  La recarga se cuenta desde el mensaje de activación del plugin; la energía no se muestra porque el plugin no la publica.
+- Avisos: subida de rango o nivel de clase, y `/aetheriumcontrol aviso <jugador|todos> <título> | <texto> | [imagen]`.
+- Tienda visual: configura `tiendas:` en `plugins/AETHERIUM-Control/config.yml` (requiere AetheriumEconomy).
+- El rango oficial de `/aerank` tiene prioridad sobre el texto libre de `/aeperfil`.

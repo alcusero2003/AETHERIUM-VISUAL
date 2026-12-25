@@ -32,6 +32,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
+        GameClient.init();
         HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
@@ -74,6 +75,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             while (openMenuKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null) {
                     requestProfile();
+                    GameClient.requestCharacter();
                     client.setScreen(new MainMenuScreen());
                 }
             }

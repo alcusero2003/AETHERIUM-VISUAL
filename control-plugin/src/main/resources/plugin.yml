@@ -7,7 +7,7 @@ description: Distribuye configuraciones dinámicas a los mods cliente de AETHERI
 commands:
   aetheriumcontrol:
     description: Administra la distribución de la interfaz de AETHERIUM.
-    usage: /aetheriumcontrol <reload|status>
+    usage: /aetheriumcontrol <reload|status|aviso>
     permission: aetherium.control.admin
 permissions:
   aetherium.control.admin:

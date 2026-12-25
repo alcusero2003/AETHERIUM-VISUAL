@@ -50,3 +50,13 @@ secciones:
     - { nombre: "Mundo Dracónico", comando: "aw draconic" }
     - { nombre: "Lobby", comando: "aw lobby" }
     - { nombre: "Spawn", comando: "aw spawn" }
+
+# Avisos automáticos en pantalla.
+avisos:
+  rango: true
+  nivel_de_clase: true
+
+# Tienda visual. El id es el de un mercado ya creado en Economy
+# (por ejemplo, los que lista AETHERIUM-CIVILIZATIONS). Máx. 6.
+tiendas: []
+#  - { id: "id_del_mercado", nombre: "General" }
