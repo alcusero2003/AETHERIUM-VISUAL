@@ -5,6 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
@@ -17,6 +18,8 @@ public final class ShopScreen extends DataScreen {
     private static final int[] AMOUNTS = {1, 8, 16, 64};
     private static final int CARD_W = 150;
     private static final int CARD_H = 40;
+    private static final Identifier BUY_BUTTON = Identifier.of("aetherium",
+            "textures/gui/commerce/buy_button.png");
 
     private int amount;
     private int page;
@@ -61,7 +64,7 @@ public final class ShopScreen extends DataScreen {
                 GameData.Item item = data.items().get(i);
                 int n = i - page * perPage();
                 int quantity = Math.min(AMOUNTS[amount], stack(item.material()).getMaxCount());
-                ButtonWidget buy = ButtonWidget.builder(Text.literal("Comprar " + quantity), b ->
+                ButtonWidget buy = ButtonWidget.builder(Text.empty(), b ->
                                 send(new GamePayloads.ShopBuy(data.shop() + "|" + item.material() + "|" + quantity)))
                         .dimensions(10 + (n % columns()) * (CARD_W + 6) + 70,
                                 52 + (n / columns()) * (CARD_H + 4) + 20, 76, 18).build();
@@ -115,6 +118,10 @@ public final class ShopScreen extends DataScreen {
                     textRenderer.trimToWidth(stack.getName().getString(), CARD_W - 28), x + 24, y + 6, 0xFFFFFFFF);
             context.drawTextWithShadow(textRenderer, item.price() + " AC", x + 4, y + 22, 0xFFE7C978);
             context.drawTextWithShadow(textRenderer, "Stock " + item.stock(), x + 4, y + 31, 0xFFAAA4C0);
+
+            // La imagen es solo la presentación; el área clicable sigue siendo el botón real.
+            context.drawTexture(RenderLayer::getGuiTextured, BUY_BUTTON,
+                    x + 70, y + 20, 0, 0, 76, 18, 1024, 1024, 1024, 1024);
         }
     }
 }
