@@ -6,6 +6,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.PressableWidget;
 import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
+import net.minecraft.client.gui.screen.narration.NarrationPart;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -76,7 +77,7 @@ public final class CommerceScreen extends DataScreen {
 
             @Override
             protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-                builder.put(NarrationMessageBuilder.DEFAULT_TITLE, getMessage());
+                builder.put(NarrationPart.TITLE, getMessage());
             }
         });
     }
