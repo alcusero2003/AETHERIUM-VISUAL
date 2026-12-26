@@ -170,7 +170,7 @@ public final class AuctionPayloads {
     }
 
     public record Result(String operation, boolean success, String message, long id, long value) implements CustomPayload {
-        public static final Id<Result> ID = id("result");
+        public static final Id<Result> ID = AuctionPayloads.id("result");
         public static final PacketCodec<RegistryByteBuf, Result> CODEC = PacketCodec.of(
                 (payload, buffer) -> { throw new UnsupportedOperationException("Solo recibe resultados"); },
                 buffer -> {
