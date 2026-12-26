@@ -58,3 +58,16 @@ Los artefactos se generan en los directorios `build/libs` de cada módulo.
 - Avisos: subida de rango o nivel de clase, y `/aetheriumcontrol aviso <jugador|todos> <título> | <texto> | [imagen]`.
 - Tienda visual: configura `tiendas:` en `plugins/AETHERIUM-Control/config.yml` (requiere AetheriumEconomy).
 - El rango oficial de `/aerank` tiene prioridad sobre el texto libre de `/aeperfil`.
+
+
+## Comercio 0.7.1
+
+El menú principal agrupa Tienda general, Casa de subastas y Mercado de jugadores bajo un único icono **Comercio**.
+
+- La tienda general consulta el mercado `aetherium:vanilla` de AETHERIUM-ECONOMY mediante AETHERIUM-CONTROL.
+- CONTROL debe tener `tiendas: [{ id: "aetherium:vanilla", nombre: "Tienda general" }]`; esta versión ya lo configura por defecto.
+- La Casa de subastas usa el protocolo binario `aetherium:auction_*` v1 de AETHERIUM-ECONOMY. Paper conserva autoridad sobre objetos, saldo, pujas, impuestos, vencimientos y reclamos.
+- El Mercado de jugadores muestra accesos a ofertas, publicaciones propias y reclamos mediante los comandos de Economy.
+- AETHERIUM-ECONOMY prepara el catálogo vanilla al iniciar para que CONTROL pueda leerlo incluso antes de que alguien abra `/tienda`.
+
+Compatibilidad objetivo: Minecraft 1.21.4, Fabric 1.21.4, Java 21, AETHERIUM-ECONOMY 0.16.0+ y AETHERIUM-CONTROL incluido en este repositorio. La integración necesita pruebas conjuntas en un servidor Paper real antes de producción.
