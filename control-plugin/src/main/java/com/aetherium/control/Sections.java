@@ -14,7 +14,7 @@ final class Sections {
     static final String PREFIX = "sec_";
     private static final String[] IDS = {
             "profile", "inventory", "races", "classes", "skills", "missions", "clans", "forge", "bestiary",
-            "mounts", "shop", "auction", "npc", "worlds", "divinities"
+            "mounts", "shop", "auction", "market", "npc", "worlds", "divinities"
     };
 
     private Sections() {}
