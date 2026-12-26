@@ -33,6 +33,7 @@ final class Shop implements PluginMessageListener, Listener {
     private final Map<UUID, Long> lastRequest = new HashMap<>();
     private final Map<UUID, Long> lastBuy = new HashMap<>();
     private final Map<UUID, String> viewing = new HashMap<>();
+    private final Map<UUID, Integer> viewingPage = new HashMap<>();
 
     Shop(AetheriumControlPlugin plugin) {
         this.plugin = plugin;
@@ -77,7 +78,7 @@ final class Shop implements PluginMessageListener, Listener {
         player.performCommand("tienda comprar " + parts[0] + " " + parts[1] + " " + quantity);
         // Economy confirma en segundo plano: se actualiza el stock un segundo después.
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline() && parts[0].equals(viewing.get(player.getUniqueId()))) sendShop(player, parts[0]);
+            if (player.isOnline() && parts[0].equals(viewing.get(player.getUniqueId()))) sendShop(player, parts[0] + "|" + viewingPage.getOrDefault(player.getUniqueId(), 0));
         }, 20L);
     }
 
@@ -94,17 +95,26 @@ final class Shop implements PluginMessageListener, Listener {
     }
 
     private void sendShop(Player player, String wanted) {
+        String[] request = (wanted == null ? "" : wanted).split("\\\\|", 2);
+        String requestedShop = request.length == 0 ? "" : request[0];
+        int requestedPage = 0;
+        if (request.length > 1) {
+            try { requestedPage = Math.max(0, Math.min(10_000, Integer.parseInt(request[1]))); }
+            catch (NumberFormatException ignored) { requestedPage = 0; }
+        }
+        final int page = requestedPage;
         Map<String, String> shops = shops();
         if (shops.isEmpty()) {
-            reply(player, shops, "", new JsonArray(), "El servidor no tiene tiendas configuradas.");
+            reply(player, shops, "", 0, 1, new JsonArray(), "El servidor no tiene tiendas configuradas.");
             return;
         }
-        String shop = shops.containsKey(wanted) ? wanted : shops.keySet().iterator().next();
+        String shop = shops.containsKey(requestedShop) ? requestedShop : shops.keySet().iterator().next();
         viewing.put(player.getUniqueId(), shop);
+        viewingPage.put(player.getUniqueId(), page);
 
         Plugin economy = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
         if (economy == null || !economy.isEnabled()) {
-            reply(player, shops, shop, new JsonArray(), "AetheriumEconomy no está instalado.");
+            reply(player, shops, shop, 0, 1, new JsonArray(), "AetheriumEconomy no está instalado.");
             return;
         }
         try {
@@ -112,23 +122,30 @@ final class Shop implements PluginMessageListener, Listener {
                     economy.getClass().getClassLoader());
             RegisteredServiceProvider<?> registration = Bukkit.getServicesManager().getRegistration(api);
             if (registration == null) {
-                reply(player, shops, shop, new JsonArray(), "Esta versión de Economy no tiene mercados.");
+                reply(player, shops, shop, 0, 1, new JsonArray(), "Esta versión de Economy no tiene mercados.");
                 return;
             }
             Object market = registration.getProvider();
             Method stockSnapshot = api.getMethod("stockSnapshot", String.class);
             Method quote = api.getMethod("quote", String.class, String.class, long.class);
-            // Consultas a SQLite fuera del hilo principal.
+            // SQLite se consulta fuera del hilo principal; se envía una página acotada para respetar el límite
+            // de 32 KiB de plugin messaging sin truncar el catálogo vanilla completo.
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 JsonArray items = new JsonArray();
                 String message = "";
+                int pages = 1;
+                int safePage = 0;
                 try {
                     Map<?, ?> stock = (Map<?, ?>) stockSnapshot.invoke(market, shop);
                     List<String> materials = new ArrayList<>();
                     stock.keySet().forEach(key -> materials.add(key.toString()));
                     materials.sort(null);
-                    for (String material : materials) {
-                        if (items.size() >= MAX_ITEMS) break;
+                    pages = Math.max(1, (materials.size() + MAX_ITEMS - 1) / MAX_ITEMS);
+                    safePage = Math.min(page, pages - 1);
+                    int start = safePage * MAX_ITEMS;
+                    int end = Math.min(materials.size(), start + MAX_ITEMS);
+                    for (int i = start; i < end; i++) {
+                        String material = materials.get(i);
                         long available = ((Number) stock.get(material)).longValue();
                         long price = 0L;
                         if (available > 0) {
@@ -141,22 +158,30 @@ final class Shop implements PluginMessageListener, Listener {
                         item.addProperty("stock", available);
                         items.add(item);
                     }
-                    if (items.isEmpty()) message = "Esta tienda no tiene artículos.";
+                    if (materials.isEmpty()) message = "Esta tienda no tiene artículos.";
                 } catch (ReflectiveOperationException | RuntimeException exception) {
                     plugin.getLogger().warning("No se pudo leer la tienda " + shop + ": "
                             + (exception.getCause() == null ? exception : exception.getCause()).getMessage());
                     message = "No se pudo leer la tienda.";
                 }
                 String text = message;
+                int resultPage = safePage;
+                int resultPages = pages;
                 if (!plugin.isEnabled()) return;
-                Bukkit.getScheduler().runTask(plugin, () -> reply(player, shops, shop, items, text));
+                Bukkit.getScheduler().runTask(plugin, () -> {
+                    if (player.isOnline()) {
+                        viewingPage.put(player.getUniqueId(), resultPage);
+                        reply(player, shops, shop, resultPage, resultPages, items, text);
+                    }
+                });
             });
         } catch (ReflectiveOperationException exception) {
-            reply(player, shops, shop, new JsonArray(), "Esta versión de Economy no tiene mercados.");
+            reply(player, shops, shop, 0, 1, new JsonArray(), "Esta versión de Economy no tiene mercados.");
         }
     }
 
-    private void reply(Player player, Map<String, String> shops, String shop, JsonArray items, String message) {
+    private void reply(Player player, Map<String, String> shops, String shop, int page, int pages,
+                       JsonArray items, String message) {
         if (!player.isOnline()) return;
         JsonObject json = new JsonObject();
         JsonArray list = new JsonArray();
@@ -168,6 +193,8 @@ final class Shop implements PluginMessageListener, Listener {
         });
         json.add("shops", list);
         json.addProperty("shop", shop);
+        json.addProperty("page", page);
+        json.addProperty("pages", pages);
         json.add("items", items);
         json.addProperty("message", message);
         player.sendPluginMessage(plugin, DATA, Wire.encode(json.toString()));
@@ -179,5 +206,6 @@ final class Shop implements PluginMessageListener, Listener {
         lastRequest.remove(id);
         lastBuy.remove(id);
         viewing.remove(id);
+        viewingPage.remove(id);
     }
 }
