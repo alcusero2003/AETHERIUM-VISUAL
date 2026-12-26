@@ -23,7 +23,7 @@ public final class GameData {
     }
     public record Entry(String id, String name) {}
     public record Item(String material, long price, long stock) {}
-    public record Shop(List<Entry> shops, String shop, List<Item> items, String message) {}
+    public record Shop(List<Entry> shops, String shop, List<Item> items, String message, int page, int pages) {}
 
     static Character character;
     static List<Option> races = List.of();
@@ -101,7 +101,8 @@ public final class GameData {
                 JsonObject s = element.getAsJsonObject();
                 items.add(new Item(text(s, "item"), number(s, "price"), number(s, "stock")));
             }
-            shop = new Shop(List.copyOf(shops), text(o, "shop"), List.copyOf(items), text(o, "message"));
+            shop = new Shop(List.copyOf(shops), text(o, "shop"), List.copyOf(items), text(o, "message"),
+                    (int) number(o, "page"), Math.max(1, (int) number(o, "pages")));
         } catch (RuntimeException exception) {
             warn(exception);
         }
