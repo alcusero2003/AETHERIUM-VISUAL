@@ -91,6 +91,10 @@ final class Shop implements PluginMessageListener, Listener {
             if (id == null || !id.toString().matches("[a-z0-9_.:-]{2,96}")) continue;
             result.put(id.toString(), name == null ? id.toString() : name.toString());
         }
+        // Compatibilidad con instalaciones existentes cuyo config.yml todavía tenga tiendas: [].
+        if (Bukkit.getPluginManager().isPluginEnabled("AetheriumEconomy")) {
+            result.putIfAbsent("aetherium:vanilla", "Tienda general");
+        }
         return result;
     }
 
