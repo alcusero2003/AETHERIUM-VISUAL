@@ -181,7 +181,9 @@ final class ControlContent implements PluginMessageListener, Listener {
     /** Solo se ejecutan las acciones escritas en config.yml, nunca texto enviado por el cliente. */
     private void run(Player player, String action) {
         if (!action.matches("[a-zA-Z0-9_-]+")) return;
-        String command = plugin.getConfig().getString("acciones." + action + ".comando", "");
+        String command = action.startsWith(Sections.PREFIX)
+                ? Sections.command(plugin.getConfig(), action)
+                : plugin.getConfig().getString("acciones." + action + ".comando", "");
         if (command.isBlank()) return;
         String permission = plugin.getConfig().getString("acciones." + action + ".permiso", "");
         if (!permission.isBlank() && !player.hasPermission(permission)) {
