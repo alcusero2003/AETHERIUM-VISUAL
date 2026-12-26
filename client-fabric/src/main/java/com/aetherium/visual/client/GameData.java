@@ -1,5 +1,6 @@
 package com.aetherium.visual.client;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -22,15 +23,16 @@ public final class GameData {
         }
     }
     public record Entry(String id, String name) {}
+    public record MaterialGroup(String id, String name, String icon, int count) {}
     public record Item(String material, long price, long stock) {}
-    public record Shop(List<Entry> shops, String shop, List<Item> items, String message, int page, int pages) {}
+    public record Shop(List<Entry> shops, String shop, List<Item> items, String message, int page, int pages,
+                       String category, String group, List<MaterialGroup> groups) {}
 
     static Character character;
     static List<Option> races = List.of();
     static List<Option> classes = List.of();
     static Skills skills;
     static Shop shop;
-    /** ID de habilidad → momento en que termina su recarga. */
     static final Map<String, Long> cooldowns = new HashMap<>();
 
     private GameData() {}
@@ -101,14 +103,23 @@ public final class GameData {
                 JsonObject s = element.getAsJsonObject();
                 items.add(new Item(text(s, "item"), number(s, "price"), number(s, "stock")));
             }
+            List<MaterialGroup> groups = new ArrayList<>();
+            JsonArray groupArray = o.has("groups") && o.get("groups").isJsonArray()
+                    ? o.getAsJsonArray("groups") : new JsonArray();
+            for (JsonElement element : groupArray) {
+                JsonObject g = element.getAsJsonObject();
+                groups.add(new MaterialGroup(text(g, "id"), text(g, "name"), text(g, "icon"),
+                        (int) number(g, "count")));
+            }
             shop = new Shop(List.copyOf(shops), text(o, "shop"), List.copyOf(items), text(o, "message"),
-                    (int) number(o, "page"), Math.max(1, (int) number(o, "pages")));
+                    (int) number(o, "page"), Math.max(1, (int) number(o, "pages")),
+                    text(o, "category").isBlank() ? "TODO" : text(o, "category"),
+                    text(o, "group"), List.copyOf(groups));
         } catch (RuntimeException exception) {
             warn(exception);
         }
     }
 
-    /** El plugin confirma por chat: "Habilidad activada: Nombre (-N energía)." */
     static void chat(String message) {
         String clean = message.replaceAll("§.", "");
         if (skills == null || !clean.startsWith("Habilidad activada: ")) return;

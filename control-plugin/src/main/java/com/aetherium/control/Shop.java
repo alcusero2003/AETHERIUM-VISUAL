@@ -14,15 +14,13 @@ import org.bukkit.plugin.RegisteredServiceProvider;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Tienda visual sobre la API NpcMarketApi de AetheriumEconomy. CONTROL solo lee precios y stock;
- * la compra se hace con /tienda, así que Economy valida saldo, stock y permisos.
- */
+/** Catálogo filtrado en servidor. CONTROL consulta Economy; Economy conserva la autoridad económica. */
 final class Shop implements PluginMessageListener, Listener {
     private static final String DATA = "aetherium:shop";
     private static final String REQUEST = "aetherium:shop_request";
@@ -30,10 +28,12 @@ final class Shop implements PluginMessageListener, Listener {
     private static final int MAX_ITEMS = 60;
 
     private final AetheriumControlPlugin plugin;
-    private final Map<UUID, Long> lastRequest = new HashMap<>();
-    private final Map<UUID, Long> lastBuy = new HashMap<>();
-    private final Map<UUID, String> viewing = new HashMap<>();
-    private final Map<UUID, Integer> viewingPage = new HashMap<>();
+    private final Map<UUID, Long> lastRequest = new LinkedHashMap<>();
+    private final Map<UUID, Long> lastBuy = new LinkedHashMap<>();
+    private final Map<UUID, String> viewing = new LinkedHashMap<>();
+    private final Map<UUID, Integer> viewingPage = new LinkedHashMap<>();
+    private final Map<UUID, String> viewingCategory = new LinkedHashMap<>();
+    private final Map<UUID, String> viewingGroup = new LinkedHashMap<>();
 
     Shop(AetheriumControlPlugin plugin) {
         this.plugin = plugin;
@@ -54,7 +54,7 @@ final class Shop implements PluginMessageListener, Listener {
         UUID id = player.getUniqueId();
         long now = System.currentTimeMillis();
         if (channel.equals(REQUEST)) {
-            if (now - lastRequest.getOrDefault(id, 0L) < 500L) return;
+            if (now - lastRequest.getOrDefault(id, 0L) < 350L) return;
             lastRequest.put(id, now);
             sendShop(player, value);
         } else if (channel.equals(BUY)) {
@@ -76,22 +76,28 @@ final class Shop implements PluginMessageListener, Listener {
         int quantity = Integer.parseInt(parts[2]);
         if (material == null || material.isAir() || quantity < 1 || quantity > material.getMaxStackSize()) return;
         player.performCommand("tienda comprar " + parts[0] + " " + parts[1] + " " + quantity);
-        // Economy confirma en segundo plano: se actualiza el stock un segundo después.
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline() && parts[0].equals(viewing.get(player.getUniqueId()))) sendShop(player, parts[0] + "|" + viewingPage.getOrDefault(player.getUniqueId(), 0));
+            if (player.isOnline() && parts[0].equals(viewing.get(player.getUniqueId()))) {
+                sendShop(player, currentRequest(player.getUniqueId()));
+            }
         }, 20L);
     }
 
-    /** Tiendas de config.yml (id → nombre). El id debe ser válido para Economy. */
+    private String currentRequest(UUID id) {
+        return viewing.getOrDefault(id, "aetherium:vanilla") + "|"
+                + viewingPage.getOrDefault(id, 0) + "|"
+                + viewingCategory.getOrDefault(id, "TODO") + "|"
+                + viewingGroup.getOrDefault(id, "");
+    }
+
     private Map<String, String> shops() {
-        Map<String, String> result = new java.util.LinkedHashMap<>();
+        Map<String, String> result = new LinkedHashMap<>();
         for (Map<?, ?> entry : plugin.getConfig().getMapList("tiendas")) {
             Object id = entry.get("id");
             Object name = entry.get("nombre");
             if (id == null || !id.toString().matches("[a-z0-9_.:-]{2,96}")) continue;
             result.put(id.toString(), name == null ? id.toString() : name.toString());
         }
-        // Compatibilidad con instalaciones existentes cuyo config.yml todavía tenga tiendas: [].
         if (Bukkit.getPluginManager().isPluginEnabled("AetheriumEconomy")) {
             result.putIfAbsent("aetherium:vanilla", "Tienda general");
         }
@@ -99,26 +105,39 @@ final class Shop implements PluginMessageListener, Listener {
     }
 
     private void sendShop(Player player, String wanted) {
-        String[] request = (wanted == null ? "" : wanted).split("\\|", 2);
-        String requestedShop = request.length == 0 ? "" : request[0];
+        String[] request = (wanted == null ? "" : wanted).split("\\|", -1);
+        String requestedShop = request.length > 0 ? request[0] : "";
         int requestedPage = 0;
         if (request.length > 1) {
             try { requestedPage = Math.max(0, Math.min(10_000, Integer.parseInt(request[1]))); }
             catch (NumberFormatException ignored) { requestedPage = 0; }
         }
+        String category = request.length > 2 ? request[2].toUpperCase(java.util.Locale.ROOT) : "TODO";
+        String group = request.length > 3 ? request[3].toUpperCase(java.util.Locale.ROOT) : "";
+        if (!List.of("TODO", "BLOQUES", "DECORACION", "COMIDA", "ARMADURA", "HERRAMIENTAS",
+                "COMBATE", "REDSTONE", "TRANSPORTE").contains(category)) category = "TODO";
+        if (!List.of("", "MADERA", "PIEDRA", "BAMBU", "METALES", "OTROS").contains(group)) group = "";
+
         final int page = requestedPage;
-        Map<String, String> shops = shops();
-        if (shops.isEmpty()) {
-            reply(player, shops, "", 0, 1, new JsonArray(), "El servidor no tiene tiendas configuradas.");
+        final String selectedCategory = category;
+        final String selectedGroup = group;
+        Map<String, String> shopList = shops();
+        if (shopList.isEmpty()) {
+            reply(player, shopList, "", 0, 1, new JsonArray(), new JsonArray(), category, group,
+                    "El servidor no tiene tiendas configuradas.");
             return;
         }
-        String shop = shops.containsKey(requestedShop) ? requestedShop : shops.keySet().iterator().next();
-        viewing.put(player.getUniqueId(), shop);
-        viewingPage.put(player.getUniqueId(), page);
+        String shop = shopList.containsKey(requestedShop) ? requestedShop : shopList.keySet().iterator().next();
+        UUID uuid = player.getUniqueId();
+        viewing.put(uuid, shop);
+        viewingPage.put(uuid, page);
+        viewingCategory.put(uuid, category);
+        viewingGroup.put(uuid, group);
 
         Plugin economy = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
         if (economy == null || !economy.isEnabled()) {
-            reply(player, shops, shop, 0, 1, new JsonArray(), "AetheriumEconomy no está instalado.");
+            reply(player, shopList, shop, 0, 1, new JsonArray(), new JsonArray(), category, group,
+                    "AetheriumEconomy no está instalado.");
             return;
         }
         try {
@@ -126,30 +145,61 @@ final class Shop implements PluginMessageListener, Listener {
                     economy.getClass().getClassLoader());
             RegisteredServiceProvider<?> registration = Bukkit.getServicesManager().getRegistration(api);
             if (registration == null) {
-                reply(player, shops, shop, 0, 1, new JsonArray(), "Esta versión de Economy no tiene mercados.");
+                reply(player, shopList, shop, 0, 1, new JsonArray(), new JsonArray(), category, group,
+                        "Esta versión de Economy no tiene mercados.");
                 return;
             }
             Object market = registration.getProvider();
             Method stockSnapshot = api.getMethod("stockSnapshot", String.class);
             Method quote = api.getMethod("quote", String.class, String.class, long.class);
-            // SQLite se consulta fuera del hilo principal; se envía una página acotada para respetar el límite
-            // de 32 KiB de plugin messaging sin truncar el catálogo vanilla completo.
             Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
                 JsonArray items = new JsonArray();
+                JsonArray groups = new JsonArray();
                 String message = "";
                 int pages = 1;
                 int safePage = 0;
                 try {
                     Map<?, ?> stock = (Map<?, ?>) stockSnapshot.invoke(market, shop);
-                    List<String> materials = new ArrayList<>();
-                    stock.keySet().forEach(key -> materials.add(key.toString()));
-                    materials.sort(null);
-                    pages = Math.max(1, (materials.size() + MAX_ITEMS - 1) / MAX_ITEMS);
+                    List<String> allMaterials = new ArrayList<>();
+                    stock.keySet().forEach(key -> allMaterials.add(key.toString()));
+                    allMaterials.sort(Comparator.naturalOrder());
+
+                    Map<String, GroupSummary> groupSummary = new LinkedHashMap<>();
+                    for (String materialName : allMaterials) {
+                        Material material = Material.matchMaterial(materialName);
+                        if (material == null || material.isAir()) continue;
+                        String groupId = materialGroup(material);
+                        GroupSummary summary = groupSummary.computeIfAbsent(groupId,
+                                ignored -> new GroupSummary(groupName(groupId), material.name()));
+                        summary.count++;
+                    }
+                    groupSummary.forEach((id, summary) -> {
+                        JsonObject entry = new JsonObject();
+                        entry.addProperty("id", id);
+                        entry.addProperty("name", summary.name);
+                        entry.addProperty("icon", summary.icon);
+                        entry.addProperty("count", summary.count);
+                        groups.add(entry);
+                    });
+
+                    List<String> filtered = new ArrayList<>();
+                    if (!selectedCategory.equals("TODO") || !selectedGroup.isBlank()) {
+                        for (String materialName : allMaterials) {
+                            Material material = Material.matchMaterial(materialName);
+                            if (material == null || material.isAir()) continue;
+                            if (!selectedCategory.equals("TODO") && !categoryMatches(material, selectedCategory)) continue;
+                            if (selectedCategory.equals("TODO") && !selectedGroup.isBlank()
+                                    && !materialGroup(material).equals(selectedGroup)) continue;
+                            filtered.add(materialName);
+                        }
+                    }
+
+                    pages = Math.max(1, (filtered.size() + MAX_ITEMS - 1) / MAX_ITEMS);
                     safePage = Math.min(page, pages - 1);
                     int start = safePage * MAX_ITEMS;
-                    int end = Math.min(materials.size(), start + MAX_ITEMS);
+                    int end = Math.min(filtered.size(), start + MAX_ITEMS);
                     for (int i = start; i < end; i++) {
-                        String material = materials.get(i);
+                        String material = filtered.get(i);
                         long available = ((Number) stock.get(material)).longValue();
                         long price = 0L;
                         if (available > 0) {
@@ -162,30 +212,98 @@ final class Shop implements PluginMessageListener, Listener {
                         item.addProperty("stock", available);
                         items.add(item);
                     }
-                    if (materials.isEmpty()) message = "Esta tienda no tiene artículos.";
+                    if (selectedCategory.equals("TODO") && selectedGroup.isBlank()) {
+                        message = "Elige un grupo de materiales para ver sus productos.";
+                    } else if (filtered.isEmpty()) {
+                        message = "No hay artículos en esta categoría.";
+                    }
                 } catch (ReflectiveOperationException | RuntimeException exception) {
                     plugin.getLogger().warning("No se pudo leer la tienda " + shop + ": "
                             + (exception.getCause() == null ? exception : exception.getCause()).getMessage());
                     message = "No se pudo leer la tienda.";
                 }
-                String text = message;
+                String responseMessage = message;
                 int resultPage = safePage;
                 int resultPages = pages;
                 if (!plugin.isEnabled()) return;
                 Bukkit.getScheduler().runTask(plugin, () -> {
                     if (player.isOnline()) {
                         viewingPage.put(player.getUniqueId(), resultPage);
-                        reply(player, shops, shop, resultPage, resultPages, items, text);
+                        reply(player, shopList, shop, resultPage, resultPages, items, groups,
+                                selectedCategory, selectedGroup, responseMessage);
                     }
                 });
             });
         } catch (ReflectiveOperationException exception) {
-            reply(player, shops, shop, 0, 1, new JsonArray(), "Esta versión de Economy no tiene mercados.");
+            reply(player, shopList, shop, 0, 1, new JsonArray(), new JsonArray(), category, group,
+                    "Esta versión de Economy no tiene mercados.");
         }
     }
 
+    private static final class GroupSummary {
+        final String name;
+        final String icon;
+        int count;
+        GroupSummary(String name, String icon) {
+            this.name = name;
+            this.icon = icon;
+        }
+    }
+
+    private String materialGroup(Material material) {
+        String name = material.name();
+        if (name.contains("BAMBOO")) return "BAMBU";
+        if (name.contains("WOOD") || name.contains("PLANK") || name.contains("LOG")
+                || name.contains("STEM") || name.contains("HYPHAE") || name.contains("CHEST")
+                || name.contains("BOAT") || name.contains("SIGN") || name.contains("DOOR")
+                || name.contains("FENCE") || name.contains("TRAPDOOR") || name.contains("BUTTON")
+                || name.contains("PRESSURE_PLATE") || name.contains("HANGING_SIGN")) return "MADERA";
+        if (name.contains("STONE") || name.contains("DEEPSLATE") || name.contains("COBBLE")
+                || name.contains("GRANITE") || name.contains("DIORITE") || name.contains("ANDESITE")
+                || name.contains("TUFF") || name.contains("CALCITE") || name.contains("BLACKSTONE")
+                || name.contains("BASALT") || name.contains("BRICK") || name.contains("SANDSTONE")) return "PIEDRA";
+        if (name.contains("IRON") || name.contains("GOLD") || name.contains("COPPER")
+                || name.contains("NETHERITE") || name.contains("DIAMOND") || name.contains("EMERALD")
+                || name.contains("LAPIS") || name.contains("REDSTONE") || name.contains("QUARTZ")) return "METALES";
+        return "OTROS";
+    }
+
+    private String groupName(String id) {
+        return switch (id) {
+            case "MADERA" -> "Madera";
+            case "PIEDRA" -> "Piedra";
+            case "BAMBU" -> "Bambú";
+            case "METALES" -> "Metales";
+            default -> "Otros";
+        };
+    }
+
+    private boolean categoryMatches(Material material, String category) {
+        String name = material.name();
+        return switch (category) {
+            case "COMIDA" -> material.isEdible();
+            case "ARMADURA" -> containsAny(name, "HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS", "ELYTRA", "TURTLE_HELMET");
+            case "HERRAMIENTAS" -> containsAny(name, "PICKAXE", "AXE", "SHOVEL", "HOE", "SHEARS", "FISHING_ROD", "FLINT_AND_STEEL", "BRUSH");
+            case "COMBATE" -> containsAny(name, "SWORD", "BOW", "CROSSBOW", "TRIDENT", "MACE", "ARROW", "SHIELD");
+            case "REDSTONE" -> containsAny(name, "REDSTONE", "REPEATER", "COMPARATOR", "OBSERVER", "PISTON",
+                    "LEVER", "BUTTON", "PRESSURE_PLATE", "HOPPER", "DISPENSER", "DROPPER", "TARGET", "TRIPWIRE", "DAYLIGHT_DETECTOR");
+            case "TRANSPORTE" -> containsAny(name, "BOAT", "MINECART", "RAIL", "SADDLE", "ELYTRA", "HORSE_ARMOR");
+            case "DECORACION" -> material.isBlock() && containsAny(name, "FLOWER", "TULIP", "ORCHID", "ALLIUM",
+                    "AZALEA", "BANNER", "CARPET", "CANDLE", "PAINTING", "POT", "HEAD", "SKULL", "LANTERN",
+                    "TORCH", "BED", "GLASS_PANE", "SIGN", "CORAL", "LEAVES", "SAPLING", "VINE", "FAN");
+            case "BLOQUES" -> material.isBlock() && !categoryMatches(material, "DECORACION")
+                    && !categoryMatches(material, "REDSTONE");
+            default -> false;
+        };
+    }
+
+    private boolean containsAny(String value, String... fragments) {
+        for (String fragment : fragments) if (value.contains(fragment)) return true;
+        return false;
+    }
+
     private void reply(Player player, Map<String, String> shops, String shop, int page, int pages,
-                       JsonArray items, String message) {
+                       JsonArray items, JsonArray groups, String category, String group, String message) {
         if (!player.isOnline()) return;
         JsonObject json = new JsonObject();
         JsonArray list = new JsonArray();
@@ -199,6 +317,9 @@ final class Shop implements PluginMessageListener, Listener {
         json.addProperty("shop", shop);
         json.addProperty("page", page);
         json.addProperty("pages", pages);
+        json.addProperty("category", category);
+        json.addProperty("group", group);
+        json.add("groups", groups);
         json.add("items", items);
         json.addProperty("message", message);
         player.sendPluginMessage(plugin, DATA, Wire.encode(json.toString()));
@@ -211,5 +332,7 @@ final class Shop implements PluginMessageListener, Listener {
         lastBuy.remove(id);
         viewing.remove(id);
         viewingPage.remove(id);
+        viewingCategory.remove(id);
+        viewingGroup.remove(id);
     }
 }
