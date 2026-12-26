@@ -27,7 +27,6 @@ public final class AuctionScreen extends DataScreen {
             page = 0;
             AuctionData.snapshot = null;
             AuctionData.result = null;
-            AuctionClient.browse(false, 0);
             clearAndInit();
         }).dimensions(10, 30, 112, 20).build());
 
@@ -36,7 +35,6 @@ public final class AuctionScreen extends DataScreen {
             page = 0;
             AuctionData.snapshot = null;
             AuctionData.result = null;
-            AuctionClient.browse(true, 0);
             clearAndInit();
         }).dimensions(128, 30, 92, 20).build());
 
@@ -118,7 +116,6 @@ public final class AuctionScreen extends DataScreen {
     private void changePage(int next) {
         page = Math.max(0, next);
         AuctionData.snapshot = null;
-        AuctionClient.browse(mine, page);
         clearAndInit();
     }
 
