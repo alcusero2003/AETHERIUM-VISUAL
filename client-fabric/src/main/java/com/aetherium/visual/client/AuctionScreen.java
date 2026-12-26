@@ -13,6 +13,7 @@ import java.util.List;
 public final class AuctionScreen extends DataScreen {
     private boolean mine;
     private int page;
+    private boolean requestSent;
     private TextFieldWidget priceField;
     private TextFieldWidget hoursField;
 
@@ -89,7 +90,8 @@ public final class AuctionScreen extends DataScreen {
         }
         addFooter();
 
-        if (snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
+        if (!requestSent || snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
+            requestSent = true;
             AuctionClient.browse(mine, page);
         }
     }
