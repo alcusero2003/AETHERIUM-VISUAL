@@ -11,6 +11,7 @@ import net.minecraft.registry.Registries;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -78,10 +79,28 @@ public final class ShopScreen extends DataScreen {
         return Math.max(1, (data.items().size() + perPage() - 1) / perPage());
     }
 
+    private int localPageSpan() {
+        return Math.max(1, (60 + perPage() - 1) / perPage());
+    }
+
+    private List<GameData.MaterialGroup> orderedGroups(GameData.Shop data) {
+        return data.groups().stream().sorted(Comparator.comparingInt(g -> switch (g.id()) {
+            case "MADERA" -> 0;
+            case "PIEDRA" -> 1;
+            case "BAMBU" -> 2;
+            case "METALES" -> 3;
+            default -> 4;
+        })).toList();
+    }
+
     private void sendPage(int serverPage) {
+        sendPage(serverPage, 0);
+    }
+
+    private void sendPage(int serverPage, int nextLocalPage) {
         GameData.Shop data = GameData.shop;
         if (data == null) return;
-        localPage = 0;
+        localPage = Math.max(0, nextLocalPage);
         send(new GamePayloads.ShopRequest(data.shop() + "|" + serverPage + "|" + category + "|" + group));
     }
 
@@ -142,8 +161,9 @@ public final class ShopScreen extends DataScreen {
         if (data != null && category.equals("TODO") && group.isBlank()) {
             int groupCols = Math.max(1, Math.min(3, (width - 24) / 150));
             int groupW = Math.min(210, (width - 20 - (groupCols - 1) * 8) / groupCols);
-            for (int i = 0; i < data.groups().size(); i++) {
-                GameData.MaterialGroup material = data.groups().get(i);
+            List<GameData.MaterialGroup> ordered = orderedGroups(data);
+            for (int i = 0; i < ordered.size(); i++) {
+                GameData.MaterialGroup material = ordered.get(i);
                 int x = 10 + (i % groupCols) * (groupW + 8);
                 int y = top + (i / groupCols) * 58;
                 addDrawableChild(ButtonWidget.builder(Text.empty(), b -> chooseGroup(material.id()))
@@ -180,7 +200,7 @@ public final class ShopScreen extends DataScreen {
             if (localPage > 0) {
                 localPage--;
                 clearAndInit();
-            } else if (current.page() > 0) sendPage(current.page() - 1);
+            } else if (current.page() > 0) sendPage(current.page() - 1, localPageSpan() - 1);
         }).dimensions(10, height - 28, 76, 20).build();
         previous.active = hasPrevious;
         addDrawableChild(previous);
@@ -191,7 +211,7 @@ public final class ShopScreen extends DataScreen {
             if (localPage + 1 < localPages(current)) {
                 localPage++;
                 clearAndInit();
-            } else if (current.page() + 1 < current.pages()) sendPage(current.page() + 1);
+            } else if (current.page() + 1 < current.pages()) sendPage(current.page() + 1, 0);
         }).dimensions(92, height - 28, 82, 20).build();
         next.active = hasNext;
         addDrawableChild(next);
@@ -211,9 +231,11 @@ public final class ShopScreen extends DataScreen {
         super.render(context, mouseX, mouseY, delta);
         int currentPage = data == null ? 0 : data.page();
         int serverPages = data == null ? 1 : data.pages();
-        int localPages = data == null || (category.equals("TODO") && group.isBlank()) ? 1 : localPages(data);
-        int displayPage = currentPage * localPages + localPage + 1;
-        int displayPages = Math.max(1, (serverPages - 1) * localPages + localPages);
+        int pageSpan = localPageSpan();
+        int visibleLocalPages = data == null || (category.equals("TODO") && group.isBlank()) ? 1 : localPages(data);
+        int displayPage = (category.equals("TODO") && group.isBlank()) ? 1 : currentPage * pageSpan + localPage + 1;
+        int displayPages = (category.equals("TODO") && group.isBlank()) ? 1
+                : Math.max(1, (serverPages - 1) * pageSpan + visibleLocalPages);
         context.drawCenteredTextWithShadow(textRenderer, "Página " + displayPage + " / " + displayPages,
                 width / 2, height - 22, 0xFFE7C978);
 
@@ -261,7 +283,8 @@ public final class ShopScreen extends DataScreen {
                 int buyY = y + 36;
                 context.drawTexture(RenderLayer::getGuiTextured, CART, buyX + 5, buyY + 3,
                         0, 0, 12, 12, 1024, 1024, 1024, 1024);
-                context.drawTextWithShadow(textRenderer, "Comprar " + AMOUNTS[amount],
+                int buyQuantity = Math.min(AMOUNTS[amount], Math.max(1, itemStack.getMaxCount()));
+                context.drawTextWithShadow(textRenderer, "Comprar " + buyQuantity,
                         buyX + 22, buyY + 5, 0xFFFFE7B0);
                 if (mouseX >= x + 29 && mouseX <= x + CARD_W - 8 && mouseY >= y + 5 && mouseY <= y + 21) {
                     context.drawTooltip(textRenderer, Text.literal(name), mouseX, mouseY);
