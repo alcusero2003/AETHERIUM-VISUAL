@@ -44,8 +44,7 @@ public final class MainMenuScreen extends Screen {
             new Entry("forge", "Forja", "open_screen", "module.forge"),
             new Entry("bestiary", "Bestiario", "open_screen", "player.bestiary"),
             new Entry("mounts", "Monturas", "open_screen", "player.mounts"),
-            new Entry("shop", "Tienda", "open_screen", "module.economy.shop"),
-            new Entry("auction", "Subasta", "open_screen", "module.economy.auction"),
+            new Entry("commerce", "Comercio", "open_screen", "module.economy.commerce"),
             new Entry("npc", "NPC", "open_screen", "module.npc"),
             new Entry("settings", "Ajustes", "open_screen", "player.settings"),
             new Entry("worlds", "Mundos", "open_screen", "module.worlds"),
@@ -76,11 +75,21 @@ public final class MainMenuScreen extends Screen {
         List<DynamicUiConfig.MenuButton> remote = DynamicUiConfig.mainMenu();
         if (remote.isEmpty()) return ENTRIES;
         List<Entry> result = new ArrayList<>();
+        boolean commerceAdded = false;
         for (DynamicUiConfig.MenuButton button : remote) {
-            // CONTROL usa IDs como "button.profile".
-            String id = button.id().startsWith("button.") ? button.id().substring(7) : button.id();
+            String rawId = button.id().startsWith("button.") ? button.id().substring(7) : button.id();
+            String id = canonical(rawId);
+            if (id.equals("commerce")) {
+                if (!commerceAdded) {
+                    result.add(new Entry("commerce", "Comercio", "open_screen", "module.economy.commerce"));
+                    commerceAdded = true;
+                }
+                continue;
+            }
             result.add(new Entry(id, button.label(), button.actionType(), button.target()));
         }
+        // Comercio agrupa la tienda y la subasta aunque un manifiesto antiguo las envíe por separado.
+        if (!commerceAdded) result.add(new Entry("commerce", "Comercio", "open_screen", "module.economy.commerce"));
         // Ajustes abre la Biblioteca Visual: nunca debe quedar inaccesible.
         if (result.stream().noneMatch(entry -> entry.id().equals("settings"))) {
             result.add(new Entry("settings", "Ajustes", "open_screen", "player.settings"));
@@ -91,7 +100,7 @@ public final class MainMenuScreen extends Screen {
     /** Algunos manifiestos usan otros nombres para las mismas secciones. */
     private static String canonical(String id) {
         return switch (id) {
-            case "trade" -> "shop";
+            case "trade", "shop", "auction" -> "commerce";
             case "world" -> "worlds";
             case "deities" -> "divinities";
             case "factions" -> "clans";
@@ -103,7 +112,7 @@ public final class MainMenuScreen extends Screen {
         return switch (canonical(id)) {
             case "profile", "inventory", "races", "classes", "skills", "ranks", "forge", "mounts" -> 1;
             case "missions", "bestiary", "worlds", "divinities", "npc" -> 2;
-            case "clans", "shop", "auction" -> 3;
+            case "clans", "commerce" -> 3;
             default -> 4;
         };
     }
@@ -121,8 +130,7 @@ public final class MainMenuScreen extends Screen {
             case "forge" -> "Mejora tu equipo";
             case "bestiary" -> "Criaturas";
             case "mounts" -> "Compañeros";
-            case "shop" -> "Tienda general";
-            case "auction" -> "Mercado";
+            case "commerce" -> "Tiendas y mercados";
             case "npc" -> "Habitantes";
             case "settings" -> "Apariencia";
             case "worlds" -> "Explorar";
@@ -134,8 +142,9 @@ public final class MainMenuScreen extends Screen {
     /** null si la sección no tiene icono propio (botones nuevos del servidor). */
     private static Identifier icon(String id) {
         String name = canonical(id);
+        String texture = name.equals("commerce") ? "shop" : name;
         return description(name).isEmpty() ? null
-                : Identifier.of("aetherium", "textures/gui/icons/" + name + ".png");
+                : Identifier.of("aetherium", "textures/gui/icons/" + texture + ".png");
     }
 
     /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
@@ -202,6 +211,8 @@ public final class MainMenuScreen extends Screen {
             close();
         } else if (id.equals("ranks") || entry.target().equals("player.ranks")) {
             client.setScreen(new RankScreen(this));
+        } else if (id.equals("commerce")) {
+            client.setScreen(new CommerceScreen(this));
         } else if (id.equals("settings")) {
             client.setScreen(new VisualLibraryScreen(this));
         } else if ((id.equals("races") || id.equals("classes"))
