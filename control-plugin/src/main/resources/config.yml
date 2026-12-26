@@ -38,6 +38,10 @@ rangos:
 
 # Botones dentro de cada sección del menú (máx. 6 por sección). El comando lo ejecuta el jugador.
 secciones:
+  market:
+    - { nombre: "Ver ofertas", comando: "mercado ver" }
+    - { nombre: "Mis ofertas", comando: "mercado mis" }
+    - { nombre: "Reclamar objetos", comando: "mercado reclamar" }
   profile:
     - { nombre: "Ver mi perfil", comando: "aeperfil" }
     - { nombre: "Mi rango", comando: "aerank info" }
@@ -58,5 +62,5 @@ avisos:
 
 # Tienda visual. El id es el de un mercado ya creado en Economy
 # (por ejemplo, los que lista AETHERIUM-CIVILIZATIONS). Máx. 6.
-tiendas: []
-#  - { id: "id_del_mercado", nombre: "General" }
+tiendas:
+  - { id: "aetherium:vanilla", nombre: "Tienda general" }
