@@ -50,7 +50,7 @@ public final class ShopScreen extends DataScreen {
                 GameData.Entry shop = data.shops().get(i);
                 ButtonWidget tab = ButtonWidget.builder(Text.literal(shop.name()), b -> {
                     page = 0;
-                    send(new GamePayloads.ShopRequest(shop.id()));
+                    send(new GamePayloads.ShopRequest(shop.id() + "|0"));
                 }).dimensions(10 + i * 84, 26, 80, 18).build();
                 tab.active = !shop.id().equals(data.shop());
                 addDrawableChild(tab);
@@ -68,11 +68,18 @@ public final class ShopScreen extends DataScreen {
                 buy.active = item.stock() >= quantity && item.price() > 0;
                 addDrawableChild(buy);
             }
-            if (pages > 1) {
-                addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages), b -> {
-                    page = (page + 1) % pages;
-                    clearAndInit();
-                }).dimensions(10, height - 28, 70, 20).build());
+            if (pages > 1 || data.pages() > 1) {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages
+                        + " · Catálogo " + (data.page() + 1) + "/" + data.pages()), b -> {
+                    if (page + 1 < pages) {
+                        page++;
+                        clearAndInit();
+                    } else {
+                        page = 0;
+                        int nextCatalogPage = data.page() + 1 < data.pages() ? data.page() + 1 : 0;
+                        send(new GamePayloads.ShopRequest(data.shop() + "|" + nextCatalogPage));
+                    }
+                }).dimensions(10, height - 28, Math.min(width - 20, 150), 20).build());
             }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Cantidad: " + AMOUNTS[amount]), b -> {
