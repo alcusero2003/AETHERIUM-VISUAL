@@ -95,7 +95,7 @@ final class Shop implements PluginMessageListener, Listener {
     }
 
     private void sendShop(Player player, String wanted) {
-        String[] request = (wanted == null ? "" : wanted).split("\\\\|", 2);
+        String[] request = (wanted == null ? "" : wanted).split("\\|", 2);
         String requestedShop = request.length == 0 ? "" : request[0];
         int requestedPage = 0;
         if (request.length > 1) {
