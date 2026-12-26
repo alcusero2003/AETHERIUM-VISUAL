@@ -105,7 +105,7 @@ public final class AuctionScreen extends DataScreen {
                 refresh();
                 return;
             }
-            AuctionClient.create(price, hours, client.player.getInventory().getSelectedSlot());
+            AuctionClient.create(price, hours, client.player.getInventory().selectedSlot);
         } catch (NumberFormatException exception) {
             AuctionData.result = new AuctionPayloads.Result("create", false,
                     "Escribe un precio y una duración válidos.", 0, 0);
