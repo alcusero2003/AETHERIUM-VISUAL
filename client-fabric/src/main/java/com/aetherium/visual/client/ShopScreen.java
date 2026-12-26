@@ -69,8 +69,7 @@ public final class ShopScreen extends DataScreen {
                 addDrawableChild(buy);
             }
             if (pages > 1 || data.pages() > 1) {
-                addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages
-                        + ), b -> {
+                addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages), b -> {
                     if (page + 1 < pages) {
                         page++;
                         clearAndInit();
