@@ -251,8 +251,9 @@ public final class ShopScreen extends DataScreen {
         if (category.equals("TODO") && group.isBlank()) {
             int groupCols = Math.max(1, Math.min(3, (width - 24) / 150));
             int groupW = Math.min(210, (width - 20 - (groupCols - 1) * 8) / groupCols);
-            for (int i = 0; i < data.groups().size(); i++) {
-                GameData.MaterialGroup material = data.groups().get(i);
+            List<GameData.MaterialGroup> ordered = orderedGroups(data);
+            for (int i = 0; i < ordered.size(); i++) {
+                GameData.MaterialGroup material = ordered.get(i);
                 int x = 10 + (i % groupCols) * (groupW + 8);
                 int y = top + (i / groupCols) * 58;
                 ItemStack icon = stack(material.icon());
