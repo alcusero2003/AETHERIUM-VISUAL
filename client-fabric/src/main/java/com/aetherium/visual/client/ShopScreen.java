@@ -70,7 +70,7 @@ public final class ShopScreen extends DataScreen {
             }
             if (pages > 1 || data.pages() > 1) {
                 addDrawableChild(ButtonWidget.builder(Text.literal("Página " + (page + 1) + "/" + pages
-                        + " · Catálogo " + (data.page() + 1) + "/" + data.pages()), b -> {
+                        + ), b -> {
                     if (page + 1 < pages) {
                         page++;
                         clearAndInit();
@@ -79,7 +79,7 @@ public final class ShopScreen extends DataScreen {
                         int nextCatalogPage = data.page() + 1 < data.pages() ? data.page() + 1 : 0;
                         send(new GamePayloads.ShopRequest(data.shop() + "|" + nextCatalogPage));
                     }
-                }).dimensions(10, height - 28, Math.min(width - 20, 150), 20).build());
+                }).dimensions(10, height - 28, 70, 20).build());
             }
         }
         addDrawableChild(ButtonWidget.builder(Text.literal("Cantidad: " + AMOUNTS[amount]), b -> {
@@ -102,6 +102,8 @@ public final class ShopScreen extends DataScreen {
         if (!data.message().isBlank()) {
             context.drawTextWithShadow(textRenderer, data.message(), 10, 52, 0xFFFFB070);
         }
+        context.drawTextWithShadow(textRenderer, "Catálogo " + (data.page() + 1) + "/" + data.pages(),
+                Math.max(10, width - 110), 42, 0xFFAAA4C0);
         for (int i = page * perPage(); i < Math.min(data.items().size(), (page + 1) * perPage()); i++) {
             GameData.Item item = data.items().get(i);
             int n = i - page * perPage();
