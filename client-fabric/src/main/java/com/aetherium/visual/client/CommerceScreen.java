@@ -10,7 +10,7 @@ import net.minecraft.text.Text;
 /** Punto de entrada único para las tiendas y los mercados de AETHERIUM. */
 public final class CommerceScreen extends DataScreen {
     CommerceScreen(Screen parent) {
-        super(parent, "shop", "Comercio");
+        super(parent, "commerce", "Comercio");
     }
 
     @Override
@@ -19,7 +19,7 @@ public final class CommerceScreen extends DataScreen {
         int top = Math.max(58, height / 2 - 58);
         addDrawableChild(ButtonWidget.builder(Text.literal("Tienda general"), button -> {
             if (ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
-                ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla"));
+                ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla|0"));
                 client.setScreen(new ShopScreen(this));
             }
         }).dimensions(center - 112, top, 224, 24).build());
