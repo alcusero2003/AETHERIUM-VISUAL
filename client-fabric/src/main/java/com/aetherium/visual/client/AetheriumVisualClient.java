@@ -33,6 +33,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     public void onInitializeClient() {
         VisualSettings.load();
         GameClient.init();
+        AuctionClient.register();
         HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
@@ -63,6 +64,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             DynamicUiConfig.reset();
             RemoteAssets.clear();
+            AuctionClient.clear();
         }));
 
         openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
