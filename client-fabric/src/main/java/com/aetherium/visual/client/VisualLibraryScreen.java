@@ -6,7 +6,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -186,14 +186,14 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor context) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
             if (remote != null) {
                 drawFitted(context, remote.texture(), remote.width(), remote.height());
             } else if (!frame) {
-                context.blit(RenderType::guiTextured, VisualAppearance.backgroundThumbnail(index),
+                context.blit(GuiPipeline.TEXTURED, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
             } else if (index >= 0) {
                 drawFitted(context, VisualAppearance.frameTexture(index), 900,
@@ -203,7 +203,7 @@ public final class VisualLibraryScreen extends Screen {
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
             boolean current = isCurrent();
-            if (current || isHoveredOrFocused()) {
+            if (current || (isHovered() || isFocused())) {
                 context.outline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
                 if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
