@@ -25,7 +25,6 @@ public final class MenuSectionScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
-        renderBackground(context, mouseX, mouseY, delta);
         int w = Math.min(width - 40, 520);
         int x = (width - w) / 2;
         int y = (height - 220) / 2;
