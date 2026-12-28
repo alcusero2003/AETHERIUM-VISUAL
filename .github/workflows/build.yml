@@ -35,11 +35,15 @@ jobs:
               entries = [(info, source.read(info.filename)) for info in source.infolist()]
           metadata = [i for i, (info, _) in enumerate(entries) if info.filename.endswith("pack.mcmeta")]
           if not metadata:
-              raise SystemExit("No pack.mcmeta found inside the legacy texture pack.")
+              info = zipfile.ZipInfo("pack.mcmeta")
+              info.compress_type = zipfile.ZIP_DEFLATED
+              entries.append((info, b"{}"))
+              metadata = [len(entries) - 1]
           for index in metadata:
               info, raw = entries[index]
               data = json.loads(raw.decode("utf-8"))
               pack = data.setdefault("pack", {})
+              pack.setdefault("description", "AETHERIUM Visual Legacy Pack • Minecraft 26.4.1")
               pack.pop("pack_format", None)
               pack.pop("supported_formats", None)
               pack["min_format"] = [104, 0]
