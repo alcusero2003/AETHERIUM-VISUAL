@@ -44,7 +44,7 @@ public final class RankScreen extends Screen {
                     panelTop + 24 + (i / 6) * (cell + 6), cell, i));
         }
         detailTop = panelTop + 24 + 2 * (cell + 6) + 4;
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreenAndShow(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 26, 120, 20).build());
     }
 
@@ -127,7 +127,7 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             if (rank == selected) context.fill(getX(), getY(), getX() + width, getY() + height, 0x55FFFFFF);
             drawIcon(context, rank, getX(), getY(), width);
             if ((isHovered() || isFocused()) || rank == selected) {
