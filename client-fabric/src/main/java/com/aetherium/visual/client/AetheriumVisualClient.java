@@ -13,7 +13,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.resources.Identifier;
 
 public final class AetheriumVisualClient implements ClientModInitializer {
     public static final String MOD_ID = "aetherium_visuals";
@@ -23,9 +23,9 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     public void onInitializeClient() {
         VisualSettings.load();
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), (context, deltaTracker) -> FrameHud.render(context));
-        PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
@@ -41,7 +41,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aetherium_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_E,
+                69,
                 "category.aetherium_visuals"
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
