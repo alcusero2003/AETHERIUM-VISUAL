@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.widget.EntityDisplayWidget;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -119,7 +119,7 @@ public final class MainMenuScreen extends Screen {
                         } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
                             minecraft.gui.setScreen(new RankScreen(this));
                         } else if (entry.id().equals("settings")) {
-                            minecraft.setScreenAndShow(new VisualLibraryScreen(this));
+                            minecraft.gui.setScreen(new VisualLibraryScreen(this));
                         } else {
                             minecraft.setScreenAndShow(new MenuSectionScreen(this, entry.label(), entry.target()));
                         }
@@ -211,7 +211,7 @@ public final class MainMenuScreen extends Screen {
         if (minecraft != null && minecraft.player != null) {
             EntityDisplayWidget.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
-                    0.0625F, mouseX, mouseY, minecraft.player);
+                    0.0625F, minecraft.player);
         }
         context.centeredText(font, playerName(), centerX, modelBottom + 12, PALE);
 
