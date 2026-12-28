@@ -73,7 +73,11 @@ public class AuthFlowTest implements FabricClientGameTest {
         requireScreen("");
         command("tp @s 500 -60 500");
         waitScreen("LoadingScreen");
+        long travel = System.nanoTime();
         waitNoScreen();
+        long travelSeconds = (System.nanoTime() - travel) / 1_000_000_000L;
+        System.out.println("CARGA de viaje duró " + travelSeconds + " s");
+        if (travelSeconds < 3 || travelSeconds > 10) throw new AssertionError("Viaje: " + travelSeconds + " s");
         command("execute in minecraft:the_nether run tp @s 0 100 0");
         waitScreen("LoadingScreen");
         context.waitTicks(100);
@@ -118,6 +122,23 @@ public class AuthFlowTest implements FabricClientGameTest {
         click(836, 662);
         waitNoScreen();
         disconnect();
+        // Cinco fallos: expulsa y bloquea esta IP para esa cuenta.
+        connect();
+        waitScreen("WelcomeScreen");
+        click(1044, 747);
+        waitScreen("LoginScreen");
+        type(870, 468, "Kevin_1");
+        type(870, 556, "Mala123!");
+        for (int i = 0; i < 5; i++) {
+            click(836, 662);
+            context.waitTicks(80);
+        }
+        waitScreen("DisconnectedScreen");
+        shot("13-bloqueado");
+        context.setScreen(TitleScreen::new);
+        connect();
+        waitScreen("DisconnectedScreen");
+        System.out.println("CARGA y bloqueo por IP OK");
         // Fabric exige terminar en el menú principal.
         context.setScreen(TitleScreen::new);
         context.waitTicks(10);

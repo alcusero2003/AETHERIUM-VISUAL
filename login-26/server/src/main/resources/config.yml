@@ -1,6 +1,9 @@
 segundos_para_entrar: 180
 carga:
+  # Al iniciar sesión
   segundos: 20
+  # Con /tp y al cambiar de mundo
+  segundos_viaje: 5
   al_entrar: true
   al_teletransportar: true
   al_cambiar_de_mundo: true

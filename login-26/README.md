@@ -12,4 +12,4 @@ La verificación 2FA que menciona la imagen de registro no está implementada.
 ## Pantalla de carga
 
 Sale al iniciar sesión, con un teletransporte lejano por comando o plugin y al cambiar de mundo.
-Mientras dura, el jugador no se mueve ni recibe daño. Se configura en `config.yml` (`carga`).
+Dura 20 s al entrar y 5 s en los viajes. Mientras dura, el jugador no se mueve ni recibe daño. Se configura en `config.yml` (`carga`).

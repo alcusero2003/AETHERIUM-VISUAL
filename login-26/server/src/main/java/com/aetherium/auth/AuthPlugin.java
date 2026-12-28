@@ -18,6 +18,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
@@ -35,6 +36,7 @@ import org.bukkit.plugin.messaging.PluginMessageListener;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Locale;
@@ -47,19 +49,17 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
     private static final String STATE = "aetherium:auth";
     private static final String ACTION = "aetherium:auth_action";
     private static final String LOADING = "aetherium:loading";
-    private static final int MAX_FAILURES = 5;
 
     /** Estado de una conexión que todavía no se ha identificado. */
     private static final class Session {
-        int failures;
         long lastAttempt;
         boolean busy;
     }
 
     private final Map<UUID, Session> locked = new HashMap<>();
     private final Set<UUID> lockedSnapshot = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    /** Fallos por jugador hasta que inicie sesión: reconectar no los borra. */
-    private final Map<UUID, Integer> failures = new HashMap<>();
+    /** Reconectar no borra los fallos. */
+    private final Attempts attempts = new Attempts(System::currentTimeMillis);
     /** Hasta cuándo dura la pantalla de carga de cada jugador. */
     private final Map<UUID, Long> loading = new HashMap<>();
     private final Set<String> reserved = new HashSet<>();
@@ -80,7 +80,6 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
 
     private void lock(Player player) {
         Session session = new Session();
-        session.failures = failures.getOrDefault(player.getUniqueId(), 0);
         locked.put(player.getUniqueId(), session);
         lockedSnapshot.add(player.getUniqueId());
         Bukkit.getScheduler().runTaskLater(this, () -> {
@@ -183,15 +182,14 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
             Bukkit.getScheduler().runTask(this, () -> {
                 session.busy = false;
                 if (locked.get(player.getUniqueId()) != session) return;
+                if (!player.isOnline() || player.getAddress() == null) return;
                 if (valid) {
+                    attempts.success(address(player), player.getUniqueId());
                     unlock(player, "Sesión iniciada.");
                     return;
                 }
-                failures.put(player.getUniqueId(), ++session.failures);
-                if (session.failures >= MAX_FAILURES) {
-                    // Tras el bloqueo de 5 minutos empieza otra tanda de intentos.
-                    player.ban("Demasiados intentos de inicio de sesión.", java.time.Duration.ofMinutes(5), getName());
-                    failures.remove(player.getUniqueId());
+                if (attempts.fail(address(player), player.getUniqueId())) {
+                    player.kick(Component.text("Demasiados intentos. Espera 5 minutos."));
                 } else {
                     state(player, false, "Usuario o contraseña incorrectos.");
                 }
@@ -199,18 +197,29 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
         });
     }
 
+    private static InetAddress address(Player player) {
+        return player.getAddress().getAddress();
+    }
+
+    @EventHandler
+    public void onPreLogin(AsyncPlayerPreLoginEvent event) {
+        if (attempts.blocked(event.getAddress(), event.getUniqueId())) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER,
+                    Component.text("Demasiados intentos. Espera 5 minutos."));
+        }
+    }
+
     private void unlock(Player player, String message) {
         locked.remove(player.getUniqueId());
         lockedSnapshot.remove(player.getUniqueId());
-        failures.remove(player.getUniqueId());
         state(player, true, message);
         player.sendMessage(message);
-        if (getConfig().getBoolean("carga.al_entrar", true)) load(player);
+        if (getConfig().getBoolean("carga.al_entrar", true)) load(player, getConfig().getInt("carga.segundos", 20));
     }
 
     /** Muestra la pantalla de carga y protege al jugador mientras dura. */
-    private void load(Player player) {
-        int seconds = Math.min(getConfig().getInt("carga.segundos", 20), 120);
+    private void load(Player player, int wanted) {
+        int seconds = Math.min(wanted, 120);
         if (seconds <= 0 || loadingNow(player.getUniqueId())
                 || !player.getListeningPluginChannels().contains(LOADING)) return;
         loading.put(player.getUniqueId(), System.currentTimeMillis() + seconds * 1000L);
@@ -239,7 +248,7 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
                 || (farTeleport && getConfig().getBoolean("carga.al_teletransportar", true))) {
             // Un tick después: primero llega el viaje y luego la pantalla.
             Bukkit.getScheduler().runTask(this, () -> {
-                if (player.isOnline()) load(player);
+                if (player.isOnline()) load(player, getConfig().getInt("carga.segundos_viaje", 5));
             });
         }
     }
