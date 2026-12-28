@@ -9,7 +9,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -136,10 +137,14 @@ public final class RemoteAssets {
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
             Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
+            int imageWidth = image.getWidth();
+            int imageHeight = image.getHeight();
+            TextureResources resources = TextureResources.from2dImage(texture::toString, image);
+            image.close();
             Minecraft.getInstance().getTextureManager()
-                    .register(texture, new DynamicTexture(image));
+                    .registerProvider(texture, new ExternalTextureProvider(resources));
             loaded.put(entry.id(), new Asset(entry.id(), entry.kind(), entry.name(), entry.sha256(),
-                    entry.layout(), texture, image.getWidth(), image.getHeight()));
+                    entry.layout(), texture, imageWidth, imageHeight));
         } catch (IOException exception) {
             System.err.println("[AETHERIUM Visual] Imagen no válida " + entry.name() + ": " + exception.getMessage());
         }
