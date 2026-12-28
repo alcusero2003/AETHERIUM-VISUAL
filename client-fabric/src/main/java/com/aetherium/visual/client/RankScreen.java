@@ -121,7 +121,7 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(net.minecraft.client.input.InputWithModifiers input) {
             selected = rank;
             scroll = 0;
         }
