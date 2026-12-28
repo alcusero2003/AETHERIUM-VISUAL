@@ -7,7 +7,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -106,7 +106,7 @@ public final class RankScreen extends Screen {
     private void drawIcon(GuiGraphicsExtractor context, int rank, int x, int y, int size) {
         Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                 "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
-        context.blit(RenderType::guiTextured, texture,
+        context.blit(GuiPipeline.TEXTURED, texture,
                 x, y, 0.0F, 0.0F, size, size, 256, 256, 256, 256);
     }
 
@@ -127,10 +127,10 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        protected void extractContents(GuiGraphicsExtractor context) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
             if (rank == selected) context.fill(getX(), getY(), getX() + width, getY() + height, 0x55FFFFFF);
             drawIcon(context, rank, getX(), getY(), width);
-            if (isHoveredOrFocused() || rank == selected) {
+            if ((isHovered() || isFocused()) || rank == selected) {
                 context.outline(getX(), getY(), width, height, VisualAppearance.accent());
             }
         }
