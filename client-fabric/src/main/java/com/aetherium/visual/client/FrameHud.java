@@ -2,7 +2,7 @@ package com.aetherium.visual.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.widget.EntityDisplayWidget;
+import net.minecraft.gui.widget.EntityDisplayWidget;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiPipeline;
 
@@ -30,9 +30,9 @@ public final class FrameHud {
         if ((index < 0 && remote == null) || player == null || client.gui.hud.isHidden()
                 || client.getDebugOverlay().showDebugScreen()
                 || client.gui.screen() instanceof MainMenuScreen
-                || client.screen instanceof MenuSectionScreen
-                || client.screen instanceof RankScreen
-                || client.screen instanceof VisualLibraryScreen) {
+                || client.gui.screen() instanceof MenuSectionScreen
+                || client.gui.screen() instanceof RankScreen
+                || client.gui.screen() instanceof VisualLibraryScreen) {
             return;
         }
 
@@ -81,11 +81,11 @@ public final class FrameHud {
         for (int i = 0; i < info.length; i++) {
             float scale = Math.min(baseScale, maxWidth / Math.max(1, client.font.width(info[i])));
             float textY = y + height * layout[5] + step * i - 4 * scale;
-            context.pose().pushPose();
+            context.pose().pushMatrix();
             context.pose().translate(textX, textY);
             context.pose().scale(scale, scale);
             context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
-            context.pose().popPose();
+            context.pose().popMatrix();
         }
     }
 }
