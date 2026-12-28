@@ -16,7 +16,12 @@ final class Loading {
 
     static void begin(int seconds) {
         duration = Math.max(1, Math.min(seconds, 120)) * 1000L;
-        start = System.nanoTime();
+        start = 0L;
+    }
+
+    /** El tiempo corre desde que la pantalla se dibuja: al cambiar de mundo el juego puede congelarse antes. */
+    static void shown() {
+        if (start == 0L) start = System.nanoTime();
     }
 
     static boolean active() {
@@ -44,6 +49,6 @@ final class Loading {
     }
 
     private static long elapsed() {
-        return (System.nanoTime() - start) / 1_000_000L;
+        return start == 0L ? 0L : (System.nanoTime() - start) / 1_000_000L;
     }
 }

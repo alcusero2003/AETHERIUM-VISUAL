@@ -223,6 +223,7 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
         if (seconds <= 0 || loadingNow(player.getUniqueId())
                 || !player.getListeningPluginChannels().contains(LOADING)) return;
         loading.put(player.getUniqueId(), System.currentTimeMillis() + seconds * 1000L);
+        getLogger().info("Pantalla de carga para " + player.getName() + ": " + seconds + " s");
         player.sendPluginMessage(this, LOADING, java.nio.ByteBuffer.allocate(4).putInt(seconds).array());
     }
 

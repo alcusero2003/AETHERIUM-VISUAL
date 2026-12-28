@@ -26,6 +26,7 @@ public final class AuthClient implements ClientModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(AuthPayloads.Load.TYPE, AuthPayloads.Load.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(AuthPayloads.Load.TYPE, (load, context) -> {
             message = "";
+            System.out.println("Carga recibida: " + load.seconds() + " s");
             Loading.begin(load.seconds());
             context.client().gui.setScreen(new LoadingScreen());
         });
