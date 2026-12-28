@@ -2,9 +2,9 @@ name: Build AETHERIUM-VISUAL
 
 on:
   push:
-    branches: [ main, "work/**" ]
+    branches: [ main, "work/**", "migration/**" ]
   pull_request:
-    branches: [ main, "work/**" ]
+    branches: [ main, "work/**", "migration/**" ]
   workflow_dispatch:
 
 jobs:
@@ -22,11 +22,11 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
+          gradle-version: '9.9'
       - name: Build all modules
         run: gradle build --no-daemon
       - name: Upload JARs
