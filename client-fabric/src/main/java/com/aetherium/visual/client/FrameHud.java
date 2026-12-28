@@ -27,9 +27,9 @@ public final class FrameHud {
         LocalPlayer player = client.player;
         int index = VisualAppearance.frame;
         RemoteAssets.Asset remote = RemoteAssets.find(VisualAppearance.remoteFrame);
-        if ((index < 0 && remote == null) || player == null || client.options.hideGui
+        if ((index < 0 && remote == null) || player == null || client.gui.hud.isHidden()
                 || client.getDebugOverlay().showDebugScreen()
-                || client.screen instanceof MainMenuScreen
+                || client.gui.screen() instanceof MainMenuScreen
                 || client.screen instanceof MenuSectionScreen
                 || client.screen instanceof RankScreen
                 || client.screen instanceof VisualLibraryScreen) {
@@ -52,7 +52,7 @@ public final class FrameHud {
         int centerX = x + Math.round(width * layout[0]);
         int centerY = y + Math.round(height * layout[1]);
         int radius = Math.round(width * layout[2]);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
+        EntityDisplayWidget.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
                 centerX + radius, centerY + radius, Math.round(radius * (wide ? 1.1F : 0.85F)),
                 0.0625F, centerX, centerY, player);
 
@@ -83,7 +83,7 @@ public final class FrameHud {
             float textY = y + height * layout[5] + step * i - 4 * scale;
             context.pose().pushPose();
             context.pose().translate(textX, textY);
-            context.pose().scale(scale, scale, 1);
+            context.pose().scale(scale, scale);
             context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
             context.pose().popPose();
         }
