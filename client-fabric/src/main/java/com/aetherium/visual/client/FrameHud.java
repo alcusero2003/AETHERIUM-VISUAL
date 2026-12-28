@@ -1,7 +1,7 @@
 package com.aetherium.visual.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderType;
@@ -22,7 +22,7 @@ public final class FrameHud {
 
     private FrameHud() {}
 
-    static void render(GuiGraphics context) {
+    static void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         int index = VisualAppearance.frame;
@@ -84,7 +84,7 @@ public final class FrameHud {
             context.pose().pushPose();
             context.pose().translate(textX, textY, 0);
             context.pose().scale(scale, scale, 1);
-            context.drawString(client.font, info[i], 0, 0, 0xFFF0ECFA);
+            context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
             context.pose().popPose();
         }
     }
