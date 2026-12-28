@@ -16,6 +16,52 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Update legacy texture pack metadata to 26.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f .migration/legacy-pack-26.4.1.txt ]]; then
+            echo "Legacy pack metadata already migrated."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json
+          import os
+          import tempfile
+          import zipfile
+          from pathlib import Path
+          archive = Path("aetherium-visual-legacy-pack.zip")
+          with zipfile.ZipFile(archive, "r") as source:
+              entries = [(info, source.read(info.filename)) for info in source.infolist()]
+          metadata = [i for i, (info, _) in enumerate(entries) if info.filename.endswith("pack.mcmeta")]
+          if not metadata:
+              raise SystemExit("No pack.mcmeta found inside the legacy texture pack.")
+          for index in metadata:
+              info, raw = entries[index]
+              data = json.loads(raw.decode("utf-8"))
+              pack = data.setdefault("pack", {})
+              pack.pop("pack_format", None)
+              pack.pop("supported_formats", None)
+              pack["min_format"] = [104, 0]
+              pack["max_format"] = [104, 0]
+              entries[index] = (info, (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"))
+          fd, temp_name = tempfile.mkstemp(suffix=".zip")
+          os.close(fd)
+          try:
+              with zipfile.ZipFile(temp_name, "w", compression=zipfile.ZIP_DEFLATED) as target:
+                  for info, data in entries:
+                      target.writestr(info, data)
+              Path(temp_name).replace(archive)
+          finally:
+              Path(temp_name).unlink(missing_ok=True)
+          PY
+          mkdir -p .migration
+          printf 'Legacy texture pack metadata updated to resource format 104.0.\n' > .migration/legacy-pack-26.4.1.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add aetherium-visual-legacy-pack.zip .migration/legacy-pack-26.4.1.txt
+          git commit -m "assets: update legacy texture pack for Minecraft 26.4.1"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
       - name: Verify recovered visual assets
         run: |
           test "$(find client-fabric/src/main/resources/assets/aetherium/textures/gui/frames -name 'frame*.png' | wc -l)" -eq 13
