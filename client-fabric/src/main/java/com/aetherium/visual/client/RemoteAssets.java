@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -31,7 +31,7 @@ public final class RemoteAssets {
 
     /** layout: ver FrameHud; solo se usa en marcos. */
     public record Asset(String id, String kind, String name, String sha256, float[] layout,
-                        ResourceLocation texture, int width, int height) {}
+                        Identifier texture, int width, int height) {}
 
     private record Declared(String id, String kind, String name, String sha256, float[] layout) {}
 
@@ -134,7 +134,7 @@ public final class RemoteAssets {
                 return;
             }
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
-            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("aetherium",
+            Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
             Minecraft.getInstance().getTextureManager()
                     .register(texture, new DynamicTexture(image));
