@@ -22,7 +22,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), FrameHud::render)
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), FrameHud::render);
         PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
