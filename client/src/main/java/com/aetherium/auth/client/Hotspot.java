@@ -18,7 +18,7 @@ final class Hotspot extends AbstractButton {
     @Override
     protected void extractContents(GuiGraphicsExtractor graphics) {
         // Solo un brillo suave al pasar el ratón o seleccionar con el teclado.
-        if (isHoveredOrFocused()) graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x30FFFFFF);
+        if (isHovered() || isFocused()) graphics.fill(getX(), getY(), getX() + width, getY() + height, 0x30FFFFFF);
     }
 
     @Override
