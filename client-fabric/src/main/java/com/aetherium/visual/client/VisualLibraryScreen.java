@@ -58,7 +58,7 @@ public final class VisualLibraryScreen extends Screen {
         if (hasImageChoices()) addImageGrid();
         else addTextGrid();
 
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreenAndShow(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
     }
 
@@ -186,7 +186,7 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
