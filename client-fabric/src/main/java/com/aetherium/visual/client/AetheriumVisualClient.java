@@ -22,11 +22,11 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), (context, deltaTracker) -> FrameHud.render(context));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), FrameHud::render)
         PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ActionPayload.ID, ActionPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
             if (context.client().screen instanceof MainMenuScreen menu) menu.refresh();
@@ -46,8 +46,8 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                if (client.player != null && client.screen == null) {
-                    client.setScreenAndShow(new MainMenuScreen());
+                if (client.player != null && client.gui.screen() == null) {
+                    client.gui.setScreen(new MainMenuScreen());
                 }
             }
         });
