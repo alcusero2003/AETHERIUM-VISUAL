@@ -166,7 +166,7 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(net.minecraft.client.input.InputWithModifiers input) {
             String id = remote == null ? "" : remote.id();
             if (frame) {
                 VisualAppearance.remoteFrame = id;
