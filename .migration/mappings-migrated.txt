@@ -1,0 +1,1 @@
+Migrated Fabric client sources to Mojang mappings for Minecraft 26.4.1.

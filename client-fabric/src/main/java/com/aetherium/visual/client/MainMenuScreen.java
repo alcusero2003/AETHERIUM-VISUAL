@@ -2,13 +2,12 @@ package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.ActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
-import net.minecraft.util.Util;
-
+import net.minecraft.Util;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -61,8 +60,8 @@ public final class MainMenuScreen extends Screen {
         return result;
     }
 
-    private final List<ButtonWidget> menuButtons = new ArrayList<>();
-    private ButtonWidget closeButton;
+    private final List<Button> menuButtons = new ArrayList<>();
+    private Button closeButton;
     private int scrollOffset;
     private int maxScroll;
     private int gridLeft;
@@ -75,17 +74,17 @@ public final class MainMenuScreen extends Screen {
     private int margin;
 
     public MainMenuScreen() {
-        super(Text.literal("AETHERIUM"));
+        super(Component.literal("AETHERIUM"));
     }
 
     /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
     void refresh() {
-        clearAndInit();
+        rebuildWidgets();
     }
 
     @Override
     protected void init() {
-        clearChildren();
+        clearWidgets();
         menuButtons.clear();
 
         margin = 0;
@@ -109,36 +108,36 @@ public final class MainMenuScreen extends Screen {
             Entry entry = entries.get(i);
             int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
-            ButtonWidget button = ButtonWidget.builder(
-                    Text.literal(icon(entry.id()) + "   " + entry.label()),
+            Button button = Button.builder(
+                    Component.literal(icon(entry.id()) + "   " + entry.label()),
                     b -> {
                         if (entry.actionType().equals("send_module_action")) {
                             if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
                                 ClientPlayNetworking.send(new ActionPayload(entry.target()));
                             }
-                            close();
+                            onClose();
                         } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
-                            client.setScreen(new RankScreen(this));
+                            minecraft.setScreen(new RankScreen(this));
                         } else if (entry.id().equals("settings")) {
-                            client.setScreen(new VisualLibraryScreen(this));
+                            minecraft.setScreen(new VisualLibraryScreen(this));
                         } else {
-                            client.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
+                            minecraft.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
                         }
-                    }).dimensions(x, y, cardWidth, CARD_HEIGHT).build();
+                    }).bounds(x, y, cardWidth, CARD_HEIGHT).build();
             button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
             menuButtons.add(button);
-            addDrawableChild(button);
+            addRenderableWidget(button);
         }
 
-        closeButton = ButtonWidget.builder(Text.literal("Cerrar"), b -> close())
-                .dimensions(width - 112, height - 34, 94, 22).build();
-        addDrawableChild(closeButton);
+        closeButton = Button.builder(Component.literal("Cerrar"), b -> onClose())
+                .bounds(width - 112, height - 34, 94, 22).build();
+        addRenderableWidget(closeButton);
     }
 
     private void updateButtonPositions() {
         int cardWidth = (gridRight - gridLeft - GAP_X) / 2;
         for (int i = 0; i < menuButtons.size(); i++) {
-            ButtonWidget button = menuButtons.get(i);
+            Button button = menuButtons.get(i);
             int x = gridLeft + (i % 2) * (cardWidth + GAP_X);
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
             button.setX(x);
@@ -162,7 +161,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
         // Sin desenfoque: el fondo elegido debe verse nítido detrás de paneles translúcidos.
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
@@ -170,18 +169,18 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
 
-        context.drawCenteredTextWithShadow(textRenderer, "༺ A E T H E R I U M ༻",
+        context.drawCenteredString(font, "༺ A E T H E R I U M ༻",
                 rightX + rightWidth / 2, 20, 0xFFE8D8FF);
-        context.drawCenteredTextWithShadow(textRenderer, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
+        context.drawCenteredString(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
                 rightX + rightWidth / 2, 45, GOLD);
-        context.drawCenteredTextWithShadow(textRenderer, "SELECCIONA UNA SECCIÓN",
+        context.drawCenteredString(font, "SELECCIONA UNA SECCIÓN",
                 rightX + rightWidth / 2, 76, PALE);
 
         context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
-        for (ButtonWidget button : menuButtons) button.render(context, mouseX, mouseY, delta);
+        for (Button button : menuButtons) button.render(context, mouseX, mouseY, delta);
         context.disableScissor();
         if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
@@ -199,13 +198,13 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private void drawProfile(DrawContext context, int mouseX, int mouseY) {
-        context.drawCenteredTextWithShadow(textRenderer, "PERFIL DEL AVENTURERO",
+    private void drawProfile(GuiGraphics context, int mouseX, int mouseY) {
+        context.drawCenteredString(font, "PERFIL DEL AVENTURERO",
                 leftWidth / 2, 22, GOLD);
         drawPlainProfile(context, mouseX, mouseY);
     }
 
-    private void drawPlainProfile(DrawContext context, int mouseX, int mouseY) {
+    private void drawPlainProfile(GuiGraphics context, int mouseX, int mouseY) {
         int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
         int centerX = leftWidth / 2;
         int modelBottom = Math.min(height - 150, Math.max(modelSize + 46, height * 48 / 100));
@@ -213,30 +212,30 @@ public final class MainMenuScreen extends Screen {
         drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
         int centerY = modelTop + modelSize / 2;
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
-        if (client != null && client.player != null) {
-            InventoryScreen.drawEntity(context, centerX - modelSize / 2, modelTop,
+        if (minecraft != null && minecraft.player != null) {
+            InventoryScreen.renderEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
-                    0.0625F, mouseX, mouseY, client.player);
+                    0.0625F, mouseX, mouseY, minecraft.player);
         }
-        context.drawCenteredTextWithShadow(textRenderer, playerName(), centerX, modelBottom + 12, PALE);
+        context.drawCenteredString(font, playerName(), centerX, modelBottom + 12, PALE);
 
         int infoY = modelBottom + 30;
         int step = Math.max(10, Math.min(16, (height - infoY - 8) / 7));
         String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
                 "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
         for (String line : info) {
-            context.drawTextWithShadow(textRenderer, line, 16, infoY, PALE);
+            context.drawString(font, line, 16, infoY, PALE);
             infoY += step;
         }
     }
 
     private String playerName() {
-        return client != null && client.player != null ? client.player.getName().getString() : "Aventurero";
+        return minecraft != null && minecraft.player != null ? minecraft.player.getName().getString() : "Aventurero";
     }
 
     /** Plataforma luminosa con partículas doradas bajo el personaje. */
-    private void drawPlatform(DrawContext context, int centerX, int centerY, int radius) {
-        double time = Util.getMeasuringTimeMs() / 1000.0;
+    private void drawPlatform(GuiGraphics context, int centerX, int centerY, int radius) {
+        double time = Util.getMillis() / 1000.0;
         int rgb = VisualAppearance.accent() & 0x00FFFFFF;
         int pulse = (int) (10 * Math.sin(time * 2.0));
 
@@ -287,7 +286,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 }

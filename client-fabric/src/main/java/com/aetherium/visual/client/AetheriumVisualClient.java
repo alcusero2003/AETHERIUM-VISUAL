@@ -4,6 +4,7 @@ import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.AssetChunkPayload;
 import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -11,14 +12,12 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.text.Text;
+import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
 
 public final class AetheriumVisualClient implements ClientModInitializer {
     public static final String MOD_ID = "aetherium_visuals";
-    private static KeyBinding openMenuKey;
+    private static KeyMapping openMenuKey;
 
     @Override
     public void onInitializeClient() {
@@ -39,14 +38,14 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             RemoteAssets.clear();
         }));
 
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.aetherium_visuals.open_menu",
-                InputUtil.Type.KEYSYM,
+                InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_E,
                 "category.aetherium_visuals"
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (openMenuKey.wasPressed()) {
+            while (openMenuKey.consumeClick()) {
                 if (client.player != null && client.currentScreen == null) {
                     client.setScreen(new MainMenuScreen());
                 }

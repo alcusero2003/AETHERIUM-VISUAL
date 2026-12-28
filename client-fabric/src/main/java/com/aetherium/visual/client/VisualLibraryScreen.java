@@ -1,15 +1,14 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.narration.NarrationMessageBuilder;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.PressableWidget;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-
 import java.util.List;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.narration.NarrationElementOutput;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 public final class VisualLibraryScreen extends Screen {
     private static final int GAP = 8;
@@ -29,7 +28,7 @@ public final class VisualLibraryScreen extends Screen {
     private static final String[] DECORATIONS = {"Ornamento astral", "Corona", "Constelación", "Laurel", "Sin decoración"};
 
     public VisualLibraryScreen(Screen parent) {
-        super(Text.literal("Biblioteca Visual"));
+        super(Component.literal("Biblioteca Visual"));
         this.parent = parent;
     }
 
@@ -47,20 +46,20 @@ public final class VisualLibraryScreen extends Screen {
         int tabsLeft = width / 2 - (tabWidth * 4 + 15) / 2;
         for (int i = 0; i < categories.length; i++) {
             String value = categories[i];
-            ButtonWidget tab = ButtonWidget.builder(Text.literal(value), b -> {
+            Button tab = Button.builder(Component.literal(value), b -> {
                 category = value;
                 scrollRow = 0;
-                clearAndInit();
-            }).dimensions(tabsLeft + i * (tabWidth + 5), panelTop + 36, tabWidth, 20).build();
+                rebuildWidgets();
+            }).bounds(tabsLeft + i * (tabWidth + 5), panelTop + 36, tabWidth, 20).build();
             tab.active = !value.equals(category);
-            addDrawableChild(tab);
+            addRenderableWidget(tab);
         }
 
         if (hasImageChoices()) addImageGrid();
         else addTextGrid();
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Volver al menú"), b -> client.setScreen(parent))
-                .dimensions(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreen(parent))
+                .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
     }
 
     /** Cuadrícula donde cada botón es la propia imagen que aplica. */
@@ -81,7 +80,7 @@ public final class VisualLibraryScreen extends Screen {
         for (int i = scrollRow * columns; i < Math.min(count, (scrollRow + visibleRows) * columns); i++) {
             int x = panelLeft + 12 + (i % columns) * (cellWidth + GAP);
             int y = viewportTop + (i / columns - scrollRow) * (cellHeight + GAP);
-            addDrawableChild(new ImageChoice(x, y, cellWidth, cellHeight, frames ? i - 1 : i, frames,
+            addRenderableWidget(new ImageChoice(x, y, cellWidth, cellHeight, frames ? i - 1 : i, frames,
                     i < builtIn ? null : remote.get(i - builtIn)));
         }
     }
@@ -92,12 +91,12 @@ public final class VisualLibraryScreen extends Screen {
         int cardWidth = (panelWidth - 36) / 2;
         for (int i = 0; i < values.length; i++) {
             final int index = i;
-            addDrawableChild(ButtonWidget.builder(Text.literal("✧  " + values[i]), b -> {
+            addRenderableWidget(Button.builder(Component.literal("✧  " + values[i]), b -> {
                 if (category.equals("Temas")) VisualAppearance.theme = index;
                 else VisualAppearance.portraitDecoration = index;
                 VisualSettings.save();
-                clearAndInit();
-            }).dimensions(panelLeft + 12 + (i % 2) * (cardWidth + 12), viewportTop + (i / 2) * 32,
+                rebuildWidgets();
+            }).bounds(panelLeft + 12 + (i % 2) * (cardWidth + 12), viewportTop + (i / 2) * 32,
                     cardWidth, 26).build());
         }
     }
@@ -123,14 +122,14 @@ public final class VisualLibraryScreen extends Screen {
         int next = Math.max(0, Math.min(maxScrollRow, scrollRow - (int) Math.signum(verticalAmount)));
         if (next != scrollRow) {
             scrollRow = next;
-            clearAndInit();
+            rebuildWidgets();
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
 
     @Override
-    public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
         // El fondo elegido se ve detrás del panel como vista previa inmediata.
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xB3101426);
@@ -139,26 +138,26 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredTextWithShadow(textRenderer, "BIBLIOTECA VISUAL",
+        context.drawCenteredString(font, "BIBLIOTECA VISUAL",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
-        context.drawCenteredTextWithShadow(textRenderer, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
+        context.drawCenteredString(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
                 width / 2, panelTop + 23, 0xFFB8B5C9);
         String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda: ver más" : "");
-        context.drawTextWithShadow(textRenderer, footer,
+        context.drawString(font, footer,
                 panelLeft + 12, panelTop + panelHeight - 22, 0xFFE0C27A);
     }
 
-    @Override public boolean shouldPause() { return false; }
+    @Override public boolean isPauseScreen() { return false; }
 
-    private final class ImageChoice extends PressableWidget {
+    private final class ImageChoice extends AbstractButton {
         private final int index;
         private final boolean frame;
         private final RemoteAssets.Asset remote;
 
         ImageChoice(int x, int y, int width, int height, int index, boolean frame, RemoteAssets.Asset remote) {
-            super(x, y, width, height, Text.literal(remote != null ? remote.name()
+            super(x, y, width, height, Component.literal(remote != null ? remote.name()
                     : !frame ? VisualAppearance.backgroundName(index)
                     : index < 0 ? "Sin marco" : String.format("Marco %02d", index + 1)));
             this.index = index;
@@ -187,42 +186,42 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(DrawContext context, int mouseX, int mouseY, float delta) {
+        protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
             if (remote != null) {
                 drawFitted(context, remote.texture(), remote.width(), remote.height());
             } else if (!frame) {
-                context.drawTexture(RenderLayer::getGuiTextured, VisualAppearance.backgroundThumbnail(index),
+                context.blit(RenderType::guiTextured, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
             } else if (index >= 0) {
                 drawFitted(context, VisualAppearance.frameTexture(index), 900,
                         VisualAppearance.frameTextureHeight(index));
             } else {
-                context.drawCenteredTextWithShadow(textRenderer, "Sin marco",
+                context.drawCenteredString(font, "Sin marco",
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
             boolean current = isCurrent();
-            if (current || isSelected()) {
-                context.drawBorder(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
-                if (current) context.drawBorder(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
+            if (current || isHoveredOrFocused()) {
+                context.renderOutline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
+                if (current) context.renderOutline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
         }
 
         /** Dibuja la imagen entera dentro del botón, sin deformarla. */
-        private void drawFitted(DrawContext context, Identifier texture, int textureWidth, int textureHeight) {
+        private void drawFitted(GuiGraphics context, ResourceLocation texture, int textureWidth, int textureHeight) {
             float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
             int drawWidth = Math.round(textureWidth * scale);
             int drawHeight = Math.round(textureHeight * scale);
-            context.drawTexture(RenderLayer::getGuiTextured, texture,
+            context.blit(RenderType::guiTextured, texture,
                     getX() + (width - drawWidth) / 2, getY() + (height - drawHeight) / 2, 0.0F, 0.0F,
                     drawWidth, drawHeight, textureWidth, textureHeight, textureWidth, textureHeight);
         }
 
         @Override
-        protected void appendClickableNarrations(NarrationMessageBuilder builder) {
-            appendDefaultNarrations(builder);
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            defaultButtonNarrationText(builder);
         }
     }
 }
