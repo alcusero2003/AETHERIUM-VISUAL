@@ -94,6 +94,9 @@ public class AuthFlowTest implements FabricClientGameTest {
         click(836, 662);
         waitNoScreen();
         disconnect();
+        // Fabric exige terminar en el menú principal.
+        context.setScreen(TitleScreen::new);
+        context.waitTicks(10);
     }
 
     private void connect() {

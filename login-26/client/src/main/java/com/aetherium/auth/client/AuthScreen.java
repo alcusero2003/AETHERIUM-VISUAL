@@ -102,6 +102,13 @@ abstract class AuthScreen extends Screen {
         minecraft.gui.setScreen(screen);
     }
 
+    /** Los avisos del juego no deben tapar las imágenes. */
+    @Override
+    public void tick() {
+        super.tick();
+        minecraft.gui.toastManager().clear();
+    }
+
     /** Esc abre el menú de pausa para poder salir del servidor. */
     @Override
     public void onClose() {
