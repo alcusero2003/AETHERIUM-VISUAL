@@ -2,7 +2,7 @@ package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.ActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.Util;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -124,7 +124,7 @@ public final class MainMenuScreen extends Screen {
                             minecraft.setScreenAndShow(new MenuSectionScreen(this, entry.label(), entry.target()));
                         }
                     }).bounds(x, y, cardWidth, CARD_HEIGHT).build();
-            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
+            button.setVisible( y + CARD_HEIGHT > gridTop && y < gridBottom);
             menuButtons.add(button);
             addRenderableWidget(button);
         }
@@ -209,7 +209,7 @@ public final class MainMenuScreen extends Screen {
         int centerY = modelTop + modelSize / 2;
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (minecraft != null && minecraft.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
+            InventoryScreen.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0625F, mouseX, mouseY, minecraft.player);
         }
@@ -231,7 +231,7 @@ public final class MainMenuScreen extends Screen {
 
     /** Plataforma luminosa con partículas doradas bajo el personaje. */
     private void drawPlatform(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
-        double time = Util.getMillis() / 1000.0;
+        double time = System.currentTimeMillis() / 1000.0;
         int rgb = VisualAppearance.accent() & 0x00FFFFFF;
         int pulse = (int) (10 * Math.sin(time * 2.0));
 
