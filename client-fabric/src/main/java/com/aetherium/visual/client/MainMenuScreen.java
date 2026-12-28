@@ -117,7 +117,7 @@ public final class MainMenuScreen extends Screen {
                             }
                             onClose();
                         } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
-                            minecraft.setScreenAndShow(new RankScreen(this));
+                            minecraft.gui.setScreen(new RankScreen(this));
                         } else if (entry.id().equals("settings")) {
                             minecraft.setScreenAndShow(new VisualLibraryScreen(this));
                         } else {
@@ -142,7 +142,7 @@ public final class MainMenuScreen extends Screen {
             int y = gridTop + (i / 2) * (CARD_HEIGHT + GAP_Y) - scrollOffset;
             button.setX(x);
             button.setY(y);
-            button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
+            button.setVisible(y + CARD_HEIGHT > gridTop && y < gridBottom);
         }
     }
 
@@ -209,7 +209,7 @@ public final class MainMenuScreen extends Screen {
         int centerY = modelTop + modelSize / 2;
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (minecraft != null && minecraft.player != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
+            EntityDisplayWidget.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0625F, mouseX, mouseY, minecraft.player);
         }
