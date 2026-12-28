@@ -214,7 +214,7 @@ public final class VisualLibraryScreen extends Screen {
             float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
             int drawWidth = Math.round(textureWidth * scale);
             int drawHeight = Math.round(textureHeight * scale);
-            context.blit(RenderType::guiTextured, texture,
+            context.blit(GuiPipeline.TEXTURED, texture,
                     getX() + (width - drawWidth) / 2, getY() + (height - drawHeight) / 2, 0.0F, 0.0F,
                     drawWidth, drawHeight, textureWidth, textureHeight, textureWidth, textureHeight);
         }
