@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.widget.EntityDisplayWidget;
+import net.minecraft.gui.widget.EntityDisplayWidget;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
