@@ -82,7 +82,7 @@ public final class FrameHud {
             float scale = Math.min(baseScale, maxWidth / Math.max(1, client.font.width(info[i])));
             float textY = y + height * layout[5] + step * i - 4 * scale;
             context.pose().pushPose();
-            context.pose().translate(textX, textY, 0);
+            context.pose().translate(textX, textY);
             context.pose().scale(scale, scale, 1);
             context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
             context.pose().popPose();
