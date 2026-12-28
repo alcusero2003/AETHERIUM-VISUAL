@@ -38,12 +38,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             RemoteAssets.clear();
         }));
 
-        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.aetherium_visuals.open_menu",
-                InputConstants.Type.KEYSYM,
-                69,
-                "category.aetherium_visuals"
-        ));
+        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.aetherium_visuals.open_menu", 69, KeyMapping.Category.MISC));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null) {
