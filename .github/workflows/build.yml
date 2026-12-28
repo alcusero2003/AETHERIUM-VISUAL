@@ -17,3 +17,44 @@ jobs:
             client/build/libs/*.jar
             server/build/libs/*.jar
           if-no-files-found: error
+  prueba:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.9.4' }
+      - uses: actions/download-artifact@v4
+        with: { name: aetherium-visual2-1.0.0, path: jars }
+      - name: Servidor Paper 26.4.1 con el plugin
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1-mesa-dri >/dev/null
+          mkdir -p paper/plugins && cp jars/server/build/libs/*.jar paper/plugins/
+          URL=$(curl -sf -A "aetherium-ci (github actions)" https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds/latest | jq -r '.downloads."server:default".url')
+          curl -sf -A "aetherium-ci (github actions)" -o paper/paper.jar "$URL"
+          cd paper && echo eula=true > eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n' > server.properties
+          nohup java -Xmx1500M -jar paper.jar --nogui > ../server.log 2>&1 &
+          for i in $(seq 1 90); do grep -q 'Done (' ../server.log && break; sleep 3; done
+          grep -q 'Done (' ../server.log
+      - name: Cliente real
+        run: xvfb-run -a -s "-screen 0 1920x1080x24" gradle :client:runClientGameTest --no-daemon --stacktrace
+      - name: Registro del servidor
+        if: always()
+        run: |
+          grep -iE "aetherium|joined|left the game|kick|exception|error" server.log || true
+          if grep -q 'Abcdef1' server.log paper/plugins/AETHERIUM-Auth/accounts.yml; then echo "CONTRASEÑA EN TEXTO"; exit 1; fi
+          sed -E 's/(hash: ).*/\1(oculto)/' paper/plugins/AETHERIUM-Auth/accounts.yml || true
+      - name: Capturas
+        if: always()
+        run: |
+          for f in $(find client/build -name '*.png' -path '*screenshots*' | sort); do
+            convert "$f" -resize 800x -quality 72 /tmp/s.jpg
+            echo "@@SHOT $(basename "$f" .png)"; base64 -w 400 /tmp/s.jpg; echo "@@END"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: capturas, path: 'client/build/**/screenshots/*.png' }

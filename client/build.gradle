@@ -23,3 +23,14 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
+
+// Prueba automática: maneja el cliente real contra un servidor Paper local (solo en CI).
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'aetherium_auth_test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
