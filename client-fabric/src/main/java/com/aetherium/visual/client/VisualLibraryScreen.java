@@ -1,14 +1,14 @@
 package com.aetherium.visual.client;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class VisualLibraryScreen extends Screen {
     private static final int GAP = 8;
@@ -58,7 +58,7 @@ public final class VisualLibraryScreen extends Screen {
         if (hasImageChoices()) addImageGrid();
         else addTextGrid();
 
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreenAndShow(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
     }
 
@@ -129,7 +129,7 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         // El fondo elegido se ve detrás del panel como vista previa inmediata.
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xB3101426);
@@ -138,14 +138,14 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, "BIBLIOTECA VISUAL",
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
+        context.centeredText(font, "BIBLIOTECA VISUAL",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
-        context.drawCenteredString(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
+        context.centeredText(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
                 width / 2, panelTop + 23, 0xFFB8B5C9);
         String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda: ver más" : "");
-        context.drawString(font, footer,
+        context.text(font, footer,
                 panelLeft + 12, panelTop + panelHeight - 22, 0xFFE0C27A);
     }
 
@@ -186,7 +186,7 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
@@ -199,18 +199,18 @@ public final class VisualLibraryScreen extends Screen {
                 drawFitted(context, VisualAppearance.frameTexture(index), 900,
                         VisualAppearance.frameTextureHeight(index));
             } else {
-                context.drawCenteredString(font, "Sin marco",
+                context.centeredText(font, "Sin marco",
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
             boolean current = isCurrent();
             if (current || isHoveredOrFocused()) {
-                context.renderOutline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
-                if (current) context.renderOutline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
+                context.outline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
+                if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
         }
 
         /** Dibuja la imagen entera dentro del botón, sin deformarla. */
-        private void drawFitted(GuiGraphics context, ResourceLocation texture, int textureWidth, int textureHeight) {
+        private void drawFitted(GuiGraphicsExtractor context, Identifier texture, int textureWidth, int textureHeight) {
             float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
             int drawWidth = Math.round(textureWidth * scale);
             int drawHeight = Math.round(textureHeight * scale);
