@@ -29,7 +29,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
-            if (context.client().currentScreen instanceof MainMenuScreen menu) menu.refresh();
+            if (context.client().screen instanceof MainMenuScreen menu) menu.refresh();
         });
         ClientPlayNetworking.registerGlobalReceiver(AssetChunkPayload.ID,
                 (payload, context) -> RemoteAssets.receive(payload));
@@ -46,7 +46,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                if (client.player != null && client.currentScreen == null) {
+                if (client.player != null && client.screen == null) {
                     client.setScreenAndShow(new MainMenuScreen());
                 }
             }
