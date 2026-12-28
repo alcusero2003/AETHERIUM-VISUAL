@@ -1,0 +1,1 @@
+Legacy texture pack metadata updated to resource format 104.0.
