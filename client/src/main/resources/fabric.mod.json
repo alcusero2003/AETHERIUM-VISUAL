@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "aetherium_auth",
+  "version": "${version}",
+  "name": "AETHERIUM Login",
+  "description": "Registro e inicio de sesión de AETHERIUM.",
+  "environment": "client",
+  "entrypoints": { "client": ["com.aetherium.auth.client.AuthClient"] },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "~26.4.1", "java": ">=25", "fabric-api": "*" }
+}
