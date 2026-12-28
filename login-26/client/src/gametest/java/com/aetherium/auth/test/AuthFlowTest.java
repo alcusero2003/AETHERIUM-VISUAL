@@ -1,5 +1,6 @@
 package com.aetherium.auth.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.screens.ConnectScreen;
@@ -8,7 +9,8 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
 
 public class AuthFlowTest implements FabricClientGameTest {
-    private static final int ESC = 256;
+    // En 26.x el teclado usa códigos SDL: se toma la constante del juego.
+    private static final int ESC = InputConstants.KEY_ESCAPE;
     private ClientGameTestContext context;
 
     @Override
