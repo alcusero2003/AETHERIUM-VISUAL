@@ -1,6 +1,6 @@
 # AETHERIUM-VISUAL
 
-Sistema visual de AETHERIUM para Minecraft **1.21.4** y **Java 21**.
+Sistema visual de AETHERIUM para Minecraft **26.4.1** y **Java 25**.
 
 ## Arquitectura
 
@@ -42,7 +42,7 @@ Los antiguos archivos Java no se copian directamente porque dependían de pantal
 
 ## Compilar
 
-Requiere JDK 21 y Gradle:
+Requiere JDK 25 y Gradle:
 
 ```bash
 gradle build
