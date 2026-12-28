@@ -1,6 +1,6 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.Util;
+
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Adornos del retrato, dibujados con rectángulos (sin texturas). */
@@ -21,7 +21,7 @@ final class PortraitDecoration {
     }
 
     private static void astral(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
-        double time = Util.getMillis() / 1000.0;
+        double time = System.currentTimeMillis() / 1000.0;
         for (int i = 0; i < 8; i++) {
             double angle = time * 0.3 + i * Math.PI / 4.0;
             int x = centerX + (int) (Math.cos(angle) * radius * 0.85);
