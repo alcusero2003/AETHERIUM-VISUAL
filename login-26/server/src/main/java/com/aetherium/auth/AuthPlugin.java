@@ -46,6 +46,7 @@ import java.util.UUID;
 public final class AuthPlugin extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String STATE = "aetherium:auth";
     private static final String ACTION = "aetherium:auth_action";
+    private static final String LOADING = "aetherium:loading";
     private static final int MAX_FAILURES = 5;
 
     /** Estado de una conexión que todavía no se ha identificado. */
@@ -59,6 +60,8 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
     private final Set<UUID> lockedSnapshot = java.util.concurrent.ConcurrentHashMap.newKeySet();
     /** Fallos por jugador hasta que inicie sesión: reconectar no los borra. */
     private final Map<UUID, Integer> failures = new HashMap<>();
+    /** Hasta cuándo dura la pantalla de carga de cada jugador. */
+    private final Map<UUID, Long> loading = new HashMap<>();
     private final Set<String> reserved = new HashSet<>();
     private File file;
     private YamlConfiguration accounts;
@@ -69,6 +72,7 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
         file = new File(getDataFolder(), "accounts.yml");
         accounts = YamlConfiguration.loadConfiguration(file);
         getServer().getMessenger().registerOutgoingPluginChannel(this, STATE);
+        getServer().getMessenger().registerOutgoingPluginChannel(this, LOADING);
         getServer().getMessenger().registerIncomingPluginChannel(this, ACTION, this);
         getServer().getPluginManager().registerEvents(this, this);
         Bukkit.getOnlinePlayers().forEach(this::lock);
@@ -108,6 +112,7 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
     public void onQuit(PlayerQuitEvent event) {
         locked.remove(event.getPlayer().getUniqueId());
         lockedSnapshot.remove(event.getPlayer().getUniqueId());
+        loading.remove(event.getPlayer().getUniqueId());
     }
 
     @Override
@@ -200,6 +205,43 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
         failures.remove(player.getUniqueId());
         state(player, true, message);
         player.sendMessage(message);
+        if (getConfig().getBoolean("carga.al_entrar", true)) load(player);
+    }
+
+    /** Muestra la pantalla de carga y protege al jugador mientras dura. */
+    private void load(Player player) {
+        int seconds = Math.min(getConfig().getInt("carga.segundos", 20), 120);
+        if (seconds <= 0 || loadingNow(player.getUniqueId())
+                || !player.getListeningPluginChannels().contains(LOADING)) return;
+        loading.put(player.getUniqueId(), System.currentTimeMillis() + seconds * 1000L);
+        player.sendPluginMessage(this, LOADING, java.nio.ByteBuffer.allocate(4).putInt(seconds).array());
+    }
+
+    private boolean loadingNow(UUID id) {
+        Long until = loading.get(id);
+        return until != null && System.currentTimeMillis() < until;
+    }
+
+    private boolean held(UUID id) {
+        return locked.containsKey(id) || loadingNow(id);
+    }
+
+    /** /tp a un jugador o lugar lejano, y cualquier cambio de mundo. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onTravel(PlayerTeleportEvent event) {
+        Player player = event.getPlayer();
+        if (held(player.getUniqueId()) || event.getTo() == null) return;
+        boolean otherWorld = !event.getFrom().getWorld().equals(event.getTo().getWorld());
+        boolean requested = event.getCause() == PlayerTeleportEvent.TeleportCause.COMMAND
+                || event.getCause() == PlayerTeleportEvent.TeleportCause.PLUGIN;
+        boolean farTeleport = requested && !otherWorld && event.getFrom().distanceSquared(event.getTo()) > 16 * 16;
+        if ((otherWorld && getConfig().getBoolean("carga.al_cambiar_de_mundo", true))
+                || (farTeleport && getConfig().getBoolean("carga.al_teletransportar", true))) {
+            // Un tick después: primero llega el viaje y luego la pantalla.
+            Bukkit.getScheduler().runTask(this, () -> {
+                if (player.isOnline()) load(player);
+            });
+        }
     }
 
     private boolean save() {
@@ -231,12 +273,12 @@ public final class AuthPlugin extends JavaPlugin implements Listener, PluginMess
     // --- Bloqueos mientras no haya sesión ---
 
     private void block(Entity entity, Cancellable event) {
-        if (entity != null && locked.containsKey(entity.getUniqueId())) event.setCancelled(true);
+        if (entity != null && held(entity.getUniqueId())) event.setCancelled(true);
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onMove(PlayerMoveEvent event) {
-        if (locked.containsKey(event.getPlayer().getUniqueId()) && event.hasChangedPosition()) {
+        if (held(event.getPlayer().getUniqueId()) && event.hasChangedPosition()) {
             // Se permite caer para no expulsar a quien entró en el aire.
             var to = event.getFrom().clone();
             if (event.getTo().getY() < to.getY()) to.setY(event.getTo().getY());

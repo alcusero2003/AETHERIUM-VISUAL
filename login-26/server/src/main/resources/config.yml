@@ -1,1 +1,6 @@
 segundos_para_entrar: 180
+carga:
+  segundos: 20
+  al_entrar: true
+  al_teletransportar: true
+  al_cambiar_de_mundo: true

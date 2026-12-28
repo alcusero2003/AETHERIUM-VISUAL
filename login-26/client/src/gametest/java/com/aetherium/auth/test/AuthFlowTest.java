@@ -54,9 +54,33 @@ public class AuthFlowTest implements FabricClientGameTest {
         context.waitTicks(10);
         shot("04-registro-lleno-ojo");
         click(837, 834);
+        waitScreen("LoadingScreen");
+        long start = System.nanoTime();
+        shot("10-carga-inicio");
+        context.waitTicks(200);
+        shot("11-carga-medio");
+        requireScreen("LoadingScreen");
         waitNoScreen();
+        long seconds = (System.nanoTime() - start) / 1_000_000_000L;
+        System.out.println("CARGA duró " + seconds + " s");
+        if (seconds < 17 || seconds > 27) throw new AssertionError("La carga duró " + seconds + " s");
         context.waitTicks(40);
         shot("05-dentro");
+
+        // Un salto corto no carga; uno lejano y un cambio de mundo sí.
+        command("tp @s ~3 ~ ~");
+        context.waitTicks(40);
+        requireScreen("");
+        command("tp @s 500 -60 500");
+        waitScreen("LoadingScreen");
+        waitNoScreen();
+        command("execute in minecraft:the_nether run tp @s 0 100 0");
+        waitScreen("LoadingScreen");
+        context.waitTicks(100);
+        requireScreen("LoadingScreen");
+        shot("12-carga-otro-mundo");
+        waitNoScreen();
+        System.out.println("CARGA por teletransporte y cambio de mundo OK");
 
         disconnect();
         connect();
@@ -105,6 +129,10 @@ public class AuthFlowTest implements FabricClientGameTest {
                 new ServerData("prueba", "127.0.0.1:25565", ServerData.Type.OTHER), false, null));
     }
 
+    private void command(String command) {
+        context.runOnClient(client -> client.player.connection.sendCommand(command));
+    }
+
     private void disconnect() {
         context.waitTicks(20);
         context.getInput().pressKey(ESC);
@@ -146,7 +174,7 @@ public class AuthFlowTest implements FabricClientGameTest {
     }
 
     private void waitNoScreen() {
-        context.waitFor(client -> client.player != null && client.gui.screen() == null, 600);
+        context.waitFor(client -> client.player != null && client.gui.screen() == null, 2400);
     }
 
     private void requireScreen(String name) {

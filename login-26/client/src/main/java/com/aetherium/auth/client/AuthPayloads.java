@@ -29,6 +29,22 @@ final class AuthPayloads {
         @Override public Type<State> type() { return TYPE; }
     }
 
+    /** Servidor → cliente: mostrar la pantalla de carga. */
+    record Load(int seconds) implements CustomPacketPayload {
+        static final Type<Load> TYPE = new Type<>(Identifier.fromNamespaceAndPath("aetherium", "loading"));
+        static final StreamCodec<FriendlyByteBuf, Load> CODEC = CustomPacketPayload.codec(Load::write, Load::read);
+
+        private static Load read(FriendlyByteBuf buf) {
+            return new Load(buf.readInt());
+        }
+
+        private void write(FriendlyByteBuf buf) {
+            buf.writeInt(seconds);
+        }
+
+        @Override public Type<Load> type() { return TYPE; }
+    }
+
     /** Cliente → servidor. La contraseña no se guarda en el cliente ni se escribe en el chat. */
     record Action(int action, String name, String password) implements CustomPacketPayload {
         static final Type<Action> TYPE = new Type<>(Identifier.fromNamespaceAndPath("aetherium", "auth_action"));

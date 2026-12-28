@@ -39,12 +39,13 @@ jobs:
           URL=$(curl -sf -A "aetherium-ci (github actions)" https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds/latest | jq -r '.downloads."server:default".url')
           curl -sf -A "aetherium-ci (github actions)" -o paper/paper.jar "$URL"
           cd paper && echo eula=true > eula.txt
+          echo '[{"uuid":"2654e3c3-150d-3857-a426-0b141796a4e0","name":"Player0","level":4}]' > ops.json
           printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n' > server.properties
           nohup java -Xmx1500M -jar paper.jar --nogui > ../server.log 2>&1 &
           for i in $(seq 1 90); do grep -q 'Done (' ../server.log && break; sleep 3; done
           grep -q 'Done (' ../server.log
       - name: Cliente real
-        timeout-minutes: 9
+        timeout-minutes: 14
         run: xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX" gradle -p login-26 :client:runClientGameTest --no-daemon --stacktrace
       - name: Registro del servidor
         if: always()
