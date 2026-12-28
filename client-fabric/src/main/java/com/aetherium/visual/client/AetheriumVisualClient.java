@@ -8,9 +8,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
@@ -22,7 +22,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
-        HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("aetherium", "visual_hud"), (context, deltaTracker) -> FrameHud.render(context));
         PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
         PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
@@ -38,7 +38,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             RemoteAssets.clear();
         }));
 
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aetherium_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_E,
@@ -47,7 +47,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
                 if (client.player != null && client.currentScreen == null) {
-                    client.setScreen(new MainMenuScreen());
+                    client.setScreenAndShow(new MainMenuScreen());
                 }
             }
         });
