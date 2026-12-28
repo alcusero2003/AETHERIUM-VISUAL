@@ -39,7 +39,7 @@ jobs:
           URL=$(curl -sf -A "aetherium-ci (github actions)" https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds/latest | jq -r '.downloads."server:default".url')
           curl -sf -A "aetherium-ci (github actions)" -o paper/paper.jar "$URL"
           cd paper && echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n' > server.properties
+          printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\n' > server.properties
           nohup java -Xmx1500M -jar paper.jar --nogui > ../server.log 2>&1 &
           for i in $(seq 1 90); do grep -q 'Done (' ../server.log && break; sleep 3; done
           grep -q 'Done (' ../server.log
