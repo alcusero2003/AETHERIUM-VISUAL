@@ -6,7 +6,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.gui.widget.EntityDisplayWidget;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -209,7 +209,7 @@ public final class MainMenuScreen extends Screen {
         int centerY = modelTop + modelSize / 2;
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (minecraft != null && minecraft.player != null) {
-            EntityDisplayWidget.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0625F, minecraft.player);
         }
