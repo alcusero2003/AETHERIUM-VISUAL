@@ -116,7 +116,7 @@ public class AuthFlowTest implements FabricClientGameTest {
                 new double[] {client.getWindow().getScreenWidth(), client.getWindow().getScreenHeight()});
         context.getInput().setCursorPos(imageX * size[0] / 1672.0, imageY * size[1] / 941.0);
         context.waitTicks(2);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
     }
 
