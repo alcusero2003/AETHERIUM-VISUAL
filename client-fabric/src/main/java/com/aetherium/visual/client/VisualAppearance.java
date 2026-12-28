@@ -1,7 +1,7 @@
 package com.aetherium.visual.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 
 public final class VisualAppearance {
@@ -132,7 +132,7 @@ public final class VisualAppearance {
         float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
         int regionWidth = Math.min(textureWidth, Math.round(width / scale));
         int regionHeight = Math.min(textureHeight, Math.round(height / scale));
-        context.blit(RenderType::guiTextured, texture, 0, 0,
+        context.blit(GuiPipeline.TEXTURED, texture, 0, 0,
                 (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
                 width, height, regionWidth, regionHeight, textureWidth, textureHeight);
     }
