@@ -129,7 +129,14 @@ public class AuthFlowTest implements FabricClientGameTest {
     }
 
     private void waitScreen(String name) {
-        context.waitFor(client -> screenName(client).equals(name), 1200);
+        try {
+            context.waitFor(client -> screenName(client).equals(name), 600);
+        } catch (AssertionError timeout) {
+            shot("fallo");
+            throw new AssertionError("Se esperaba " + name + " y hay "
+                    + context.computeOnClient(client -> screenName(client) + " / jugador=" + (client.player != null)
+                    + " / " + (client.gui.screen() == null ? "" : client.gui.screen().getTitle().getString())));
+        }
         context.waitTicks(10);
     }
 

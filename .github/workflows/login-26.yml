@@ -49,7 +49,8 @@ jobs:
       - name: Registro del servidor
         if: always()
         run: |
-          grep -iE "aetherium|joined|left the game|kick|exception|error" server.log || true
+          tail -40 server.log
+          grep -iE "UUID of|lost connection|aetherium|joined|left the game|kick|exception|error" server.log || true
           if grep -q 'Abcdef1' server.log paper/plugins/AETHERIUM-Auth/accounts.yml; then echo "CONTRASEÑA EN TEXTO"; exit 1; fi
           sed -E 's/(hash: ).*/\1(oculto)/' paper/plugins/AETHERIUM-Auth/accounts.yml || true
       - name: Capturas
