@@ -19,7 +19,7 @@ public final class MenuSectionScreen extends Screen {
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.setScreenAndShow(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width / 2 - 48, height - 48, 96, 22).build());
     }
 
