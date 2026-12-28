@@ -29,7 +29,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(ActionPayload.ID, ActionPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
-            if (context.client().screen instanceof MainMenuScreen menu) menu.refresh();
+            if (context.client().gui.screen() instanceof MainMenuScreen menu) menu.refresh();
         });
         ClientPlayNetworking.registerGlobalReceiver(AssetChunkPayload.ID,
                 (payload, context) -> RemoteAssets.receive(payload));
