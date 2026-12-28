@@ -3,7 +3,7 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.ActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -117,11 +117,11 @@ public final class MainMenuScreen extends Screen {
                             }
                             onClose();
                         } else if (entry.id().equals("ranks") || entry.target().equals("player.ranks")) {
-                            minecraft.setScreen(new RankScreen(this));
+                            minecraft.setScreenAndShow(new RankScreen(this));
                         } else if (entry.id().equals("settings")) {
-                            minecraft.setScreen(new VisualLibraryScreen(this));
+                            minecraft.setScreenAndShow(new VisualLibraryScreen(this));
                         } else {
-                            minecraft.setScreen(new MenuSectionScreen(this, entry.label(), entry.target()));
+                            minecraft.setScreenAndShow(new MenuSectionScreen(this, entry.label(), entry.target()));
                         }
                     }).bounds(x, y, cardWidth, CARD_HEIGHT).build();
             button.visible = y + CARD_HEIGHT > gridTop && y < gridBottom;
@@ -161,7 +161,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         // Sin desenfoque: el fondo elegido debe verse nítido detrás de paneles translúcidos.
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
@@ -169,22 +169,18 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
-        context.drawCenteredString(font, "༺ A E T H E R I U M ༻",
+        context.centeredText(font, "༺ A E T H E R I U M ༻",
                 rightX + rightWidth / 2, 20, 0xFFE8D8FF);
-        context.drawCenteredString(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
+        context.centeredText(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO",
                 rightX + rightWidth / 2, 45, GOLD);
-        context.drawCenteredString(font, "SELECCIONA UNA SECCIÓN",
+        context.centeredText(font, "SELECCIONA UNA SECCIÓN",
                 rightX + rightWidth / 2, 76, PALE);
 
-        context.enableScissor(gridLeft, gridTop, gridRight, gridBottom);
-        for (Button button : menuButtons) button.render(context, mouseX, mouseY, delta);
-        context.disableScissor();
-        if (closeButton != null) closeButton.render(context, mouseX, mouseY, delta);
 
-        drawProfile(context, mouseX, mouseY);
+        drawProfile(context, (int) context.mouseX(), (int) context.mouseY());
 
         if (maxScroll > 0) {
             int trackX = gridRight - 5;
@@ -198,13 +194,13 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private void drawProfile(GuiGraphics context, int mouseX, int mouseY) {
-        context.drawCenteredString(font, "PERFIL DEL AVENTURERO",
+    private void drawProfile(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        context.centeredText(font, "PERFIL DEL AVENTURERO",
                 leftWidth / 2, 22, GOLD);
         drawPlainProfile(context, mouseX, mouseY);
     }
 
-    private void drawPlainProfile(GuiGraphics context, int mouseX, int mouseY) {
+    private void drawPlainProfile(GuiGraphicsExtractor context, int mouseX, int mouseY) {
         int modelSize = Math.max(120, Math.min(height / 3, leftWidth - 72));
         int centerX = leftWidth / 2;
         int modelBottom = Math.min(height - 150, Math.max(modelSize + 46, height * 48 / 100));
@@ -217,14 +213,14 @@ public final class MainMenuScreen extends Screen {
                     centerX + modelSize / 2, modelBottom, modelSize / 2,
                     0.0625F, mouseX, mouseY, minecraft.player);
         }
-        context.drawCenteredString(font, playerName(), centerX, modelBottom + 12, PALE);
+        context.centeredText(font, playerName(), centerX, modelBottom + 12, PALE);
 
         int infoY = modelBottom + 30;
         int step = Math.max(10, Math.min(16, (height - infoY - 8) / 7));
         String[] info = {"Raza · Sin asignar", "Clase · Sin asignar", "Rango · F",
                 "Clan · Ninguno", "Dinero · 0 AC", "Título · Ninguno", "Pacto · Ninguno"};
         for (String line : info) {
-            context.drawString(font, line, 16, infoY, PALE);
+            context.text(font, line, 16, infoY, PALE);
             infoY += step;
         }
     }
@@ -234,7 +230,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     /** Plataforma luminosa con partículas doradas bajo el personaje. */
-    private void drawPlatform(GuiGraphics context, int centerX, int centerY, int radius) {
+    private void drawPlatform(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
         double time = Util.getMillis() / 1000.0;
         int rgb = VisualAppearance.accent() & 0x00FFFFFF;
         int pulse = (int) (10 * Math.sin(time * 2.0));
