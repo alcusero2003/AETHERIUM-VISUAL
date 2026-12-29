@@ -73,7 +73,9 @@ public final class AetheriumVisualClient implements ClientModInitializer {
                 InputConstants.KEY_E,
                 AetheriumVisualClient.CATEGORY
         ));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+        // Procesar antes de handleKeybinds de Minecraft: así la pantalla personalizada
+        // se abre primero y la tecla E no alcanza a abrir el inventario vanilla.
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
                 if (client.player != null && client.gui.screen() == null) {
                     requestProfile();
