@@ -121,8 +121,11 @@ public final class AuctionScreen extends DataScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
+        super.extractRenderState(context);
         context.text(font, "Precio inicial (AC)", 10, 47, 0xFFE7C978);
         context.text(font, "Horas", 104, 47, 0xFFE7C978);
 
