@@ -5,7 +5,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -284,7 +284,7 @@ public final class ShopScreen extends DataScreen {
 
                 int buyX = x + CARD_W - 104;
                 int buyY = y + 36;
-                context.blit(RenderPipelines.GUI_TEXTURED, CART, buyX + 5, buyY + 3,
+                context.blit(GuiPipeline.TEXTURED, CART, buyX + 5, buyY + 3,
                         0, 0, 12, 12, 1024, 1024, 1024, 1024);
                 int buyQuantity = Math.min(AMOUNTS[amount], Math.max(1, itemStack.getMaxStackSize()));
                 context.text(font, "Comprar " + buyQuantity,
