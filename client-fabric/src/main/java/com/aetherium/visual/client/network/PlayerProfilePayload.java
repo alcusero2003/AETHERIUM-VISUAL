@@ -6,14 +6,14 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Perfil que envía AETHERIUM-CHARACTERS (v1 legacy y v2 con raza/clase/saldo AC). */
 public record PlayerProfilePayload(String race, String playerClass, String rank, String pactType, String pactName,
                                    String faction, String guild, boolean economyAvailable,
                                    long balanceAc, List<String> titles) implements CustomPacketPayload {
     public static final Type<PlayerProfilePayload> ID =
-            new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "player_profile"));
+            new Type<>(Identifier.fromNamespaceAndPath("aetherium", "player_profile"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, PlayerProfilePayload> CODEC = StreamCodec.ofMember(
             (payload, buffer) -> {
