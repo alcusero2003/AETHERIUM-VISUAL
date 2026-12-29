@@ -1,6 +1,6 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -32,21 +32,21 @@ abstract class DataScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(0, 0, width, height, 0xB3090B15);
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, title.getString().toUpperCase(), width / 2, 10,
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
+        context.centeredText(font, title.getString().toUpperCase(), width / 2, 10,
                 VisualAppearance.accent());
     }
 
-    protected int paragraph(GuiGraphics context, String text, int x, int y, int wrap, int color) {
+    protected int paragraph(GuiGraphicsExtractor context, String text, int x, int y, int wrap, int color) {
         for (var line : font.split(Component.literal(text), wrap)) {
-            context.drawString(font, line, x, y, color);
+            context.text(font, line, x, y, color);
             y += 10;
         }
         return y;
