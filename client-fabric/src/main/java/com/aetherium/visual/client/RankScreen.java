@@ -62,8 +62,11 @@ public final class RankScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
+        super.extractRenderState(context);
         context.centeredText(font, "RANGOS DE AVENTURERO",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
 
@@ -127,7 +130,10 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
+            float delta = context.partialTicks();
             if (rank == selected) context.fill(getX(), getY(), getX() + width, getY() + height, 0x55FFFFFF);
             drawIcon(context, rank, getX(), getY(), width);
             if (isHoveredOrFocused() || rank == selected) {
