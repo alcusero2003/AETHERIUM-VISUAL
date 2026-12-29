@@ -9,18 +9,18 @@ final class AuctionClient {
     private AuctionClient() {}
 
     static void register() {
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.BrowseRequest.ID, AuctionPayloads.BrowseRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.MineRequest.ID, AuctionPayloads.MineRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.DetailRequest.ID, AuctionPayloads.DetailRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.CreateRequest.ID, AuctionPayloads.CreateRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.BidRequest.ID, AuctionPayloads.BidRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.CancelRequest.ID, AuctionPayloads.CancelRequest.CODEC);
-        PayloadTypeRegistry.playC2S().register(AuctionPayloads.ClaimRequest.ID, AuctionPayloads.ClaimRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.BrowseRequest.ID, AuctionPayloads.BrowseRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.MineRequest.ID, AuctionPayloads.MineRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.DetailRequest.ID, AuctionPayloads.DetailRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.CreateRequest.ID, AuctionPayloads.CreateRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.BidRequest.ID, AuctionPayloads.BidRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.CancelRequest.ID, AuctionPayloads.CancelRequest.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AuctionPayloads.ClaimRequest.ID, AuctionPayloads.ClaimRequest.CODEC);
 
-        PayloadTypeRegistry.playS2C().register(AuctionPayloads.Snapshot.ID, AuctionPayloads.Snapshot.CODEC);
-        PayloadTypeRegistry.playS2C().register(AuctionPayloads.Detail.ID, AuctionPayloads.Detail.CODEC);
-        PayloadTypeRegistry.playS2C().register(AuctionPayloads.Claimables.ID, AuctionPayloads.Claimables.CODEC);
-        PayloadTypeRegistry.playS2C().register(AuctionPayloads.Result.ID, AuctionPayloads.Result.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AuctionPayloads.Snapshot.ID, AuctionPayloads.Snapshot.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AuctionPayloads.Detail.ID, AuctionPayloads.Detail.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AuctionPayloads.Claimables.ID, AuctionPayloads.Claimables.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AuctionPayloads.Result.ID, AuctionPayloads.Result.CODEC);
 
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Snapshot.ID, (payload, context) ->
                 context.client().execute(() -> {
