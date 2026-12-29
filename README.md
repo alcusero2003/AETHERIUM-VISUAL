@@ -6,6 +6,8 @@ Sistema visual de AETHERIUM para Minecraft **1.21.4** y **Java 21**.
 
 - `client-fabric/`: interfaz del jugador, perfil 3D, HUD, temas, marcos, fondos y biblioteca visual.
 - `paper-plugin/`: integración con Paper, permisos, comandos y comunicación servidor-cliente.
+- `control-plugin/`: configuración de menús, tienda, avisos y datos visuales.
+- `login-26/`: componentes separados de autenticación para Minecraft/Paper 26.4.1 y Java 25.
 - `docs/`: decisiones de arquitectura, catálogo de recursos y especificaciones.
 
 ## Reglas del proyecto
@@ -24,28 +26,41 @@ El plugin `aetherium-control-mods_clients` será el centro de publicación de ma
 
 CONTROL no enviará código ejecutable ni comandos arbitrarios. Las acciones se validan en Paper y cada plugin conserva la autoridad sobre sus datos.
 
-El cliente procesa `ui.menus[player.main]` y dibuja los botones configurados, con fallback a las 17 secciones base. Las pantallas de sección y acciones de dominio todavía deben conectarse módulo por módulo. La descarga de recursos dinámicos desde CONTROL queda para una etapa posterior; los recursos históricos integrados en esta versión ya vienen dentro del JAR del cliente.
-
 ## Biblioteca Visual recuperada
 
-La versión 0.2.0 integra los recursos del paquete visual histórico:
-
-- 12 marcos PNG originales para el perfil del aventurero.
-- 15 ilustraciones PNG para fondos del menú.
-- 15 miniaturas PNG para previsualizar los fondos en la galería.
+- 13 marcos PNG para el perfil del aventurero.
+- 32 ilustraciones y 32 miniaturas para la biblioteca visual.
 - Selector de marcos y fondos con previsualización y desplazamiento.
-- El marco elegido se muestra en el juego (HUD), arriba a la izquierda, con datos del jugador en vivo.
-- El fondo elegido se aplica al menú principal con una capa oscura para conservar la legibilidad.
-- Se conserva el modelo 3D del jugador, la cuadrícula desplazable de secciones y la conexión con CONTROL.
+- HUD con datos del jugador en vivo y modelo 3D.
+- Menú principal con secciones, perfil y conexión con CONTROL.
 
-Los antiguos archivos Java no se copian directamente porque dependían de pantallas y mixins que no existen en la arquitectura actual. Sus recursos gráficos sí se reutilizan desde la Biblioteca Visual nueva.
+## Funciones heredadas de 0.7.0
+
+- Pantallas y funciones del menú principal.
+- Perfil, razas, clases, habilidades, rangos, clanes, inventario, misiones, bestiario, monturas, forja, NPC, mundos y ajustes.
+- Módulo independiente AETHERIUM LOGIN CLIENT 1.0.0.
+- Plugins separados AETHERIUM AUTH 1.0.0 y AETHERIUM INTERFAZ 1.0.0, compilados desde `login-26/` con su workflow específico.
+
+## Comercio integrado desde 0.8.0
+
+- Pantalla unificada de Comercio.
+- Tienda general, Casa de subastas y Mercado de jugadores.
+- Cliente y protocolo de subastas.
+- Recursos gráficos de comercio: tienda, subasta, mercado, marco, ornamentos y botones.
+- Mejoras de tienda y grupos/categorías de materiales de CONTROL.
+
+La autoridad de objetos, saldo, pujas, impuestos, vencimientos y reclamos permanece en los plugins del servidor.
+
+## Versión 0.9.0
+
+Esta versión reúne la base funcional de 0.7.0 con las funciones de comercio que faltaban de 0.8.0. Los módulos de login permanecen separados para evitar instalar dos mods que registren las mismas pantallas.
 
 ## Compilar
 
-Requiere JDK 21 y Gradle:
+Requiere JDK 21 y Gradle 8.12.1 para los módulos visuales:
 
 ```bash
-gradle build
+gradle build --no-daemon
 ```
 
-Los artefactos se generan en los directorios `build/libs` de cada módulo.
+Los componentes de `login-26/` se compilan por separado con Java 25 mediante su workflow de GitHub Actions. Los artefactos se generan en los directorios `build/libs` de cada módulo.

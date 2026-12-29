@@ -1,0 +1,9 @@
+# Texto de la pantalla de bienvenida. Vacío = ninguno.
+bienvenida: ""
+# Aviso visible en todas las pantallas. También: /aethinterfaz aviso <texto|off>
+aviso: ""
+# Aviso automático de mantenimiento entre dos fechas (hora del servidor).
+mantenimiento:
+  inicio: ""   # ejemplo: "2026-12-30 18:00"
+  fin: ""      # ejemplo: "2026-12-30 19:00"
+  mensaje: "Mantenimiento programado"
