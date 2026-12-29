@@ -3,11 +3,11 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.GamePayloads;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -46,7 +46,7 @@ final class GameClient {
         send(GamePayloads.ShopRequest.ID, GamePayloads.ShopRequest.CODEC);
         send(GamePayloads.ShopBuy.ID, GamePayloads.ShopBuy.CODEC);
 
-        HudRenderCallback.EVENT.register((context, tickCounter) -> {
+        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_gameclient"), (context, tickCounter) -> {
             SkillHud.render(context);
             NoticeHud.render(context);
         });
@@ -61,7 +61,7 @@ final class GameClient {
 
         KeyMapping[] slots = new KeyMapping[9];
         for (int i = 0; i < 9; i++) {
-            slots[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+            slots[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                     "key.aetherium_visuals.skill_" + (i + 1), InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_KP_1 + i, "category.aetherium_visuals"));
         }
@@ -112,7 +112,7 @@ final class GameClient {
             StreamCodec<RegistryFriendlyByteBuf, T> codec, Consumer<T> handler) {
         // Si otro mod ya registró el canal, se le cede.
         try {
-            PayloadTypeRegistry.playS2C().register(id, codec);
+            PayloadTypeRegistry.clientboundPlay().register(id, codec);
             ClientPlayNetworking.registerGlobalReceiver(id, (payload, context) -> {
                 handler.accept(payload);
                 if (context.client().screen instanceof DataScreen screen) screen.refresh();
@@ -125,7 +125,7 @@ final class GameClient {
     private static <T extends CustomPacketPayload> void send(CustomPacketPayload.Type<T> id,
             StreamCodec<RegistryFriendlyByteBuf, T> codec) {
         try {
-            PayloadTypeRegistry.playC2S().register(id, codec);
+            PayloadTypeRegistry.serverboundPlay().register(id, codec);
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal ocupado: " + exception.getMessage());
         }
