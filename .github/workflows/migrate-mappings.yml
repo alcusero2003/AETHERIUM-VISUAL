@@ -1,0 +1,31 @@
+name: Migrate AETHERIUM Visual sources to Mojang mappings
+
+on:
+  push:
+    branches: ["feature/0.9.1-mc26.4.1"]
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.8.0'
+      - name: Migrate Fabric client sources from Yarn to Mojang mappings
+        run: |
+          gradle :client-fabric:migrateMappings \
+            --mappings "net.minecraft:mappings:1.21.4" \
+            --input "client-fabric/src/main/java" \
+            --output "client-fabric/remappedSrc"
+      - name: Upload migrated sources for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-0.9.1-mojang-mapped-sources
+          path: client-fabric/remappedSrc/
+          if-no-files-found: error
