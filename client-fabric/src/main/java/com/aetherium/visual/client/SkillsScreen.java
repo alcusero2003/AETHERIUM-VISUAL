@@ -1,6 +1,6 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -60,8 +60,8 @@ public final class SkillsScreen extends DataScreen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
         int x = Math.max(140, width / 3) + 26;
         int wrap = width - x - 14;
         GameData.Skills data = GameData.skills;
@@ -83,7 +83,7 @@ public final class SkillsScreen extends DataScreen {
             if (assigned != null) y = paragraph(context, slot + ". " + assigned.name(), x, y, wrap, 0xFFAAA4C0);
         }
         if (skill != null && data.level() >= skill.unlockLevel()) {
-            context.drawString(font, "Asignar a la ranura:", x, height - 64, 0xFFE7E2F2);
+            context.text(font, "Asignar a la ranura:", x, height - 64, 0xFFE7E2F2);
         }
     }
 }
