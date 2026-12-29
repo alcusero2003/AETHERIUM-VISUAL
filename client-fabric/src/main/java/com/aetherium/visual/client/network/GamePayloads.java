@@ -3,7 +3,7 @@ package com.aetherium.visual.client.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Canales de personaje, habilidades (CHARACTERS), avisos y tienda (CONTROL). */
 public final class GamePayloads {
@@ -19,7 +19,7 @@ public final class GamePayloads {
     }
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String path) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", path));
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("aetherium", path));
     }
 
     public record Character(String json) implements CustomPacketPayload {
