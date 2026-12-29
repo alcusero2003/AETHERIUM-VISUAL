@@ -1,11 +1,15 @@
 package com.aetherium.auth.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
@@ -28,6 +32,8 @@ final class Ui {
     private static final Map<String, String> wanted = new HashMap<>();
     private static final Map<String, Identifier> textures = new HashMap<>();
     private static final Map<String, byte[][]> partial = new HashMap<>();
+    /** Texturas creadas aquí: hay que cerrarlas al soltarlas. */
+    private static final Map<String, TextureResources> resources = new HashMap<>();
     static String welcome = "";
     static String notice = "";
 
@@ -53,17 +59,22 @@ final class Ui {
     }
 
     static void clear() {
-        textures.values().forEach(Minecraft.getInstance().getTextureManager()::release);
-        textures.clear();
+        releaseTextures();
         wanted.clear();
         partial.clear();
         welcome = "";
         notice = "";
     }
 
-    private static void apply(Map<String, String> backgrounds) {
+    private static void releaseTextures() {
         textures.values().forEach(Minecraft.getInstance().getTextureManager()::release);
         textures.clear();
+        resources.values().forEach(TextureResources::close);
+        resources.clear();
+    }
+
+    private static void apply(Map<String, String> backgrounds) {
+        releaseTextures();
         wanted.clear();
         partial.clear();
         backgrounds.forEach((name, hash) -> {
@@ -110,14 +121,17 @@ final class Ui {
 
     private static void register(String name, byte[] bytes) {
         try {
-            NativeImage image = NativeImage.read(bytes);
-            if (image.getWidth() > 2048 || image.getHeight() > 2048) {
-                image.close();
-                return;
+            try (NativeImage image = NativeImage.read(bytes)) {
+                if (image.getWidth() > 2048 || image.getHeight() > 2048) return;
+                Identifier id = Identifier.fromNamespaceAndPath("aetherium_auth", "remote/" + name);
+                TextureResources texture = TextureResources.from2dImage(() -> "aetherium " + name, image,
+                        RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+                                FilterMode.LINEAR, FilterMode.LINEAR, false));
+                Minecraft.getInstance().getTextureManager().registerProvider(id, new ExternalTextureProvider(texture));
+                TextureResources previous = resources.put(name, texture);
+                if (previous != null) previous.close();
+                textures.put(name, id);
             }
-            Identifier id = Identifier.fromNamespaceAndPath("aetherium_auth", "remote/" + name);
-            Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "aetherium " + name, image));
-            textures.put(name, id);
         } catch (IOException exception) {
             System.err.println("[AETHERIUM Login] Imagen no válida: " + exception.getMessage());
         }
