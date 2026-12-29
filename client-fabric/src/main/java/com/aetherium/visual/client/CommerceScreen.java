@@ -124,8 +124,6 @@ public final class CommerceScreen extends DataScreen {
 
         int panelX = width / 5;
         int panelWidth = width - panelX * 2;
-        context.fill(panelX, panelTop, panelX + panelWidth, panelTop + panelHeight, 0xDD2A1538);
-        context.outline(panelX, panelTop, panelWidth, panelHeight, 0xFFE0AE48);
 
         boolean showArtwork = width >= 620 && height >= 330;
         int artSize = showArtwork ? Math.min(164, panelHeight - 8) : 0;
@@ -134,14 +132,21 @@ public final class CommerceScreen extends DataScreen {
         String help = hovered < 0
                 ? "Elige una sección. Pasa el cursor sobre cada emblema para consultar cómo funciona."
                 : HELP[hovered];
+        var lines = font.split(Component.literal(help), Math.max(90, textWidth));
+        // Si la explicación no cabe, el panel crece hacia arriba (sobre los rótulos, no sobre los emblemas).
+        int top = Math.max(iconTop + iconSize + 2,
+                Math.min(panelTop, panelTop + panelHeight - (19 + lines.size() * 9)));
+        int boxHeight = panelTop + panelHeight - top;
+        context.fill(panelX, top, panelX + panelWidth, top + boxHeight, top < panelTop ? 0xFF2A1538 : 0xDD2A1538);
+        context.outline(panelX, top, panelWidth, boxHeight, 0xFFE0AE48);
         context.centeredText(font, heading,
-                panelX + 8 + textWidth / 2, panelTop + 5, 0xFFF4C14B);
+                panelX + 8 + textWidth / 2, top + 5, 0xFFF4C14B);
         int textX = panelX + 8;
-        int textY = panelTop + 17;
-        for (var line : font.split(Component.literal(help), Math.max(90, textWidth))) {
-            if (textY + 9 > panelTop + panelHeight - 2) break;
+        int textY = top + 17;
+        for (var line : lines) {
+            if (textY + 9 > panelTop + panelHeight - 1) break;
             context.text(font, line, textX, textY, 0xFFF4ECFF);
-            textY += 10;
+            textY += 9;
         }
 
         if (showArtwork) {
