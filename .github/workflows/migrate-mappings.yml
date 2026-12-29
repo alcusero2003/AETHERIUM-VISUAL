@@ -2,7 +2,7 @@ name: Migrate AETHERIUM Visual sources to Mojang mappings
 
 on:
   push:
-    branches: ["feature/0.9.1-mc26.4.1"]
+    branches: ["feature/**"]
   workflow_dispatch:
 
 jobs:
