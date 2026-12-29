@@ -42,7 +42,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(PlayerProfileRequestPayload.ID, PlayerProfileRequestPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
-            if (context.client().screen instanceof MainMenuScreen menu) menu.refresh();
+            if (context.client().gui.screen() instanceof MainMenuScreen menu) menu.refresh();
         });
         ClientPlayNetworking.registerGlobalReceiver(AssetChunkPayload.ID,
                 (payload, context) -> RemoteAssets.receive(payload));
@@ -57,7 +57,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         try {
             PayloadTypeRegistry.clientboundPlay().register(OpenMenuPayload.ID, OpenMenuPayload.CODEC);
             ClientPlayNetworking.registerGlobalReceiver(OpenMenuPayload.ID,
-                    (payload, context) -> context.client().setScreen(new MainMenuScreen()));
+                    (payload, context) -> context.client().gui.setScreen(new MainMenuScreen()));
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal de menú ocupado: " + exception.getMessage());
         }
@@ -75,10 +75,10 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
-                if (client.player != null && client.screen == null) {
+                if (client.player != null && client.gui.screen() == null) {
                     requestProfile();
                     GameClient.requestCharacter();
-                    client.setScreen(new MainMenuScreen());
+                    client.gui.setScreen(new MainMenuScreen());
                 }
             }
         });
