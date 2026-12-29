@@ -2,7 +2,7 @@ package com.aetherium.visual.client;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.gui.GuiPipeline;
 
@@ -52,9 +52,9 @@ public final class FrameHud {
         int centerX = x + Math.round(width * layout[0]);
         int centerY = y + Math.round(height * layout[1]);
         int radius = Math.round(width * layout[2]);
-        InventoryScreen.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
-                centerX + radius, centerY + radius, Math.round(radius * (wide ? 1.1F : 0.85F)),
-                0.0625F, centerX, centerY, player);
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
+                centerX + radius, centerY + radius, radius * (wide ? 1.1F : 0.85F),
+                0.0625F, player);
 
         int rankIndex = Ranks.indexOf(DynamicUiConfig.playerRank());
         String rank = rankIndex < 0 ? "Rango —" : "Rango " + Ranks.name(rankIndex);
