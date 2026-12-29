@@ -5,8 +5,8 @@ import com.google.gson.JsonParser;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 
 /** Avisos en la parte superior, de uno en uno. */
 final class NoticeHud {
@@ -35,7 +35,7 @@ final class NoticeHud {
         started = 0L;
     }
 
-    static void render(GuiGraphics context) {
+    static void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         Notice notice = queue.peek();
         if (notice == null || client.options.hideGui) return;
@@ -57,13 +57,13 @@ final class NoticeHud {
         context.fill(x, y, x + width, y + height, 0xE6101426);
         context.fill(x, y, x + width, y + 2, VisualAppearance.accent());
         if (image != null) {
-            context.blit(RenderType::guiTextured, image.texture(), x + 4, y + 6, 0.0F, 0.0F,
+            context.blit(RenderPipelines.GUI_TEXTURED, image.texture(), x + 4, y + 6, 0.0F, 0.0F,
                     44, 36, image.width(), image.height(), image.width(), image.height());
         }
         int textX = x + imageWidth + 8;
-        context.drawString(client.font, notice.title(), textX, y + 7, VisualAppearance.accent());
+        context.text(client.font, notice.title(), textX, y + 7, VisualAppearance.accent());
         for (int i = 0; i < Math.min(lines.size(), 3); i++) {
-            context.drawString(client.font, lines.get(i), textX, y + 19 + i * 10, 0xFFE7E2F2);
+            context.text(client.font, lines.get(i), textX, y + 19 + i * 10, 0xFFE7E2F2);
         }
     }
 }
