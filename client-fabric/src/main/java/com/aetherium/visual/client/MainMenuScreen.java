@@ -247,7 +247,6 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        renderBackground(context, mouseX, mouseY, delta);
 
         int centerX = (gridLeft + gridRight) / 2;
         context.centeredText(font, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
@@ -385,10 +384,11 @@ public final class MainMenuScreen extends Screen {
         }
 
         @Override
-        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+            double mouseY = event.y();
             // La parte recortada de una tarjeta no debe aceptar clics.
             if (mouseY < GRID_TOP || mouseY >= gridBottom) return false;
-            return super.mouseClicked(mouseX, mouseY, button);
+            return super.mouseClicked(event, doubleClick);
         }
 
         @Override
@@ -398,7 +398,7 @@ public final class MainMenuScreen extends Screen {
             boolean focused = isHoveredOrFocused() && mouseY >= GRID_TOP && mouseY < gridBottom;
             context.fill(x, y, x + width, y + height, focused ? 0xD92E2858 : 0xA6141830);
             context.fill(x, y + height - 2, x + width, y + height, VisualAppearance.accent());
-            if (focused) context.renderOutline(x, y, width, height, VisualAppearance.accent());
+            if (focused) context.outline(x, y, width, height, VisualAppearance.accent());
 
             Identifier texture = icon(entry.id());
             int size = focused ? 46 : 42;
