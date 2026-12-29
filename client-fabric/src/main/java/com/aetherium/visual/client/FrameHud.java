@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 /** Marco elegido, dibujado en el juego arriba a la izquierda con datos del jugador en vivo. */
 public final class FrameHud {
@@ -27,12 +27,12 @@ public final class FrameHud {
         LocalPlayer player = client.player;
         int index = VisualAppearance.frame;
         RemoteAssets.Asset remote = RemoteAssets.find(VisualAppearance.remoteFrame);
-        if ((index < 0 && remote == null) || player == null || client.options.hideGui
+        if ((index < 0 && remote == null) || player == null
                 || client.getDebugOverlay().showDebugScreen()
-                || client.screen instanceof MainMenuScreen
-                || client.screen instanceof MenuSectionScreen
-                || client.screen instanceof RankScreen
-                || client.screen instanceof VisualLibraryScreen) {
+                || client.gui.screen() instanceof MainMenuScreen
+                || client.gui.screen() instanceof MenuSectionScreen
+                || client.gui.screen() instanceof RankScreen
+                || client.gui.screen() instanceof VisualLibraryScreen) {
             return;
         }
 
@@ -45,14 +45,14 @@ public final class FrameHud {
         int height = width * sourceHeight / sourceWidth;
         int x = 4;
         int y = 4;
-        context.blit(RenderPipelines.GUI_TEXTURED, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
+        context.blit(GuiPipeline.TEXTURED, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
                 x, y, 0.0F, 0.0F, width, height, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
 
         // Personaje de cuerpo entero, de frente, dentro del círculo (mide 1,8 bloques).
         int centerX = x + Math.round(width * layout[0]);
         int centerY = y + Math.round(height * layout[1]);
         int radius = Math.round(width * layout[2]);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
+        InventoryScreen.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
                 centerX + radius, centerY + radius, Math.round(radius * (wide ? 1.1F : 0.85F)),
                 0.0625F, centerX, centerY, player);
 
@@ -81,11 +81,11 @@ public final class FrameHud {
         for (int i = 0; i < info.length; i++) {
             float scale = Math.min(baseScale, maxWidth / Math.max(1, client.font.width(info[i])));
             float textY = y + height * layout[5] + step * i - 4 * scale;
-            context.pose().pushPose();
-            context.pose().translate(textX, textY, 0);
-            context.pose().scale(scale, scale, 1);
+            context.pose().pushMatrix();
+            context.pose().translate(textX, textY);
+            context.pose().scale(scale, scale);
             context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
-            context.pose().popPose();
+            context.pose().popMatrix();
         }
     }
 }
