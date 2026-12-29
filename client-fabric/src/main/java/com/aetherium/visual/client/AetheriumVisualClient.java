@@ -11,9 +11,9 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
@@ -33,12 +33,12 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         VisualSettings.load();
         GameClient.init();
         AuctionClient.register();
-        HudRenderCallback.EVENT.register((context, tickCounter) -> FrameHud.render(context));
-        PayloadTypeRegistry.playS2C().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
-        PayloadTypeRegistry.playS2C().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(ActionPayload.ID, ActionPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(PlayerProfileRequestPayload.ID, PlayerProfileRequestPayload.CODEC);
+        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), (context, tickCounter) -> FrameHud.render(context));
+        PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ActionPayload.ID, ActionPayload.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(PlayerProfileRequestPayload.ID, PlayerProfileRequestPayload.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(ControlManifestPayload.ID, (payload, context) -> {
             DynamicUiConfig.apply(payload.json());
             if (context.client().screen instanceof MainMenuScreen menu) menu.refresh();
@@ -47,14 +47,14 @@ public final class AetheriumVisualClient implements ClientModInitializer {
                 (payload, context) -> RemoteAssets.receive(payload));
         // Otro mod de AETHERIUM podría haber registrado ya estos canales: en ese caso se le ceden.
         try {
-            PayloadTypeRegistry.playS2C().register(PlayerProfilePayload.ID, PlayerProfilePayload.CODEC);
+            PayloadTypeRegistry.clientboundPlay().register(PlayerProfilePayload.ID, PlayerProfilePayload.CODEC);
             ClientPlayNetworking.registerGlobalReceiver(PlayerProfilePayload.ID,
                     (payload, context) -> DynamicUiConfig.profile(payload));
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal de perfil ocupado: " + exception.getMessage());
         }
         try {
-            PayloadTypeRegistry.playS2C().register(OpenMenuPayload.ID, OpenMenuPayload.CODEC);
+            PayloadTypeRegistry.clientboundPlay().register(OpenMenuPayload.ID, OpenMenuPayload.CODEC);
             ClientPlayNetworking.registerGlobalReceiver(OpenMenuPayload.ID,
                     (payload, context) -> context.client().setScreen(new MainMenuScreen()));
         } catch (IllegalArgumentException exception) {
@@ -66,7 +66,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             AuctionClient.clear();
         }));
 
-        openMenuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+        openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aetherium_visuals.open_menu",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_E,
