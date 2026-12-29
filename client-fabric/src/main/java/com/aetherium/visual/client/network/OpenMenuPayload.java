@@ -1,15 +1,15 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Señal de /aetheriummenu (AETHERIUM-WORLDS). */
-public record OpenMenuPayload() implements CustomPayload {
-    public static final Id<OpenMenuPayload> ID = new Id<>(Identifier.of("aetherium", "open_menu"));
+public record OpenMenuPayload() implements CustomPacketPayload {
+    public static final Type<OpenMenuPayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "open_menu"));
 
-    public static final PacketCodec<RegistryByteBuf, OpenMenuPayload> CODEC = PacketCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, OpenMenuPayload> CODEC = StreamCodec.ofMember(
             (payload, buffer) -> buffer.writeByte(1),
             buffer -> {
                 buffer.skipBytes(buffer.readableBytes());
@@ -17,7 +17,7 @@ public record OpenMenuPayload() implements CustomPayload {
             });
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }

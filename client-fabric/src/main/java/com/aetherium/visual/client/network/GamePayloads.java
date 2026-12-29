@@ -1,9 +1,9 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Canales de personaje, habilidades (CHARACTERS), avisos y tienda (CONTROL). */
 public final class GamePayloads {
@@ -11,89 +11,89 @@ public final class GamePayloads {
 
     private GamePayloads() {}
 
-    private static <T extends CustomPayload> PacketCodec<RegistryByteBuf, T> json(
+    private static <T extends CustomPacketPayload> StreamCodec<RegistryFriendlyByteBuf, T> json(
             java.util.function.Function<String, T> factory) {
-        return PacketCodec.of((payload, buffer) -> {
+        return StreamCodec.ofMember((payload, buffer) -> {
             throw new UnsupportedOperationException("El cliente solo recibe este canal");
-        }, buffer -> factory.apply(buffer.readString(MAX_JSON)));
+        }, buffer -> factory.apply(buffer.readUtf(MAX_JSON)));
     }
 
-    private static <T extends CustomPayload> CustomPayload.Id<T> id(String path) {
-        return new CustomPayload.Id<>(Identifier.of("aetherium", path));
+    private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String path) {
+        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", path));
     }
 
-    public record Character(String json) implements CustomPayload {
-        public static final Id<Character> ID = GamePayloads.id("character_profile");
-        public static final PacketCodec<RegistryByteBuf, Character> CODEC = GamePayloads.json(Character::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Character(String json) implements CustomPacketPayload {
+        public static final Type<Character> ID = GamePayloads.id("character_profile");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Character> CODEC = GamePayloads.json(Character::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record Races(String json) implements CustomPayload {
-        public static final Id<Races> ID = GamePayloads.id("character_races");
-        public static final PacketCodec<RegistryByteBuf, Races> CODEC = GamePayloads.json(Races::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Races(String json) implements CustomPacketPayload {
+        public static final Type<Races> ID = GamePayloads.id("character_races");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Races> CODEC = GamePayloads.json(Races::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record Classes(String json) implements CustomPayload {
-        public static final Id<Classes> ID = GamePayloads.id("character_classes");
-        public static final PacketCodec<RegistryByteBuf, Classes> CODEC = GamePayloads.json(Classes::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Classes(String json) implements CustomPacketPayload {
+        public static final Type<Classes> ID = GamePayloads.id("character_classes");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Classes> CODEC = GamePayloads.json(Classes::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record Skills(String json) implements CustomPayload {
-        public static final Id<Skills> ID = GamePayloads.id("characters_menu");
-        public static final PacketCodec<RegistryByteBuf, Skills> CODEC = GamePayloads.json(Skills::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Skills(String json) implements CustomPacketPayload {
+        public static final Type<Skills> ID = GamePayloads.id("characters_menu");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Skills> CODEC = GamePayloads.json(Skills::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record Notice(String json) implements CustomPayload {
-        public static final Id<Notice> ID = GamePayloads.id("notice");
-        public static final PacketCodec<RegistryByteBuf, Notice> CODEC = GamePayloads.json(Notice::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Notice(String json) implements CustomPacketPayload {
+        public static final Type<Notice> ID = GamePayloads.id("notice");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Notice> CODEC = GamePayloads.json(Notice::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record Shop(String json) implements CustomPayload {
-        public static final Id<Shop> ID = GamePayloads.id("shop");
-        public static final PacketCodec<RegistryByteBuf, Shop> CODEC = GamePayloads.json(Shop::new);
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record Shop(String json) implements CustomPacketPayload {
+        public static final Type<Shop> ID = GamePayloads.id("shop");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Shop> CODEC = GamePayloads.json(Shop::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record CharacterRequest() implements CustomPayload {
-        public static final Id<CharacterRequest> ID = GamePayloads.id("character_request");
-        public static final PacketCodec<RegistryByteBuf, CharacterRequest> CODEC =
-                PacketCodec.of((payload, buffer) -> buffer.writeByte(1), buffer -> new CharacterRequest());
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record CharacterRequest() implements CustomPacketPayload {
+        public static final Type<CharacterRequest> ID = GamePayloads.id("character_request");
+        public static final StreamCodec<RegistryFriendlyByteBuf, CharacterRequest> CODEC =
+                StreamCodec.ofMember((payload, buffer) -> buffer.writeByte(1), buffer -> new CharacterRequest());
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record CharacterSelect(String choice) implements CustomPayload {
-        public static final Id<CharacterSelect> ID = GamePayloads.id("character_select");
-        public static final PacketCodec<RegistryByteBuf, CharacterSelect> CODEC = PacketCodec.of(
-                (payload, buffer) -> buffer.writeString(payload.choice(), 128),
-                buffer -> new CharacterSelect(buffer.readString(128)));
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record CharacterSelect(String choice) implements CustomPacketPayload {
+        public static final Type<CharacterSelect> ID = GamePayloads.id("character_select");
+        public static final StreamCodec<RegistryFriendlyByteBuf, CharacterSelect> CODEC = StreamCodec.ofMember(
+                (payload, buffer) -> buffer.writeUtf(payload.choice(), 128),
+                buffer -> new CharacterSelect(buffer.readUtf(128)));
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record SkillUse(int slot) implements CustomPayload {
-        public static final Id<SkillUse> ID = GamePayloads.id("characters_skill");
-        public static final PacketCodec<RegistryByteBuf, SkillUse> CODEC = PacketCodec.of(
+    public record SkillUse(int slot) implements CustomPacketPayload {
+        public static final Type<SkillUse> ID = GamePayloads.id("characters_skill");
+        public static final StreamCodec<RegistryFriendlyByteBuf, SkillUse> CODEC = StreamCodec.ofMember(
                 (payload, buffer) -> buffer.writeByte(payload.slot()),
                 buffer -> new SkillUse(buffer.readByte()));
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record ShopRequest(String shop) implements CustomPayload {
-        public static final Id<ShopRequest> ID = GamePayloads.id("shop_request");
-        public static final PacketCodec<RegistryByteBuf, ShopRequest> CODEC = PacketCodec.of(
-                (payload, buffer) -> buffer.writeString(payload.shop(), 200),
-                buffer -> new ShopRequest(buffer.readString(200)));
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record ShopRequest(String shop) implements CustomPacketPayload {
+        public static final Type<ShopRequest> ID = GamePayloads.id("shop_request");
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShopRequest> CODEC = StreamCodec.ofMember(
+                (payload, buffer) -> buffer.writeUtf(payload.shop(), 200),
+                buffer -> new ShopRequest(buffer.readUtf(200)));
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
-    public record ShopBuy(String order) implements CustomPayload {
-        public static final Id<ShopBuy> ID = GamePayloads.id("shop_buy");
-        public static final PacketCodec<RegistryByteBuf, ShopBuy> CODEC = PacketCodec.of(
-                (payload, buffer) -> buffer.writeString(payload.order(), 200),
-                buffer -> new ShopBuy(buffer.readString(200)));
-        @Override public Id<? extends CustomPayload> getId() { return ID; }
+    public record ShopBuy(String order) implements CustomPacketPayload {
+        public static final Type<ShopBuy> ID = GamePayloads.id("shop_buy");
+        public static final StreamCodec<RegistryFriendlyByteBuf, ShopBuy> CODEC = StreamCodec.ofMember(
+                (payload, buffer) -> buffer.writeUtf(payload.order(), 200),
+                buffer -> new ShopBuy(buffer.readUtf(200)));
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 }

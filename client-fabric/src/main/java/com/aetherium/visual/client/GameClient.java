@@ -1,6 +1,7 @@
 package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.GamePayloads;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
@@ -8,12 +9,11 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
@@ -59,10 +59,10 @@ final class GameClient {
             skillsFor = "";
         }));
 
-        KeyBinding[] slots = new KeyBinding[9];
+        KeyMapping[] slots = new KeyMapping[9];
         for (int i = 0; i < 9; i++) {
-            slots[i] = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                    "key.aetherium_visuals.skill_" + (i + 1), InputUtil.Type.KEYSYM,
+            slots[i] = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                    "key.aetherium_visuals.skill_" + (i + 1), InputConstants.Type.KEYSYM,
                     GLFW.GLFW_KEY_KP_1 + i, "category.aetherium_visuals"));
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -72,8 +72,8 @@ final class GameClient {
                 requestCharacter();
             }
             for (int i = 0; i < 9; i++) {
-                while (slots[i].wasPressed()) {
-                    if (GameData.skills != null && client.currentScreen == null
+                while (slots[i].consumeClick()) {
+                    if (GameData.skills != null && client.screen == null
                             && ClientPlayNetworking.canSend(GamePayloads.SkillUse.ID)) {
                         ClientPlayNetworking.send(new GamePayloads.SkillUse(i + 1));
                     }
@@ -90,9 +90,9 @@ final class GameClient {
 
     /** Al abrir la pantalla se pide de nuevo: el nivel puede haber subido. */
     static void refreshSkills() {
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (GameData.character != null && !GameData.character.classId().isBlank() && client.player != null) {
-            client.player.networkHandler.sendChatCommand("habilidad menu");
+            client.player.connection.sendCommand("habilidad menu");
         }
     }
 
@@ -102,28 +102,28 @@ final class GameClient {
         skillsFor = classId;
         GameData.skills = null;
         GameData.cooldowns.clear();
-        MinecraftClient client = MinecraftClient.getInstance();
+        Minecraft client = Minecraft.getInstance();
         if (!classId.isBlank() && client.player != null) {
-            client.player.networkHandler.sendChatCommand("habilidad menu");
+            client.player.connection.sendCommand("habilidad menu");
         }
     }
 
-    private static <T extends CustomPayload> void receive(CustomPayload.Id<T> id,
-            PacketCodec<RegistryByteBuf, T> codec, Consumer<T> handler) {
+    private static <T extends CustomPacketPayload> void receive(CustomPacketPayload.Type<T> id,
+            StreamCodec<RegistryFriendlyByteBuf, T> codec, Consumer<T> handler) {
         // Si otro mod ya registró el canal, se le cede.
         try {
             PayloadTypeRegistry.playS2C().register(id, codec);
             ClientPlayNetworking.registerGlobalReceiver(id, (payload, context) -> {
                 handler.accept(payload);
-                if (context.client().currentScreen instanceof DataScreen screen) screen.refresh();
+                if (context.client().screen instanceof DataScreen screen) screen.refresh();
             });
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal ocupado: " + exception.getMessage());
         }
     }
 
-    private static <T extends CustomPayload> void send(CustomPayload.Id<T> id,
-            PacketCodec<RegistryByteBuf, T> codec) {
+    private static <T extends CustomPacketPayload> void send(CustomPacketPayload.Type<T> id,
+            StreamCodec<RegistryFriendlyByteBuf, T> codec) {
         try {
             PayloadTypeRegistry.playC2S().register(id, codec);
         } catch (IllegalArgumentException exception) {

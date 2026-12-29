@@ -1,22 +1,22 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Solicita a CHARACTERS un snapshot reciente del perfil del jugador. */
-public record PlayerProfileRequestPayload() implements CustomPayload {
-    public static final Id<PlayerProfileRequestPayload> ID =
-            new Id<>(Identifier.of("aetherium", "player_profile_request"));
+public record PlayerProfileRequestPayload() implements CustomPacketPayload {
+    public static final Type<PlayerProfileRequestPayload> ID =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "player_profile_request"));
 
-    public static final PacketCodec<RegistryByteBuf, PlayerProfileRequestPayload> CODEC = PacketCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, PlayerProfileRequestPayload> CODEC = StreamCodec.ofMember(
             (payload, buffer) -> { },
             buffer -> new PlayerProfileRequestPayload()
     );
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }
