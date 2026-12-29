@@ -16,13 +16,13 @@ jobs:
       - name: Clases del juego (diagnóstico)
         if: failure()
         run: |
-          for jar in $(find ~/.gradle login-26 .gradle -name '*.jar' -path '*26.4.1*' | grep -i minecraft); do
-            classes=$(unzip -l "$jar" | grep -oE '(com/mojang|net/minecraft)/[a-zA-Z0-9/]*(NativeImage|DynamicTexture|TextureManager)\.class')
-            [ -z "$classes" ] && continue
-            echo "JAR $jar"
-            for c in $classes; do echo "== $c"; javap -cp "$jar" "${c%.class}" | grep -E "DynamicTexture\(|void register|release|static .*read\(|^public"; done
-            break
+          jar=$(find ~/.gradle -name 'minecraft-merged-deobf-26.4.1.jar' | head -1)
+          javap -cp $jar net.minecraft.client.renderer.texture.TextureManager
+          unzip -l $jar | grep -oE 'net/minecraft/client/renderer/texture/[A-Za-z0-9_$]*\.class'
+          for c in TextureProvider 'TextureProvider$IntermediaryResources' TextureHandle SimpleTexture ReloadableTexture AbstractTexture 'TextureHandle$Simple' SimpleTextureProvider NativeImageProvider TextureContents; do
+            echo "== $c"; javap -cp $jar "net.minecraft.client.renderer.texture.$c" 2>/dev/null
           done
+          echo "== usos"; for c in $(unzip -l $jar | grep -oE 'net/minecraft/client/[A-Za-z0-9_/]*(Skin|Map|Font|Icon|Realms)[A-Za-z]*\.class' | head -40); do javap -c -cp $jar "${c%.class}" | grep -E "registerProvider|TextureProvider\.|TextureHandle\.(of|create)" | sed "s|^|$c |"; done | head -20
 
   prueba:
     needs: build
