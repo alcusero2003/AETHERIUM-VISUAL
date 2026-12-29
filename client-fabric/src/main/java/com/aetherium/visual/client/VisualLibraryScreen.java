@@ -204,8 +204,8 @@ public final class VisualLibraryScreen extends Screen {
             }
             boolean current = isCurrent();
             if (current || isHoveredOrFocused()) {
-                context.renderOutline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
-                if (current) context.renderOutline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
+                context.outline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
+                if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
         }
 
