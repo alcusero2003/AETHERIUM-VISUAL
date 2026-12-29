@@ -2,12 +2,11 @@ package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.GamePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.text.Text;
-
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 import java.util.List;
 import java.util.Locale;
 
@@ -18,7 +17,7 @@ public final class CharacterScreen extends DataScreen {
     private int page;
     private GameData.Option selected;
     private boolean confirming;
-    private TextFieldWidget field;
+    private EditBox field;
 
     CharacterScreen(Screen parent, boolean race) {
         super(parent, race ? "races" : "classes", race ? "Razas" : "Clases");
@@ -34,17 +33,17 @@ public final class CharacterScreen extends DataScreen {
     @Override
     protected void init() {
         int listWidth = Math.max(130, width / 3);
-        field = new TextFieldWidget(textRenderer, 12, 26, listWidth, 16, Text.literal("Buscar"));
-        field.setPlaceholder(Text.literal("Buscar..."));
-        field.setText(search);
-        field.setChangedListener(value -> {
+        field = new EditBox(font, 12, 26, listWidth, 16, Component.literal("Buscar"));
+        field.setHint(Component.literal("Buscar..."));
+        field.setValue(search);
+        field.setResponder(value -> {
             if (value.equals(search)) return;
             search = value;
             page = 0;
-            clearAndInit();
+            rebuildWidgets();
             setFocused(field);
         });
-        addDrawableChild(field);
+        addRenderableWidget(field);
 
         List<GameData.Option> options = matches();
         int perPage = Math.max(1, (height - 82) / 20);
@@ -52,25 +51,25 @@ public final class CharacterScreen extends DataScreen {
         page = Math.min(page, pages - 1);
         for (int i = page * perPage; i < Math.min(options.size(), (page + 1) * perPage); i++) {
             GameData.Option option = options.get(i);
-            addDrawableChild(ButtonWidget.builder(Text.literal(option.name()), b -> {
+            addRenderableWidget(Button.builder(Component.literal(option.name()), b -> {
                 selected = option;
                 confirming = false;
-                clearAndInit();
-            }).dimensions(12, 46 + (i - page * perPage) * 20, listWidth, 18).build());
+                rebuildWidgets();
+            }).bounds(12, 46 + (i - page * perPage) * 20, listWidth, 18).build());
         }
-        ButtonWidget previous = ButtonWidget.builder(Text.literal("<"), b -> { page--; clearAndInit(); })
-                .dimensions(12, height - 28, 24, 20).build();
+        Button previous = Button.builder(Component.literal("<"), b -> { page--; rebuildWidgets(); })
+                .bounds(12, height - 28, 24, 20).build();
         previous.active = page > 0;
-        ButtonWidget next = ButtonWidget.builder(Text.literal(">"), b -> { page++; clearAndInit(); })
-                .dimensions(40, height - 28, 24, 20).build();
+        Button next = Button.builder(Component.literal(">"), b -> { page++; rebuildWidgets(); })
+                .bounds(40, height - 28, 24, 20).build();
         next.active = page < pages - 1;
-        addDrawableChild(previous);
-        addDrawableChild(next);
+        addRenderableWidget(previous);
+        addRenderableWidget(next);
 
         GameData.Character character = GameData.character;
         if (selected != null && character != null && character.canSelect()
                 && !selected.id().equals(race ? character.raceId() : character.classId())) {
-            addDrawableChild(ButtonWidget.builder(Text.literal(confirming ? "Confirmar" : "Elegir"), b -> {
+            addRenderableWidget(Button.builder(Component.literal(confirming ? "Confirmar" : "Elegir"), b -> {
                 if (!confirming) {
                     confirming = true;
                 } else if (ClientPlayNetworking.canSend(GamePayloads.CharacterSelect.ID)) {
@@ -78,14 +77,14 @@ public final class CharacterScreen extends DataScreen {
                             (race ? "race:" : "class:") + selected.id()));
                     confirming = false;
                 }
-                clearAndInit();
-            }).dimensions(listWidth + 26, height - 52, 96, 20).build());
+                rebuildWidgets();
+            }).bounds(listWidth + 26, height - 52, 96, 20).build());
         }
         addFooter();
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         int x = Math.max(130, width / 3) + 26;
         int wrap = width - x - 14;

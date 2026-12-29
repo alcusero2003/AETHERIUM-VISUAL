@@ -1,28 +1,27 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
-
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Perfil que envía AETHERIUM-CHARACTERS (v1 legacy y v2 con raza/clase/saldo AC). */
 public record PlayerProfilePayload(String race, String playerClass, String rank, String pactType, String pactName,
                                    String faction, String guild, boolean economyAvailable,
-                                   long balanceAc, List<String> titles) implements CustomPayload {
-    public static final Id<PlayerProfilePayload> ID =
-            new Id<>(Identifier.of("aetherium", "player_profile"));
+                                   long balanceAc, List<String> titles) implements CustomPacketPayload {
+    public static final Type<PlayerProfilePayload> ID =
+            new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "player_profile"));
 
-    public static final PacketCodec<RegistryByteBuf, PlayerProfilePayload> CODEC = PacketCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, PlayerProfilePayload> CODEC = StreamCodec.ofMember(
             (payload, buffer) -> {
                 throw new UnsupportedOperationException("El cliente solo recibe el perfil");
             },
             PlayerProfilePayload::read);
 
-    private static PlayerProfilePayload read(RegistryByteBuf buffer) {
+    private static PlayerProfilePayload read(RegistryFriendlyByteBuf buffer) {
         int version = buffer.readUnsignedByte();
         if (version == 1) {
             String pactType = text(buffer);
@@ -53,7 +52,7 @@ public record PlayerProfilePayload(String race, String playerClass, String rank,
         return empty();
     }
 
-    private static List<String> readTitles(RegistryByteBuf buffer) {
+    private static List<String> readTitles(RegistryFriendlyByteBuf buffer) {
         int count = buffer.readUnsignedByte();
         if (count > 12) throw new IllegalArgumentException("Demasiados títulos en el perfil");
         List<String> titles = new ArrayList<>();
@@ -64,7 +63,7 @@ public record PlayerProfilePayload(String race, String playerClass, String rank,
         return List.copyOf(titles);
     }
 
-    private static String text(RegistryByteBuf buffer) {
+    private static String text(RegistryFriendlyByteBuf buffer) {
         byte[] data = new byte[buffer.readUnsignedShort()];
         buffer.readBytes(data);
         return new String(data, StandardCharsets.UTF_8);
@@ -75,7 +74,7 @@ public record PlayerProfilePayload(String race, String playerClass, String rank,
     }
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }

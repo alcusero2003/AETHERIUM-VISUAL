@@ -1,9 +1,9 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
 
 /** Habilidades de la clase y su asignación a las 9 ranuras. */
 public final class SkillsScreen extends DataScreen {
@@ -32,27 +32,27 @@ public final class SkillsScreen extends DataScreen {
                 GameData.Skill skill = data.skills().get(i);
                 String label = (data.level() < skill.unlockLevel() ? "[Nv " + skill.unlockLevel() + "] " : "")
                         + skill.name();
-                addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
+                addRenderableWidget(Button.builder(Component.literal(label), b -> {
                     selected = skill.id();
-                    clearAndInit();
-                }).dimensions(12, 26 + (i - page * perPage) * 20, listWidth, 18).build());
+                    rebuildWidgets();
+                }).bounds(12, 26 + (i - page * perPage) * 20, listWidth, 18).build());
             }
             if (pages > 1) {
-                addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> {
+                addRenderableWidget(Button.builder(Component.literal(">"), b -> {
                     page = (page + 1) % pages;
-                    clearAndInit();
-                }).dimensions(12, height - 28, 24, 20).build());
+                    rebuildWidgets();
+                }).bounds(12, height - 28, 24, 20).build());
             }
             GameData.Skill skill = selectedSkill();
             if (skill != null && data.level() >= skill.unlockLevel()) {
                 for (int slot = 1; slot <= 9; slot++) {
                     final int target = slot;
-                    addDrawableChild(ButtonWidget.builder(Text.literal(String.valueOf(slot)), b -> {
-                        if (client.player != null) {
-                            client.player.networkHandler.sendChatCommand(
+                    addRenderableWidget(Button.builder(Component.literal(String.valueOf(slot)), b -> {
+                        if (minecraft.player != null) {
+                            minecraft.player.connection.sendCommand(
                                     "habilidad asignar " + target + " " + skill.id());
                         }
-                    }).dimensions(listWidth + 26 + (slot - 1) * 20, height - 52, 18, 18).build());
+                    }).bounds(listWidth + 26 + (slot - 1) * 20, height - 52, 18, 18).build());
                 }
             }
         }
@@ -60,7 +60,7 @@ public final class SkillsScreen extends DataScreen {
     }
 
     @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
         super.render(context, mouseX, mouseY, delta);
         int x = Math.max(140, width / 3) + 26;
         int wrap = width - x - 14;
@@ -83,7 +83,7 @@ public final class SkillsScreen extends DataScreen {
             if (assigned != null) y = paragraph(context, slot + ". " + assigned.name(), x, y, wrap, 0xFFAAA4C0);
         }
         if (skill != null && data.level() >= skill.unlockLevel()) {
-            context.drawTextWithShadow(textRenderer, "Asignar a la ranura:", x, height - 64, 0xFFE7E2F2);
+            context.drawString(font, "Asignar a la ranura:", x, height - 64, 0xFFE7E2F2);
         }
     }
 }

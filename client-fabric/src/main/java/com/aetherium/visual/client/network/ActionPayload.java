@@ -1,20 +1,20 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Avisa al servidor de que se pulsó un botón; solo viaja el ID de la acción. */
-public record ActionPayload(String actionId) implements CustomPayload {
-    public static final Id<ActionPayload> ID = new Id<>(Identifier.of("aetherium", "action"));
+public record ActionPayload(String actionId) implements CustomPacketPayload {
+    public static final Type<ActionPayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "action"));
 
-    public static final PacketCodec<RegistryByteBuf, ActionPayload> CODEC = PacketCodec.of(
-            (payload, buffer) -> buffer.writeString(payload.actionId()),
-            buffer -> new ActionPayload(buffer.readString(64)));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ActionPayload> CODEC = StreamCodec.ofMember(
+            (payload, buffer) -> buffer.writeUtf(payload.actionId()),
+            buffer -> new ActionPayload(buffer.readUtf(64)));
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }

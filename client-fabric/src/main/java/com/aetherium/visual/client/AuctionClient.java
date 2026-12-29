@@ -25,22 +25,22 @@ final class AuctionClient {
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Snapshot.ID, (payload, context) ->
                 context.client().execute(() -> {
                     AuctionData.snapshot = payload;
-                    if (context.client().currentScreen instanceof AuctionScreen screen) screen.refresh();
+                    if (context.client().screen instanceof AuctionScreen screen) screen.refresh();
                 }));
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Detail.ID, (payload, context) ->
                 context.client().execute(() -> {
                     AuctionData.detail = payload.auction();
-                    if (context.client().currentScreen instanceof AuctionScreen screen) screen.refresh();
+                    if (context.client().screen instanceof AuctionScreen screen) screen.refresh();
                 }));
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Claimables.ID, (payload, context) ->
                 context.client().execute(() -> {
                     AuctionData.claimables = payload.items();
-                    if (context.client().currentScreen instanceof AuctionScreen screen) screen.refresh();
+                    if (context.client().screen instanceof AuctionScreen screen) screen.refresh();
                 }));
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Result.ID, (payload, context) ->
                 context.client().execute(() -> {
                     AuctionData.result = payload;
-                    if (context.client().currentScreen instanceof AuctionScreen screen) screen.refresh();
+                    if (context.client().screen instanceof AuctionScreen screen) screen.refresh();
                 }));
     }
 

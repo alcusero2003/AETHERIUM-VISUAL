@@ -1,20 +1,20 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.ResourceLocation;
 
 /** Pide al servidor una imagen que no está en caché. */
-public record AssetRequestPayload(String sha256) implements CustomPayload {
-    public static final Id<AssetRequestPayload> ID = new Id<>(Identifier.of("aetherium", "asset_request"));
+public record AssetRequestPayload(String sha256) implements CustomPacketPayload {
+    public static final Type<AssetRequestPayload> ID = new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "asset_request"));
 
-    public static final PacketCodec<RegistryByteBuf, AssetRequestPayload> CODEC = PacketCodec.of(
-            (payload, buffer) -> buffer.writeString(payload.sha256()),
-            buffer -> new AssetRequestPayload(buffer.readString(64)));
+    public static final StreamCodec<RegistryFriendlyByteBuf, AssetRequestPayload> CODEC = StreamCodec.ofMember(
+            (payload, buffer) -> buffer.writeUtf(payload.sha256()),
+            buffer -> new AssetRequestPayload(buffer.readUtf(64)));
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }

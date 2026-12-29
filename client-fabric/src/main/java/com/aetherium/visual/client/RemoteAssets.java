@@ -5,13 +5,12 @@ import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.resources.ResourceLocation;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -32,7 +31,7 @@ public final class RemoteAssets {
 
     /** layout: ver FrameHud; solo se usa en marcos. */
     public record Asset(String id, String kind, String name, String sha256, float[] layout,
-                        Identifier texture, int width, int height) {}
+                        ResourceLocation texture, int width, int height) {}
 
     private record Declared(String id, String kind, String name, String sha256, float[] layout) {}
 
@@ -119,7 +118,7 @@ public final class RemoteAssets {
     /** Al salir del servidor, sus imágenes dejan de estar disponibles (la caché permanece). */
     static void clear() {
         for (Asset asset : loaded.values()) {
-            MinecraftClient.getInstance().getTextureManager().destroyTexture(asset.texture());
+            Minecraft.getInstance().getTextureManager().release(asset.texture());
         }
         loaded.clear();
         declared.clear();
@@ -135,10 +134,10 @@ public final class RemoteAssets {
                 return;
             }
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
-            Identifier texture = Identifier.of("aetherium",
+            ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
-            MinecraftClient.getInstance().getTextureManager()
-                    .registerTexture(texture, new NativeImageBackedTexture(image));
+            Minecraft.getInstance().getTextureManager()
+                    .register(texture, new DynamicTexture(image));
             loaded.put(entry.id(), new Asset(entry.id(), entry.kind(), entry.name(), entry.sha256(),
                     entry.layout(), texture, image.getWidth(), image.getHeight()));
         } catch (IOException exception) {
