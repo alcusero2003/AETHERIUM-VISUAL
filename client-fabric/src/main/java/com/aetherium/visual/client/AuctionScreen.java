@@ -106,7 +106,7 @@ public final class AuctionScreen extends DataScreen {
                 refresh();
                 return;
             }
-            AuctionClient.create(price, hours, minecraft.player.getInventory().selected);
+            AuctionClient.create(price, hours, minecraft.player.getInventory().getSelectedSlot());
         } catch (NumberFormatException exception) {
             AuctionData.result = new AuctionPayloads.Result("create", false,
                     "Escribe un precio y una duración válidos.", 0, 0);
