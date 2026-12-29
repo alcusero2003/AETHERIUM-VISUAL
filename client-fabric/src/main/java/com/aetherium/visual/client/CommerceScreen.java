@@ -62,7 +62,10 @@ public final class CommerceScreen extends DataScreen {
     private void addImageButton(int x, Identifier image, Runnable action) {
         addRenderableWidget(new AbstractButton(x, iconTop, iconSize, iconSize, Component.empty()) {
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+                int mouseX = context.mouseX();
+                int mouseY = context.mouseY();
+                float delta = context.partialTicks();
                 context.blit(RenderPipelines.GUI_TEXTURED, image, getX(), getY(),
                         0, 0, getWidth(), getHeight(), 1024, 1024, 1024, 1024);
                 if (isHovered()) {
@@ -90,9 +93,12 @@ public final class CommerceScreen extends DataScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         layout();
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
 
         int gap = Math.min(36, Math.max(12, (width - 3 * iconSize) / 4));
         int startX = (width - (iconSize * 3 + gap * 2)) / 2;
