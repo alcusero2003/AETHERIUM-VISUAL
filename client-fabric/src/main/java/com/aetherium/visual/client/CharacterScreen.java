@@ -84,8 +84,11 @@ public final class CharacterScreen extends DataScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
+        super.extractRenderState(context);
         int x = Math.max(130, width / 3) + 26;
         int wrap = width - x - 14;
         GameData.Character character = GameData.character;
