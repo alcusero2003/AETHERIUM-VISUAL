@@ -6,7 +6,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 
 /** Avisos en la parte superior, de uno en uno. */
 final class NoticeHud {
@@ -38,7 +38,7 @@ final class NoticeHud {
     static void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         Notice notice = queue.peek();
-        if (notice == null || client.options.hideGui) return;
+        if (notice == null) return;
         long now = System.currentTimeMillis();
         if (started == 0L) started = now;
         if (now - started > DURATION) {
@@ -57,7 +57,7 @@ final class NoticeHud {
         context.fill(x, y, x + width, y + height, 0xE6101426);
         context.fill(x, y, x + width, y + 2, VisualAppearance.accent());
         if (image != null) {
-            context.blit(RenderPipelines.GUI_TEXTURED, image.texture(), x + 4, y + 6, 0.0F, 0.0F,
+            context.blit(GuiPipeline.TEXTURED, image.texture(), x + 4, y + 6, 0.0F, 0.0F,
                     44, 36, image.width(), image.height(), image.width(), image.height());
         }
         int textX = x + imageWidth + 8;
