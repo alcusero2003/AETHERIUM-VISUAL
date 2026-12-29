@@ -14,7 +14,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.function.Consumer;
 
@@ -46,7 +45,7 @@ final class GameClient {
         send(GamePayloads.ShopRequest.ID, GamePayloads.ShopRequest.CODEC);
         send(GamePayloads.ShopBuy.ID, GamePayloads.ShopBuy.CODEC);
 
-        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_gameclient"), (context, tickCounter) -> {
+        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_gameclient"), context -> {
             SkillHud.render(context);
             NoticeHud.render(context);
         });
@@ -62,8 +61,8 @@ final class GameClient {
         KeyMapping[] slots = new KeyMapping[9];
         for (int i = 0; i < 9; i++) {
             slots[i] = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                    "key.aetherium_visuals.skill_" + (i + 1), InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_KP_1 + i, "category.aetherium_visuals"));
+                    "key.aetherium_visuals.skill_" + (i + 1), InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_NUMPAD1 + i, AetheriumVisualClient.CATEGORY));
         }
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (requestIn > 0) requestIn--;
