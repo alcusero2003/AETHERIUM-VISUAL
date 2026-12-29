@@ -16,7 +16,6 @@ final class LoadingScreen extends AuthScreen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         super.extractRenderState(graphics);
-        Loading.shown();
         float progress = Loading.progress();
 
         // Barra: se descubre de izquierda a derecha.

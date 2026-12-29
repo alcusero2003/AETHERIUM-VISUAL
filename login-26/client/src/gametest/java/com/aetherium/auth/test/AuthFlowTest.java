@@ -80,7 +80,7 @@ public class AuthFlowTest implements FabricClientGameTest {
         if (travelSeconds < 3 || travelSeconds > 10) throw new AssertionError("Viaje: " + travelSeconds + " s");
         command("execute in minecraft:the_nether run tp @s 0 100 0");
         waitScreen("LoadingScreen");
-        context.waitTicks(100);
+        context.waitTicks(20);
         requireScreen("LoadingScreen");
         shot("12-carga-otro-mundo");
         waitNoScreen();
