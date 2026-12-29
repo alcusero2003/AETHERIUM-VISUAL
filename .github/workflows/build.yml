@@ -1,10 +1,10 @@
-name: Build AETHERIUM-VISUAL 0.9.0
+name: Build AETHERIUM-VISUAL 0.9.1 (Minecraft 26.4.1)
 
 on:
   push:
-    branches: [ main, "work/**", "feature/**" ]
+    branches: [main, "work/**", "feature/**"]
   pull_request:
-    branches: [ main, "work/**" ]
+    branches: [main, "work/**"]
   workflow_dispatch:
 
 jobs:
@@ -24,21 +24,21 @@ jobs:
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/commerce_goddess.png
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/commerce_frame.png
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/cart_ornament.png
-      - name: Set up Java 21
-        uses: actions/setup-java@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '21'
-      - name: Set up Gradle
+          java-version: '25'
+      - name: Set up Gradle 9.9
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12.1'
+          gradle-version: '9.9.0'
       - name: Build all visual modules
-        run: gradle build --no-daemon
+        run: gradle build --no-daemon --stacktrace
       - name: Upload JARs
         uses: actions/upload-artifact@v4
         with:
-          name: aetherium-visual-0.9.0
+          name: aetherium-visual-0.9.1-mc26.4.1
           path: |
             client-fabric/build/libs/*.jar
             paper-plugin/build/libs/*.jar
