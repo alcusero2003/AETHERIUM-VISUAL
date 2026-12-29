@@ -20,14 +20,28 @@ abstract class DataScreen extends Screen {
         rebuildWidgets();
     }
 
+    protected int titleY() {
+        return 10;
+    }
+
+    /** Igual que {@link #addFooter()}, pero centrado a la altura indicada. */
+    protected void addCenteredFooter(int y) {
+        boolean more = !DynamicUiConfig.section(section).isEmpty();
+        addFooter(more ? width / 2 - 4 : width / 2 - 48, width / 2 - 92, y);
+    }
+
     /** "Volver" y, si el servidor configuró botones para la sección, "Más opciones". */
     protected void addFooter() {
+        addFooter(width - 110, width - 200, height - 28);
+    }
+
+    private void addFooter(int backX, int moreX, int y) {
         addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
-                .bounds(width - 110, height - 28, 96, 20).build());
+                .bounds(backX, y, 96, 20).build());
         if (!DynamicUiConfig.section(section).isEmpty()) {
             addRenderableWidget(Button.builder(Component.literal("Más opciones"),
                             b -> minecraft.gui.setScreen(new MenuSectionScreen(this, section, title.getString(), null)))
-                    .bounds(width - 200, height - 28, 86, 20).build());
+                    .bounds(moreX, y, 86, 20).build());
         }
     }
 
@@ -43,7 +57,7 @@ abstract class DataScreen extends Screen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         super.extractRenderState(context);
-        context.centeredText(font, title.getString().toUpperCase(), width / 2, 10,
+        context.centeredText(font, title.getString().toUpperCase(), width / 2, titleY(),
                 VisualAppearance.accent());
     }
 
