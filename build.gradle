@@ -3,7 +3,9 @@ allprojects {
     version = '0.9.1'
 }
 
-subprojects {
+// The Fabric Loom project must own its Java plugin and Minecraft classpath.
+// Apply the plain Java plugin only to the Paper modules.
+configure([project(':paper-plugin'), project(':control-plugin')]) {
     apply plugin: 'java'
 
     java {
