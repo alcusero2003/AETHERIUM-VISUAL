@@ -10,7 +10,7 @@ import java.util.List;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 /** Protocolo binario compatible con AuctionNetworkBridge de AETHERIUM-ECONOMY-AC (v1). */
 public final class AuctionPayloads {
@@ -20,7 +20,7 @@ public final class AuctionPayloads {
     private AuctionPayloads() {}
 
     private static <T extends CustomPacketPayload> CustomPacketPayload.Type<T> id(String path) {
-        return new CustomPacketPayload.Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", PREFIX + path));
+        return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("aetherium", PREFIX + path));
     }
 
     private static void version(RegistryFriendlyByteBuf buffer) {
