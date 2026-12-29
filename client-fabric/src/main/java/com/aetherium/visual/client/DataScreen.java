@@ -22,17 +22,17 @@ abstract class DataScreen extends Screen {
 
     /** "Volver" y, si el servidor configuró botones para la sección, "Más opciones". */
     protected void addFooter() {
-        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width - 110, height - 28, 96, 20).build());
         if (!DynamicUiConfig.section(section).isEmpty()) {
             addRenderableWidget(Button.builder(Component.literal("Más opciones"),
-                            b -> minecraft.setScreen(new MenuSectionScreen(this, section, title.getString(), null)))
+                            b -> minecraft.gui.setScreen(new MenuSectionScreen(this, section, title.getString(), null)))
                     .bounds(width - 200, height - 28, 86, 20).build());
         }
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(0, 0, width, height, 0xB3090B15);
     }
