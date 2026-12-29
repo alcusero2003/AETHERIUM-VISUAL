@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -248,10 +248,6 @@ public final class MainMenuScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
-        int mouseX = context.mouseX();
-        int mouseY = context.mouseY();
-        float delta = context.partialTicks();
-
         int centerX = (gridLeft + gridRight) / 2;
         context.centeredText(font, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
         context.centeredText(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO", centerX, 21, GOLD);
@@ -264,7 +260,7 @@ public final class MainMenuScreen extends Screen {
             if (child instanceof Button button) button.extractRenderState(context);
         }
 
-        drawProfile(context, mouseX, mouseY);
+        drawProfile(context);
 
         if (maxScroll > 0) {
             int trackX = gridRight + 4;
@@ -276,7 +272,7 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private void drawProfile(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    private void drawProfile(GuiGraphicsExtractor context) {
         context.centeredText(font, "PERFIL DEL AVENTURERO", leftWidth / 2, 10, GOLD);
 
         int modelSize = Math.max(112, Math.min(height / 3, leftWidth - 72));
@@ -287,9 +283,9 @@ public final class MainMenuScreen extends Screen {
         drawPlatform(context, centerX, modelBottom - 6, Math.min(leftWidth / 2 - 24, modelSize / 2));
         PortraitDecoration.draw(context, centerX, centerY, centerY - modelSize * 9 / 20, modelSize / 2);
         if (minecraft != null && minecraft.player != null) {
-            InventoryScreen.renderEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
-                    centerX + modelSize / 2, modelBottom, modelSize / 2,
-                    0.0625F, mouseX, mouseY, minecraft.player);
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(context, centerX - modelSize / 2, modelTop,
+                    centerX + modelSize / 2, modelBottom, modelSize / 2.0F,
+                    0.0625F, minecraft.player);
         }
 
         // Rango, raza, clase y saldo llegan del servidor; el cliente solo los representa.
