@@ -16,9 +16,10 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.KeyMapping;
-import org.lwjgl.glfw.GLFW;
 
 public final class AetheriumVisualClient implements ClientModInitializer {
+    static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium_visuals", "main"));
     public static final String MOD_ID = "aetherium_visuals";
     private static KeyMapping openMenuKey;
 
@@ -33,7 +34,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         VisualSettings.load();
         GameClient.init();
         AuctionClient.register();
-        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), (context, tickCounter) -> FrameHud.render(context));
+        HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), context -> FrameHud.render(context));
         PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AssetRequestPayload.ID, AssetRequestPayload.CODEC);
@@ -68,9 +69,9 @@ public final class AetheriumVisualClient implements ClientModInitializer {
 
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.aetherium_visuals.open_menu",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_E,
-                "category.aetherium_visuals"
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_E,
+                AetheriumVisualClient.CATEGORY
         ));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenuKey.consumeClick()) {
