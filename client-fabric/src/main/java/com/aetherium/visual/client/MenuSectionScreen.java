@@ -41,15 +41,15 @@ public final class MenuSectionScreen extends Screen {
                     ClientPlayNetworking.send(new ActionPayload(button.action()));
                 }
                 // Se cierra para ver la respuesta del plugin en el chat.
-                minecraft.setScreen(null);
+                minecraft.gui.setScreen(null);
             }).bounds(width / 2 - 154 + (i % 2) * 158, top + 122 + (i / 2) * 24, 150, 20).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width / 2 - 48, top + PANEL_HEIGHT - 26, 96, 20).build());
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         int w = Math.min(width - 24, 340);
         int x = (width - w) / 2;
