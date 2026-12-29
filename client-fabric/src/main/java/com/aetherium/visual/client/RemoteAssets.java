@@ -134,13 +134,17 @@ public final class RemoteAssets {
                 image.close();
                 return;
             }
+            // Capturamos dimensiones antes de transferir la imagen al proveedor GPU.
+            int imageWidth = image.getWidth();
+            int imageHeight = image.getHeight();
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
             Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
+            TextureResources resources = TextureResources.from2dImage(texture::toString, image);
             Minecraft.getInstance().getTextureManager()
-                    .registerProvider(texture, new ExternalTextureProvider(TextureResources.from2dImage(texture::toString, image)));
+                    .registerProvider(texture, new ExternalTextureProvider(resources));
             loaded.put(entry.id(), new Asset(entry.id(), entry.kind(), entry.name(), entry.sha256(),
-                    entry.layout(), texture, image.getWidth(), image.getHeight()));
+                    entry.layout(), texture, imageWidth, imageHeight));
         } catch (IOException exception) {
             System.err.println("[AETHERIUM Visual] Imagen no válida " + entry.name() + ": " + exception.getMessage());
         }
