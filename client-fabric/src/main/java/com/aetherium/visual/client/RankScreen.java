@@ -2,14 +2,14 @@ package com.aetherium.visual.client;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /** Iconos de rango pulsables; al elegir uno se muestran sus ventajas. */
@@ -55,16 +55,16 @@ public final class RankScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xD9101426);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, VisualAppearance.accent());
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, "RANGOS DE AVENTURERO",
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
+        context.centeredText(font, "RANGOS DE AVENTURERO",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
 
         int bottom = panelTop + panelHeight - 30;
@@ -73,11 +73,11 @@ public final class RankScreen extends Screen {
 
         int textLeft = panelLeft + 24 + iconSize;
         int textWidth = panelLeft + panelWidth - 12 - textLeft;
-        context.drawString(font, "Rango " + Ranks.name(selected),
+        context.text(font, "Rango " + Ranks.name(selected),
                 textLeft, detailTop + 2, VisualAppearance.accent());
         boolean mine = selected == Ranks.indexOf(DynamicUiConfig.playerRank());
         if (mine) {
-            context.drawString(font, "✔ Tu rango actual",
+            context.text(font, "✔ Tu rango actual",
                     textLeft, detailTop + 13, 0xFF8FE08F);
         }
 
@@ -95,18 +95,18 @@ public final class RankScreen extends Screen {
         maxScroll = Math.max(0, lines.size() - visible);
         scroll = Math.min(scroll, maxScroll);
         for (int i = scroll; i < Math.min(lines.size(), scroll + visible); i++) {
-            context.drawString(font, lines.get(i), textLeft, top + (i - scroll) * 10, 0xFFF0ECFA);
+            context.text(font, lines.get(i), textLeft, top + (i - scroll) * 10, 0xFFF0ECFA);
         }
         if (maxScroll > 0) {
-            context.drawString(font, "Rueda: ver más",
+            context.text(font, "Rueda: ver más",
                     panelLeft + 12, panelTop + panelHeight - 20, 0xFF88899B);
         }
     }
 
-    private void drawIcon(GuiGraphics context, int rank, int x, int y, int size) {
-        ResourceLocation texture = ResourceLocation.fromNamespaceAndPath("aetherium",
+    private void drawIcon(GuiGraphicsExtractor context, int rank, int x, int y, int size) {
+        Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                 "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
-        context.blit(RenderType::guiTextured, texture,
+        context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture,
                 x, y, 0.0F, 0.0F, size, size, 256, 256, 256, 256);
     }
 
@@ -127,11 +127,11 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
             if (rank == selected) context.fill(getX(), getY(), getX() + width, getY() + height, 0x55FFFFFF);
             drawIcon(context, rank, getX(), getY(), width);
             if (isHoveredOrFocused() || rank == selected) {
-                context.renderOutline(getX(), getY(), width, height, VisualAppearance.accent());
+                context.outline(getX(), getY(), width, height, VisualAppearance.accent());
             }
         }
 
