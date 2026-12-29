@@ -18,11 +18,12 @@ jobs:
         with:
           gradle-version: '9.8.0'
       - name: Migrate Fabric client sources from Yarn to Mojang mappings
+        working-directory: client-fabric
         run: |
-          gradle :client-fabric:migrateMappings \
+          gradle migrateMappings \
             --mappings "net.minecraft:mappings:1.21.4" \
-            --input "client-fabric/src/main/java" \
-            --output "client-fabric/remappedSrc"
+            --input "src/main/java" \
+            --output "remappedSrc"
       - name: Upload migrated sources for review
         uses: actions/upload-artifact@v4
         with:
