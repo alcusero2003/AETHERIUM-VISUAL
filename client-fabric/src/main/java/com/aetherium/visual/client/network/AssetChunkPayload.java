@@ -1,26 +1,26 @@
 package com.aetherium.visual.client.network;
 
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.packet.CustomPayload;
-import net.minecraft.util.Identifier;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
 
 /** Trozo de una imagen enviada por AETHERIUM CONTROL. */
-public record AssetChunkPayload(String sha256, int index, int total, byte[] data) implements CustomPayload {
-    public static final Id<AssetChunkPayload> ID = new Id<>(Identifier.of("aetherium", "asset"));
+public record AssetChunkPayload(String sha256, int index, int total, byte[] data) implements CustomPacketPayload {
+    public static final Type<AssetChunkPayload> ID = new Type<>(Identifier.fromNamespaceAndPath("aetherium", "asset"));
 
-    public static final PacketCodec<RegistryByteBuf, AssetChunkPayload> CODEC = PacketCodec.of(
+    public static final StreamCodec<RegistryFriendlyByteBuf, AssetChunkPayload> CODEC = StreamCodec.ofMember(
             (payload, buffer) -> {
-                buffer.writeString(payload.sha256());
+                buffer.writeUtf(payload.sha256());
                 buffer.writeVarInt(payload.index());
                 buffer.writeVarInt(payload.total());
                 buffer.writeByteArray(payload.data());
             },
-            buffer -> new AssetChunkPayload(buffer.readString(64), buffer.readVarInt(),
+            buffer -> new AssetChunkPayload(buffer.readUtf(64), buffer.readVarInt(),
                     buffer.readVarInt(), buffer.readByteArray(30000)));
 
     @Override
-    public Id<? extends CustomPayload> getId() {
+    public Type<? extends CustomPacketPayload> type() {
         return ID;
     }
 }

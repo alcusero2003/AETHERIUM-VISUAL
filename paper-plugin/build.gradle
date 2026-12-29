@@ -1,9 +1,13 @@
+plugins {
+    id 'java'
+}
+
 base {
     archivesName = 'aetherium-visual-paper'
 }
 
-version = '0.2.0'
+version = '0.3.0'
 
 dependencies {
-    compileOnly 'io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT'
+    compileOnly 'io.papermc.paper:paper-api:26.4.1.build.+'
 }

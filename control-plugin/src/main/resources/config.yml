@@ -35,3 +35,32 @@ rangos:
   SSS_PLUS: []
   LEGENDARIO: []
   MITICO: []
+
+# Botones dentro de cada sección del menú (máx. 6 por sección). El comando lo ejecuta el jugador.
+secciones:
+  market:
+    - { nombre: "Ver ofertas", comando: "mercado ver" }
+    - { nombre: "Mis ofertas", comando: "mercado mis" }
+    - { nombre: "Reclamar objetos", comando: "mercado reclamar" }
+  profile:
+    - { nombre: "Ver mi perfil", comando: "aeperfil" }
+    - { nombre: "Mi rango", comando: "aerank info" }
+  shop:
+    - { nombre: "Mi saldo", comando: "saldo" }
+    - { nombre: "Historial", comando: "historial" }
+    - { nombre: "Reclamar entregas", comando: "tienda reclamar" }
+  worlds:
+    - { nombre: "Mundo Celestial", comando: "aw celestial" }
+    - { nombre: "Mundo Dracónico", comando: "aw draconic" }
+    - { nombre: "Lobby", comando: "aw lobby" }
+    - { nombre: "Spawn", comando: "aw spawn" }
+
+# Avisos automáticos en pantalla.
+avisos:
+  rango: true
+  nivel_de_clase: true
+
+# Tienda visual. El id es el de un mercado ya creado en Economy
+# (por ejemplo, los que lista AETHERIUM-CIVILIZATIONS). Máx. 6.
+tiendas:
+  - { id: "aetherium:vanilla", nombre: "Tienda general" }

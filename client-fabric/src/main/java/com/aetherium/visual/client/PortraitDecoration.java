@@ -1,7 +1,7 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.Util;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Adornos del retrato, dibujados con rectángulos (sin texturas). */
 final class PortraitDecoration {
@@ -10,7 +10,7 @@ final class PortraitDecoration {
     private PortraitDecoration() {}
 
     /** headY es la parte superior de la cabeza; radius el tamaño del retrato. */
-    static void draw(DrawContext context, int centerX, int centerY, int headY, int radius) {
+    static void draw(GuiGraphicsExtractor context, int centerX, int centerY, int headY, int radius) {
         switch (VisualAppearance.portraitDecoration) {
             case 0 -> astral(context, centerX, centerY, radius);
             case 1 -> crown(context, centerX, headY - 3);
@@ -20,8 +20,8 @@ final class PortraitDecoration {
         }
     }
 
-    private static void astral(DrawContext context, int centerX, int centerY, int radius) {
-        double time = Util.getMeasuringTimeMs() / 1000.0;
+    private static void astral(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
+        double time = Util.getMillis() / 1000.0;
         for (int i = 0; i < 8; i++) {
             double angle = time * 0.3 + i * Math.PI / 4.0;
             int x = centerX + (int) (Math.cos(angle) * radius * 0.85);
@@ -30,7 +30,7 @@ final class PortraitDecoration {
         }
     }
 
-    private static void crown(DrawContext context, int centerX, int bottomY) {
+    private static void crown(GuiGraphicsExtractor context, int centerX, int bottomY) {
         context.fill(centerX - 9, bottomY - 3, centerX + 10, bottomY, GOLD);
         for (int point = -1; point <= 1; point++) {
             int x = centerX + point * 7;
@@ -43,7 +43,7 @@ final class PortraitDecoration {
         }
     }
 
-    private static void constellation(DrawContext context, int centerX, int centerY, int radius) {
+    private static void constellation(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
         float[][] stars = {{-.85F, -.35F}, {-.55F, -.75F}, {-.1F, -.9F}, {.45F, -.7F}, {.85F, -.25F}, {.7F, .3F}};
         for (int i = 0; i < stars.length; i++) {
             int x = centerX + (int) (stars[i][0] * radius);
@@ -59,7 +59,7 @@ final class PortraitDecoration {
         }
     }
 
-    private static void laurel(DrawContext context, int centerX, int centerY, int radius) {
+    private static void laurel(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
         for (int side = -1; side <= 1; side += 2) {
             for (int i = 0; i < 8; i++) {
                 double angle = Math.toRadians(100 + i * 17);
@@ -70,7 +70,7 @@ final class PortraitDecoration {
         }
     }
 
-    private static void diamond(DrawContext context, int x, int y, int size, int color) {
+    private static void diamond(GuiGraphicsExtractor context, int x, int y, int size, int color) {
         for (int dy = -size; dy <= size; dy++) {
             int half = size - Math.abs(dy);
             context.fill(x - half, y + dy, x + half + 1, y + dy + 1, color);

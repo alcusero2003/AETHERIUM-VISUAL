@@ -1,10 +1,10 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.ingame.InventoryScreen;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.gui.GuiPipeline;
 
 /** Marco elegido, dibujado en el juego arriba a la izquierda con datos del jugador en vivo. */
 public final class FrameHud {
@@ -22,17 +22,17 @@ public final class FrameHud {
 
     private FrameHud() {}
 
-    static void render(DrawContext context) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        ClientPlayerEntity player = client.player;
+    static void render(GuiGraphicsExtractor context) {
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer player = client.player;
         int index = VisualAppearance.frame;
         RemoteAssets.Asset remote = RemoteAssets.find(VisualAppearance.remoteFrame);
-        if ((index < 0 && remote == null) || player == null || client.options.hudHidden
-                || client.getDebugHud().shouldShowDebugHud()
-                || client.currentScreen instanceof MainMenuScreen
-                || client.currentScreen instanceof MenuSectionScreen
-                || client.currentScreen instanceof RankScreen
-                || client.currentScreen instanceof VisualLibraryScreen) {
+        if ((index < 0 && remote == null) || player == null
+                || client.getDebugOverlay().showDebugScreen()
+                || client.gui.screen() instanceof MainMenuScreen
+                || client.gui.screen() instanceof MenuSectionScreen
+                || client.gui.screen() instanceof RankScreen
+                || client.gui.screen() instanceof VisualLibraryScreen) {
             return;
         }
 
@@ -40,31 +40,31 @@ public final class FrameHud {
         int sourceWidth = remote == null ? 900 : remote.width();
         int sourceHeight = remote == null ? VisualAppearance.frameTextureHeight(index) : remote.height();
         boolean wide = remote == null && index == 12; // marco alargado
-        int width = wide ? Math.max(190, Math.min(300, context.getScaledWindowWidth() * 3 / 8))
-                : Math.max(150, Math.min(240, context.getScaledWindowWidth() * 3 / 10));
+        int width = wide ? Math.max(190, Math.min(300, context.guiWidth() * 3 / 8))
+                : Math.max(150, Math.min(240, context.guiWidth() * 3 / 10));
         int height = width * sourceHeight / sourceWidth;
         int x = 4;
         int y = 4;
-        context.drawTexture(RenderLayer::getGuiTextured, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
+        context.blit(GuiPipeline.TEXTURED, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
                 x, y, 0.0F, 0.0F, width, height, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
 
         // Personaje de cuerpo entero, de frente, dentro del círculo (mide 1,8 bloques).
         int centerX = x + Math.round(width * layout[0]);
         int centerY = y + Math.round(height * layout[1]);
         int radius = Math.round(width * layout[2]);
-        InventoryScreen.drawEntity(context, centerX - radius, centerY - radius,
-                centerX + radius, centerY + radius, Math.round(radius * (wide ? 1.1F : 0.85F)),
-                0.0625F, centerX, centerY, player);
+        EntityPortraitWidget.extractEntityInInventoryFollowsMouse(context, centerX - radius, centerY - radius,
+                centerX + radius, centerY + radius, radius * (wide ? 1.1F : 0.85F),
+                0.0625F, player);
 
         int rankIndex = Ranks.indexOf(DynamicUiConfig.playerRank());
         String rank = rankIndex < 0 ? "Rango —" : "Rango " + Ranks.name(rankIndex);
         String level = (rankIndex < 0 ? "" : rank + " · ") + "Nivel " + player.experienceLevel;
         String name = player.getName().getString();
-        String armor = "Armadura " + player.getArmor();
-        String online = client.getNetworkHandler() == null ? "" :
-                client.getNetworkHandler().getPlayerList().size() + " en línea";
+        String armor = "Armadura " + player.getArmorValue();
+        String online = client.getConnection() == null ? "" :
+                client.getConnection().getOnlinePlayers().size() + " en línea";
         String health = "Vida " + (int) Math.ceil(player.getHealth()) + "/" + (int) player.getMaxHealth();
-        String food = "Comida " + player.getHungerManager().getFoodLevel() + "/20";
+        String food = "Comida " + player.getFoodData().getFoodLevel() + "/20";
         String position = player.getBlockX() + " " + player.getBlockY() + " " + player.getBlockZ();
         // El orden sigue los iconos de cada marco; el 12 los tiene distintos.
         // El marco 13 tiene: persona, gema, estrella, escudo, moneda, corona y destello.
@@ -79,13 +79,13 @@ public final class FrameHud {
         float textX = x + width * layout[3];
         float maxWidth = width * (layout[4] - layout[3]);
         for (int i = 0; i < info.length; i++) {
-            float scale = Math.min(baseScale, maxWidth / Math.max(1, client.textRenderer.getWidth(info[i])));
+            float scale = Math.min(baseScale, maxWidth / Math.max(1, client.font.width(info[i])));
             float textY = y + height * layout[5] + step * i - 4 * scale;
-            context.getMatrices().push();
-            context.getMatrices().translate(textX, textY, 0);
-            context.getMatrices().scale(scale, scale, 1);
-            context.drawTextWithShadow(client.textRenderer, info[i], 0, 0, 0xFFF0ECFA);
-            context.getMatrices().pop();
+            context.pose().pushMatrix();
+            context.pose().translate(textX, textY);
+            context.pose().scale(scale, scale);
+            context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
+            context.pose().popMatrix();
         }
     }
 }

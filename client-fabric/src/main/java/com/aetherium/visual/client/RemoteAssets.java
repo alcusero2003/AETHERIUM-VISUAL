@@ -5,13 +5,13 @@ import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.texture.NativeImage;
-import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.util.Identifier;
-
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+import net.minecraft.resources.Identifier;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -119,7 +119,7 @@ public final class RemoteAssets {
     /** Al salir del servidor, sus imágenes dejan de estar disponibles (la caché permanece). */
     static void clear() {
         for (Asset asset : loaded.values()) {
-            MinecraftClient.getInstance().getTextureManager().destroyTexture(asset.texture());
+            Minecraft.getInstance().getTextureManager().release(asset.texture());
         }
         loaded.clear();
         declared.clear();
@@ -134,13 +134,17 @@ public final class RemoteAssets {
                 image.close();
                 return;
             }
+            // Capturamos dimensiones antes de transferir la imagen al proveedor GPU.
+            int imageWidth = image.getWidth();
+            int imageHeight = image.getHeight();
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
-            Identifier texture = Identifier.of("aetherium",
+            Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
-            MinecraftClient.getInstance().getTextureManager()
-                    .registerTexture(texture, new NativeImageBackedTexture(image));
+            TextureResources resources = TextureResources.from2dImage(texture::toString, image);
+            Minecraft.getInstance().getTextureManager()
+                    .registerProvider(texture, new ExternalTextureProvider(resources));
             loaded.put(entry.id(), new Asset(entry.id(), entry.kind(), entry.name(), entry.sha256(),
-                    entry.layout(), texture, image.getWidth(), image.getHeight()));
+                    entry.layout(), texture, imageWidth, imageHeight));
         } catch (IOException exception) {
             System.err.println("[AETHERIUM Visual] Imagen no válida " + entry.name() + ": " + exception.getMessage());
         }

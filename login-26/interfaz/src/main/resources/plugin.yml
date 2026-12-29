@@ -1,0 +1,13 @@
+name: AETHERIUM-Interfaz
+version: '${version}'
+main: com.aetherium.interfaz.InterfazPlugin
+api-version: '26.4'
+description: Mensajes, avisos y fondos para el mod AETHERIUM Login.
+commands:
+  aethinterfaz:
+    description: Recarga la interfaz o publica un aviso.
+    usage: /aethinterfaz <reload|aviso texto|aviso off>
+    permission: aetherium.interfaz.admin
+permissions:
+  aetherium.interfaz.admin:
+    default: op
