@@ -72,7 +72,7 @@ final class GameClient {
             }
             for (int i = 0; i < 9; i++) {
                 while (slots[i].consumeClick()) {
-                    if (GameData.skills != null && client.screen == null
+                    if (GameData.skills != null && client.gui.screen() == null
                             && ClientPlayNetworking.canSend(GamePayloads.SkillUse.ID)) {
                         ClientPlayNetworking.send(new GamePayloads.SkillUse(i + 1));
                     }
@@ -114,7 +114,7 @@ final class GameClient {
             PayloadTypeRegistry.clientboundPlay().register(id, codec);
             ClientPlayNetworking.registerGlobalReceiver(id, (payload, context) -> {
                 handler.accept(payload);
-                if (context.client().screen instanceof DataScreen screen) screen.refresh();
+                if (context.client().gui.screen() instanceof DataScreen screen) screen.refresh();
             });
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal ocupado: " + exception.getMessage());
