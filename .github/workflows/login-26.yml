@@ -16,19 +16,14 @@ jobs:
       - name: Clases del juego (diagnóstico)
         if: failure()
         run: |
-          for jar in $(find ~/.gradle login-26 -name '*.jar' -path '*minecraft*' | head -20); do
-            unzip -l "$jar" | grep -oE 'com/mojang/[a-zA-Z0-9/]*(NativeImage|DynamicTexture)[a-zA-Z]*\.class|net/minecraft/[a-zA-Z0-9/]*(DynamicTexture|TextureManager)[a-zA-Z]*\.class' | while read c; do
-              echo "== $c"; javap -cp "$jar" "${c%.class}" | grep -E "DynamicTexture\(|public void register|release|static .*read\("
-            done
-          done 2>/dev/null | head -60
-      - uses: actions/upload-artifact@v4
-        with:
-          name: aetherium-login-26.4-1.0.0
-          path: |
-            login-26/client/build/libs/*.jar
-            login-26/server/build/libs/*.jar
-            login-26/interfaz/build/libs/*.jar
-          if-no-files-found: error
+          for jar in $(find ~/.gradle login-26 .gradle -name '*.jar' -path '*26.4.1*' | grep -i minecraft); do
+            classes=$(unzip -l "$jar" | grep -oE '(com/mojang|net/minecraft)/[a-zA-Z0-9/]*(NativeImage|DynamicTexture|TextureManager)\.class')
+            [ -z "$classes" ] && continue
+            echo "JAR $jar"
+            for c in $classes; do echo "== $c"; javap -cp "$jar" "${c%.class}" | grep -E "DynamicTexture\(|void register|release|static .*read\(|^public"; done
+            break
+          done
+
   prueba:
     needs: build
     runs-on: ubuntu-24.04
