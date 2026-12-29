@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -120,11 +119,8 @@ abstract class AuthScreen extends Screen {
         minecraft.gui.toastManager().clear();
     }
 
-    /** Esc abre el menú de pausa para poder salir del servidor. */
-    @Override
-    public void onClose() {
-        minecraft.gui.setScreen(new PauseScreen(true));
-    }
+    /** Esc no hace nada: para salir está el botón Desconectarse de la bienvenida. */
+    @Override public boolean shouldCloseOnEsc() { return false; }
 
     @Override public boolean isPauseScreen() { return false; }
 }

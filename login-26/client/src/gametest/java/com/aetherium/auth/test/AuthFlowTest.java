@@ -24,10 +24,23 @@ public class AuthFlowTest implements FabricClientGameTest {
         context.waitTicks(200);
         shot("01-bienvenida");
 
-        // Esc abre la pausa y al cerrarla vuelve el registro.
-        context.getInput().pressKey(ESC);
-        waitScreen("PauseScreen");
-        context.getInput().pressKey(ESC);
+        // Esc no saca de las pantallas; el botón Desconectarse vuelve a la lista de servidores.
+        escKeeps("WelcomeScreen");
+        click(633, 747);
+        waitScreen("RegisterScreen");
+        escKeeps("RegisterScreen");
+        click(147, 860);
+        waitScreen("WelcomeScreen");
+        click(1044, 747);
+        waitScreen("LoginScreen");
+        escKeeps("LoginScreen");
+        click(817, 826);
+        waitScreen("WelcomeScreen");
+        click(170, 860);
+        waitScreen("JoinMultiplayerScreen");
+        shot("14-desconectado");
+        System.out.println("CARGA: Esc bloqueado y Desconectarse OK");
+        connect();
         waitScreen("WelcomeScreen");
 
         click(633, 747);
@@ -59,6 +72,7 @@ public class AuthFlowTest implements FabricClientGameTest {
         waitScreen("LoadingScreen");
         long start = System.nanoTime();
         shot("10-carga-inicio");
+        escKeeps("LoadingScreen");
         context.waitTicks(200);
         shot("11-carga-medio");
         requireScreen("LoadingScreen");
@@ -150,6 +164,12 @@ public class AuthFlowTest implements FabricClientGameTest {
         context.runOnClient(client -> ConnectScreen.startConnecting(new TitleScreen(), client,
                 ServerAddress.parseString("127.0.0.1:25565"),
                 new ServerData("prueba", "127.0.0.1:25565", ServerData.Type.OTHER), false, null));
+    }
+
+    private void escKeeps(String screen) {
+        context.getInput().pressKey(ESC);
+        context.waitTicks(10);
+        requireScreen(screen);
     }
 
     private void command(String command) {

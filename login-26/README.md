@@ -26,3 +26,5 @@ Cambia el contenido sin actualizar el mod.
 
 Los fondos y marcos de HUD del mod VISUAL (1.21.4) se ponen en
 `plugins/AETHERIUM-Control/imagenes/` de su servidor.
+
+Esc no cierra las pantallas de registro, sesión ni carga. La bienvenida tiene el botón Desconectarse.
