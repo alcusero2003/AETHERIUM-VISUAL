@@ -12,7 +12,7 @@ final class SkillHud {
     static void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         GameData.Skills data = GameData.skills;
-        if (data == null || client.player == null || client.options.hideGui || client.screen != null
+        if (data == null || client.player == null || client.gui.screen() != null
                 || client.getDebugOverlay().showDebugScreen()) return;
         boolean any = false;
         for (int slot = 1; slot <= 9; slot++) any |= data.inSlot(slot) != null;
