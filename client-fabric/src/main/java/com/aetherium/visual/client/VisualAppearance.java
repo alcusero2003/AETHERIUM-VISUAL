@@ -1,8 +1,7 @@
 package com.aetherium.visual.client;
 
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 public final class VisualAppearance {
     public static volatile int theme = 0;
@@ -92,31 +91,31 @@ public final class VisualAppearance {
         return BACKGROUND_NAMES.clone();
     }
 
-    public static ResourceLocation frameTexture() {
+    public static Identifier frameTexture() {
         return frameTexture(frame);
     }
 
-    public static ResourceLocation frameTexture(int index) {
+    public static Identifier frameTexture(int index) {
         int safe = Math.max(0, Math.min(index, FRAME_HEIGHTS.length - 1)) + 1;
-        return ResourceLocation.fromNamespaceAndPath("aetherium", "textures/gui/frames/frame" + safe + ".png");
+        return Identifier.fromNamespaceAndPath("aetherium", "textures/gui/frames/frame" + safe + ".png");
     }
 
     public static int frameTextureHeight(int index) {
         return FRAME_HEIGHTS[Math.max(0, Math.min(index, FRAME_HEIGHTS.length - 1))];
     }
 
-    public static ResourceLocation backgroundTexture() {
+    public static Identifier backgroundTexture() {
         return backgroundTexture(background);
     }
 
-    public static ResourceLocation backgroundTexture(int index) {
+    public static Identifier backgroundTexture(int index) {
         String id = BACKGROUND_IDS[Math.max(0, Math.min(index, BACKGROUND_IDS.length - 1))];
-        return ResourceLocation.fromNamespaceAndPath("aetherium", "textures/gui/characters/" + id + ".png");
+        return Identifier.fromNamespaceAndPath("aetherium", "textures/gui/characters/" + id + ".png");
     }
 
-    public static ResourceLocation backgroundThumbnail(int index) {
+    public static Identifier backgroundThumbnail(int index) {
         String id = BACKGROUND_IDS[Math.max(0, Math.min(index, BACKGROUND_IDS.length - 1))];
-        return ResourceLocation.fromNamespaceAndPath("aetherium", "textures/gui/thumbs/" + id + ".png");
+        return Identifier.fromNamespaceAndPath("aetherium", "textures/gui/thumbs/" + id + ".png");
     }
 
     public static int backgroundTextureWidth() {
@@ -124,15 +123,15 @@ public final class VisualAppearance {
     }
 
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
-    public static void drawBackground(GuiGraphics context, int width, int height) {
+    public static void drawBackground(GuiGraphicsExtractor context, int width, int height) {
         RemoteAssets.Asset remote = RemoteAssets.find(remoteBackground);
-        ResourceLocation texture = remote != null ? remote.texture() : backgroundTexture();
+        Identifier texture = remote != null ? remote.texture() : backgroundTexture();
         int textureWidth = remote != null ? remote.width() : backgroundTextureWidth();
         int textureHeight = remote != null ? remote.height() : 540;
         float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
         int regionWidth = Math.min(textureWidth, Math.round(width / scale));
         int regionHeight = Math.min(textureHeight, Math.round(height / scale));
-        context.blit(RenderType::guiTextured, texture, 0, 0,
+        context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, 0, 0,
                 (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
                 width, height, regionWidth, regionHeight, textureWidth, textureHeight);
     }
