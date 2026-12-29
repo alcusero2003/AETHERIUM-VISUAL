@@ -256,7 +256,7 @@ public final class ShopScreen extends DataScreen {
                 int x = 10 + (i % groupCols) * (groupW + 8);
                 int y = top + (i / groupCols) * 58;
                 ItemStack icon = stack(material.icon());
-                if (!icon.isEmpty()) context.renderItem(icon, x + 9, y + 13);
+                if (!icon.isEmpty()) context.item(icon, x + 9, y + 13);
                 context.text(font, material.name(), x + 34, y + 12, 0xFFF4ECFF);
                 context.text(font, material.count() + " materiales", x + 34, y + 27, 0xFFE7C978);
             }
@@ -269,9 +269,9 @@ public final class ShopScreen extends DataScreen {
                 int x = 10 + (n % columns()) * (CARD_W + 8);
                 int y = top + (n / columns()) * (CARD_H + 6);
                 context.fill(x, y, x + CARD_W, y + CARD_H, 0xDD2A1538);
-                context.renderOutline(x, y, CARD_W, CARD_H, 0xFF6D3B8F);
+                context.outline(x, y, CARD_W, CARD_H, 0xFF6D3B8F);
                 ItemStack itemStack = stack(item.material());
-                if (!itemStack.isEmpty()) context.renderItem(itemStack, x + 5, y + 6);
+                if (!itemStack.isEmpty()) context.item(itemStack, x + 5, y + 6);
                 String name = itemStack.isEmpty() ? item.material() : itemStack.getHoverName().getString();
                 context.text(font,
                         font.plainSubstrByWidth(name, CARD_W - 38), x + 29, y + 7, 0xFFF4ECFF);
@@ -287,7 +287,7 @@ public final class ShopScreen extends DataScreen {
                 context.text(font, "Comprar " + buyQuantity,
                         buyX + 22, buyY + 5, 0xFFFFE7B0);
                 if (mouseX >= x + 29 && mouseX <= x + CARD_W - 8 && mouseY >= y + 5 && mouseY <= y + 21) {
-                    context.renderTooltip(font, Component.literal(name), mouseX, mouseY);
+                    context.setTooltipForNextFrame(font, Component.literal(name), mouseX, mouseY);
                 }
             }
         }
