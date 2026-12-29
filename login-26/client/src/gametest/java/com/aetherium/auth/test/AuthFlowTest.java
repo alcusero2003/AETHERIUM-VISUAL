@@ -83,6 +83,10 @@ public class AuthFlowTest implements FabricClientGameTest {
         context.waitTicks(40);
         shot("05-dentro");
 
+        // En creativo para que el personaje no muera en el Nether durante la prueba.
+        command("gamemode creative");
+        context.waitTicks(10);
+
         // Un salto corto no carga; uno lejano y un cambio de mundo sí.
         command("tp @s ~3 ~ ~");
         context.waitTicks(40);
