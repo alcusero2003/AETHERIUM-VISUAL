@@ -121,7 +121,7 @@ public final class CommerceScreen extends DataScreen {
         // La diosa va siempre dentro del cuadro, a la derecha, con el tamaño que permita su alto.
         int artSize = Math.min(164, panelHeight - 6);
         int textWidth = panelWidth - artSize - 36;
-        String heading = hovered < 0 ? "GUÍA DE COMERCIO" : LABELS[hovered].replace("\\n", " ").toUpperCase();
+        String heading = hovered < 0 ? "GUÍA DE COMERCIO" : LABELS[hovered].replace("\n", " ").toUpperCase();
         String help = hovered < 0
                 ? "Elige una sección. Pasa el cursor sobre cada emblema para consultar cómo funciona."
                 : HELP[hovered];
