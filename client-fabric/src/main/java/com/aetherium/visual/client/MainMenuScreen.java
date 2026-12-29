@@ -4,16 +4,15 @@ import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.GamePayloads;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.text.NumberFormat;
@@ -139,11 +138,11 @@ public final class MainMenuScreen extends Screen {
     }
 
     /** null si la sección no tiene icono propio (botones nuevos del servidor). */
-    private static ResourceLocation icon(String id) {
+    private static Identifier icon(String id) {
         String name = canonical(id);
         String texture = name.equals("commerce") ? "shop" : name;
         return description(name).isEmpty() ? null
-                : ResourceLocation.fromNamespaceAndPath("aetherium", "textures/gui/icons/" + texture + ".png");
+                : Identifier.fromNamespaceAndPath("aetherium", "textures/gui/icons/" + texture + ".png");
     }
 
     /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
@@ -240,19 +239,19 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
         context.fill(0, 0, width, height, 0x66090B15);
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         renderBackground(context, mouseX, mouseY, delta);
 
         int centerX = (gridLeft + gridRight) / 2;
-        context.drawCenteredString(font, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
-        context.drawCenteredString(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO", centerX, 21, GOLD);
+        context.centeredText(font, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
+        context.centeredText(font, "EL MUNDO DECIDIRÁ QUÉ HACER CONTIGO", centerX, 21, GOLD);
 
         // Las tarjetas se recortan al área visible; pestañas y Cerrar no.
         context.enableScissor(gridLeft, GRID_TOP, gridRight, gridBottom);
@@ -274,8 +273,8 @@ public final class MainMenuScreen extends Screen {
         }
     }
 
-    private void drawProfile(GuiGraphics context, int mouseX, int mouseY) {
-        context.drawCenteredString(font, "PERFIL DEL AVENTURERO", leftWidth / 2, 10, GOLD);
+    private void drawProfile(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+        context.centeredText(font, "PERFIL DEL AVENTURERO", leftWidth / 2, 10, GOLD);
 
         int modelSize = Math.max(112, Math.min(height / 3, leftWidth - 72));
         int centerX = leftWidth / 2;
@@ -296,15 +295,15 @@ public final class MainMenuScreen extends Screen {
                 : profile == null ? "" : profile.rank();
         int rank = Ranks.indexOf(rankValue);
         if (rank >= 0) {
-            ResourceLocation badge = ResourceLocation.fromNamespaceAndPath("aetherium",
+            Identifier badge = Identifier.fromNamespaceAndPath("aetherium",
                     "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
-            context.blit(RenderType::guiTextured, badge, leftWidth - 48, 24,
+            context.blit(RenderPipelines.GUI_TEXTURED, badge, leftWidth - 48, 24,
                     0.0F, 0.0F, 40, 40, 256, 256, 256, 256);
         }
 
         String name = minecraft != null && minecraft.player != null
                 ? minecraft.player.getName().getString() : "Aventurero";
-        context.drawCenteredString(font, name, centerX, modelBottom + 8, PALE);
+        context.centeredText(font, name, centerX, modelBottom + 8, PALE);
 
         // Los campos no asignados o no disponibles se mantienen como "—".
         String race = profile == null || profile.race().isBlank() ? "—" : profile.race();
@@ -328,15 +327,15 @@ public final class MainMenuScreen extends Screen {
         context.fill(10, top - 4, leftWidth - 10, top + step * info.length, 0x99101426);
         for (int i = 0; i < info.length; i++) {
             int y = top + i * step;
-            context.drawString(font, info[i][0], 18, y, MUTED);
-            context.drawString(font, info[i][1],
+            context.text(font, info[i][0], 18, y, MUTED);
+            context.text(font, info[i][1],
                     leftWidth - 18 - font.width(info[i][1]), y, PALE);
         }
     }
 
     /** Plataforma luminosa con partículas doradas bajo el personaje. */
-    private void drawPlatform(GuiGraphics context, int centerX, int centerY, int radius) {
-        double time = Util.getMillis() / 1000.0;
+    private void drawPlatform(GuiGraphicsExtractor context, int centerX, int centerY, int radius) {
+        double time = System.currentTimeMillis() / 1000.0;
         int rgb = VisualAppearance.accent() & 0x00FFFFFF;
         int pulse = (int) (10 * Math.sin(time * 2.0));
 
@@ -393,7 +392,7 @@ public final class MainMenuScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             boolean focused = isHoveredOrFocused() && mouseY >= GRID_TOP && mouseY < gridBottom;
@@ -401,27 +400,27 @@ public final class MainMenuScreen extends Screen {
             context.fill(x, y + height - 2, x + width, y + height, VisualAppearance.accent());
             if (focused) context.renderOutline(x, y, width, height, VisualAppearance.accent());
 
-            ResourceLocation texture = icon(entry.id());
+            Identifier texture = icon(entry.id());
             int size = focused ? 46 : 42;
             if (texture != null) {
-                context.blit(RenderType::guiTextured, texture,
+                context.blit(RenderPipelines.GUI_TEXTURED, texture,
                         x + (width - size) / 2, y + 25 - size / 2, 0.0F, 0.0F,
                         size, size, 128, 128, 128, 128);
             } else {
-                context.drawCenteredString(font, "✦", x + width / 2, y + 21, GOLD);
+                context.centeredText(font, "✦", x + width / 2, y + 21, GOLD);
             }
             drawFitted(context, entry.label(), x + width / 2, y + 49, 1.0F, focused ? GOLD : PALE);
             drawFitted(context, description(entry.id()), x + width / 2, y + 62, 0.75F, MUTED);
         }
 
         /** Texto centrado que se reduce si no cabe en la tarjeta. */
-        private void drawFitted(GuiGraphics context, String text, int centerX, int y, float scale, int color) {
+        private void drawFitted(GuiGraphicsExtractor context, String text, int centerX, int y, float scale, int color) {
             if (text.isEmpty()) return;
             float fitted = Math.min(scale, (width - 6) / (float) Math.max(1, font.width(text)));
             context.pose().pushPose();
             context.pose().translate(centerX, y, 0);
             context.pose().scale(fitted, fitted, 1);
-            context.drawCenteredString(font, text, 0, 0, color);
+            context.centeredText(font, text, 0, 0, color);
             context.pose().popPose();
         }
 
