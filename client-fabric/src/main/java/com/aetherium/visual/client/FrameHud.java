@@ -1,10 +1,10 @@
 package com.aetherium.visual.client;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 
 /** Marco elegido, dibujado en el juego arriba a la izquierda con datos del jugador en vivo. */
 public final class FrameHud {
@@ -22,7 +22,7 @@ public final class FrameHud {
 
     private FrameHud() {}
 
-    static void render(GuiGraphics context) {
+    static void render(GuiGraphicsExtractor context) {
         Minecraft client = Minecraft.getInstance();
         LocalPlayer player = client.player;
         int index = VisualAppearance.frame;
@@ -45,7 +45,7 @@ public final class FrameHud {
         int height = width * sourceHeight / sourceWidth;
         int x = 4;
         int y = 4;
-        context.blit(RenderType::guiTextured, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
+        context.blit(RenderPipelines.GUI_TEXTURED, remote == null ? VisualAppearance.frameTexture(index) : remote.texture(),
                 x, y, 0.0F, 0.0F, width, height, sourceWidth, sourceHeight, sourceWidth, sourceHeight);
 
         // Personaje de cuerpo entero, de frente, dentro del círculo (mide 1,8 bloques).
@@ -84,7 +84,7 @@ public final class FrameHud {
             context.pose().pushPose();
             context.pose().translate(textX, textY, 0);
             context.pose().scale(scale, scale, 1);
-            context.drawString(client.font, info[i], 0, 0, 0xFFF0ECFA);
+            context.text(client.font, info[i], 0, 0, 0xFFF0ECFA);
             context.pose().popPose();
         }
     }
