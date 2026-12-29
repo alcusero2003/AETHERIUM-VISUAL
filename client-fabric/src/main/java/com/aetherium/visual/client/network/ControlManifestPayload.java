@@ -3,11 +3,11 @@ package com.aetherium.visual.client.network;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public record ControlManifestPayload(String json) implements CustomPacketPayload {
     public static final Type<ControlManifestPayload> ID =
-            new Type<>(ResourceLocation.fromNamespaceAndPath("aetherium", "control"));
+            new Type<>(Identifier.fromNamespaceAndPath("aetherium", "control"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ControlManifestPayload> CODEC =
             StreamCodec.ofMember(
