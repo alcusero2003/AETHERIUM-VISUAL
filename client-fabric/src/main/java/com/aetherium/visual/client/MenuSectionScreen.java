@@ -59,8 +59,11 @@ public final class MenuSectionScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
+        super.extractRenderState(context);
         int y = (height - PANEL_HEIGHT) / 2;
         if (icon != null) {
             context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, icon, width / 2 - 28, y + 8,
