@@ -225,9 +225,12 @@ public final class ShopScreen extends DataScreen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
         GameData.Shop data = GameData.shop;
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        super.extractRenderState(context);
         int currentPage = data == null ? 0 : data.page();
         int serverPages = data == null ? 1 : data.pages();
         int pageSpan = localPageSpan();
