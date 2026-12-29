@@ -2,7 +2,7 @@ package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.AuctionPayloads;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -121,16 +121,16 @@ public final class AuctionScreen extends DataScreen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawString(font, "Precio inicial (AC)", 10, 47, 0xFFE7C978);
-        context.drawString(font, "Horas", 104, 47, 0xFFE7C978);
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
+        context.text(font, "Precio inicial (AC)", 10, 47, 0xFFE7C978);
+        context.text(font, "Horas", 104, 47, 0xFFE7C978);
 
         AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
         if (snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
-            context.drawString(font, "Cargando subastas...", 10, 84, 0xFFB9B4CA);
+            context.text(font, "Cargando subastas...", 10, 84, 0xFFB9B4CA);
         } else if (snapshot.auctions().isEmpty()) {
-            context.drawString(font, mine ? "No tienes subastas activas." : "No hay subastas activas.",
+            context.text(font, mine ? "No tienes subastas activas." : "No hay subastas activas.",
                     10, 88, 0xFFB9B4CA);
         } else {
             for (int i = 0; i < Math.min(6, snapshot.auctions().size()); i++) {
@@ -138,20 +138,20 @@ public final class AuctionScreen extends DataScreen {
                 int y = 88 + i * 32;
                 context.fill(8, y, width - 8, y + 28, 0x77101426);
                 String label = auction.label() + " x" + auction.quantity() + "  ·  #" + auction.id();
-                context.drawString(font, font.plainSubstrByWidth(label, width - 132),
+                context.text(font, font.plainSubstrByWidth(label, width - 132),
                         14, y + 3, 0xFFF0ECFA);
                 String bid = "Actual: " + auction.currentBid() + " AC  ·  Mínima: "
                         + auction.minimumBid() + " AC  ·  " + Math.max(0, (auction.endsAt() - System.currentTimeMillis()) / 60_000L) + " min";
-                context.drawString(font, font.plainSubstrByWidth(bid, width - 132),
+                context.text(font, font.plainSubstrByWidth(bid, width - 132),
                         14, y + 16, 0xFFE7C978);
             }
         }
 
         if (!AuctionData.claimables.isEmpty()) {
-            context.drawString(font, "Objetos pendientes de reclamar:", 10, height - 82, 0xFFE7C978);
+            context.text(font, "Objetos pendientes de reclamar:", 10, height - 82, 0xFFE7C978);
             for (int i = 0; i < Math.min(2, AuctionData.claimables.size()); i++) {
                 AuctionPayloads.Claimable item = AuctionData.claimables.get(i);
-                context.drawString(font, item.label() + " x" + item.quantity(),
+                context.text(font, item.label() + " x" + item.quantity(),
                         10 + i * 116, height - 48, 0xFFF0ECFA);
             }
         }
@@ -159,7 +159,7 @@ public final class AuctionScreen extends DataScreen {
         AuctionPayloads.Result result = AuctionData.result;
         if (result != null && !result.message().isBlank()) {
             int color = result.success() ? 0xFF8FE0A0 : 0xFFFF9A8E;
-            context.drawString(font, font.plainSubstrByWidth(result.message(), width - 20),
+            context.text(font, font.plainSubstrByWidth(result.message(), width - 20),
                     10, height - 94, color);
         }
     }
