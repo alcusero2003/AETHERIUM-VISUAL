@@ -17,12 +17,12 @@ jobs:
         if: failure()
         run: |
           jar=$(find ~/.gradle -name 'minecraft-merged-deobf-26.4.1.jar' | head -1)
-          javap -cp $jar net.minecraft.client.renderer.texture.TextureManager
-          unzip -l $jar | grep -oE 'net/minecraft/client/renderer/texture/[A-Za-z0-9_$]*\.class'
-          for c in TextureProvider 'TextureProvider$IntermediaryResources' TextureHandle SimpleTexture ReloadableTexture AbstractTexture 'TextureHandle$Simple' SimpleTextureProvider NativeImageProvider TextureContents; do
-            echo "== $c"; javap -cp $jar "net.minecraft.client.renderer.texture.$c" 2>/dev/null
+          T=net.minecraft.client.renderer.texture
+          for c in TextureProvider2d Base64TextureProvider2d VanillaTextureProvider2d ExternalTextureProvider 'ExternalTextureProvider$ExternalTexture' SkinTextureDownloader TextureResources 'TextureResources$Mipped' TextureContents; do
+            echo "== $c"; javap -p -cp $jar "$T.$c" 2>&1 | head -30 || true
           done
-          echo "== usos"; for c in $(unzip -l $jar | grep -oE 'net/minecraft/client/[A-Za-z0-9_/]*(Skin|Map|Font|Icon|Realms)[A-Za-z]*\.class' | head -40); do javap -c -cp $jar "${c%.class}" | grep -E "registerProvider|TextureProvider\.|TextureHandle\.(of|create)" | sed "s|^|$c |"; done | head -20
+          echo "== Skin"; javap -c -p -cp $jar "$T.SkinTextureDownloader" | grep -B3 -A3 registerProvider | grep -E "invoke|new " | head -20 || true
+          echo "== Base64"; javap -c -p -cp $jar "$T.Base64TextureProvider2d" | grep -E "invoke|new |public|protected" | head -60 || true
 
   prueba:
     needs: build
