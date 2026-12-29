@@ -1,8 +1,11 @@
 package com.aetherium.visual.client;
 
+import net.minecraft.client.gui.GuiPipeline;
+
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -44,7 +47,7 @@ public final class RankScreen extends Screen {
                     panelTop + 24 + (i / 6) * (cell + 6), cell, i));
         }
         detailTop = panelTop + 24 + 2 * (cell + 6) + 4;
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 26, 120, 20).build());
     }
 
@@ -55,7 +58,7 @@ public final class RankScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xD9101426);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, VisualAppearance.accent());
@@ -124,19 +127,19 @@ public final class RankScreen extends Screen {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             selected = rank;
             scroll = 0;
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             int mouseX = context.mouseX();
             int mouseY = context.mouseY();
             float delta = context.partialTicks();
             if (rank == selected) context.fill(getX(), getY(), getX() + width, getY() + height, 0x55FFFFFF);
             drawIcon(context, rank, getX(), getY(), width);
-            if (isHoveredOrFocused() || rank == selected) {
+            if ((isHovered() || isFocused()) || rank == selected) {
                 context.outline(getX(), getY(), width, height, VisualAppearance.accent());
             }
         }
