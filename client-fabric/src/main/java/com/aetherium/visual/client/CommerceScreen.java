@@ -18,7 +18,6 @@ public final class CommerceScreen extends DataScreen {
     private static final Identifier AUCTION = texture("auction_house");
     private static final Identifier MARKET = texture("player_market");
     private static final Identifier GODDESS = texture("commerce_goddess");
-    private static final Identifier FRAME = texture("commerce_frame");
     private static final String[] LABELS = {"Tienda general", "Casa de subastas", "Mercado de jugadores"};
     private static final String[] HELP = {
             "Tienda: elige una categoría y un material. Selecciona una cantidad (1, 8, 16 o 64) y pulsa Comprar. Usa Reclamar para recibir entregas pendientes.",
@@ -118,53 +117,25 @@ public final class CommerceScreen extends DataScreen {
         context.fill(panelX, panelTop, panelX + panelWidth, panelTop + panelHeight, 0xDD2A1538);
         context.outline(panelX, panelTop, panelWidth, panelHeight, 0xFFE0AE48);
 
-        boolean showArtwork = width >= 620 && height >= 330;
-        int textWidth = showArtwork ? panelWidth - 205 : panelWidth - 28;
+        // La diosa va siempre dentro del cuadro, a la derecha, con el tamaño que permita su alto.
+        int artSize = Math.min(164, panelHeight - 6);
+        int textWidth = panelWidth - artSize - 36;
         String heading = hovered < 0 ? "GUÍA DE COMERCIO" : LABELS[hovered].toUpperCase();
         String help = hovered < 0
                 ? "Elige una sección. Pasa el cursor sobre cada emblema para consultar cómo funciona."
                 : HELP[hovered];
-        context.centeredText(font, heading,
-                panelX + (showArtwork ? textWidth / 2 + 8 : panelWidth / 2), panelTop + 9, 0xFFF4C14B);
+        context.centeredText(font, heading, panelX + 14 + textWidth / 2, panelTop + 7, 0xFFF4C14B);
         int textX = panelX + 14;
-        int textY = panelTop + 27;
-        for (var line : font.split(Component.literal(help), Math.max(90, textWidth - 24))) {
-            if (textY + 9 > panelTop + panelHeight - 5) break;
+        int textY = panelTop + 20;
+        for (var line : font.split(Component.literal(help), textWidth)) {
+            if (textY + 9 > panelTop + panelHeight - 1) break;
             context.text(font, line, textX, textY, 0xFFF4ECFF);
-            textY += 10;
+            textY += 9;
         }
 
-        if (showArtwork) {
-            int artSize = Math.min(164, panelHeight - 14);
-            int artX = panelX + panelWidth - artSize - 14;
-            int artY = panelTop + (panelHeight - artSize) / 2;
-            context.blit(GuiPipeline.TEXTURED, GODDESS, artX, artY,
-                    0, 0, artSize, artSize, 1024, 1024, 1024, 1024);
-            drawFrame(context);
-        }
-    }
-
-    /** Las esquinas conservan su proporción; solo se estiran las tiras del borde. */
-    private void drawFrame(GuiGraphicsExtractor context) {
-        int edge = 42;
-        int source = 144;
-        int w = width;
-        int h = height;
-        context.blit(GuiPipeline.TEXTURED, FRAME, 0, 0,
-                0, 0, edge, edge, 1024, 1024, source, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, 0,
-                1024 - source, 0, edge, edge, 1024, 1024, source, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, 0, h - edge,
-                0, 1024 - source, edge, edge, 1024, 1024, source, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, h - edge,
-                1024 - source, 1024 - source, edge, edge, 1024, 1024, source, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, edge, 0,
-                source, 0, w - edge * 2, edge, 1024, 1024, 1024 - source * 2, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, edge, h - edge,
-                source, 1024 - source, w - edge * 2, edge, 1024, 1024, 1024 - source * 2, source);
-        context.blit(GuiPipeline.TEXTURED, FRAME, 0, edge,
-                0, source, edge, h - edge * 2, 1024, 1024, source, 1024 - source * 2);
-        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, edge,
-                1024 - source, source, edge, h - edge * 2, 1024, 1024, source, 1024 - source * 2);
+        int artX = panelX + panelWidth - artSize - 10;
+        int artY = panelTop + (panelHeight - artSize) / 2;
+        context.blit(GuiPipeline.TEXTURED, GODDESS, artX, artY,
+                0, 0, artSize, artSize, artSize, artSize);
     }
 }

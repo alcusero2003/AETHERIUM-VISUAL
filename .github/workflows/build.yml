@@ -1,4 +1,4 @@
-name: Build AETHERIUM-VISUAL 0.9.2 (Minecraft 26.4.1)
+name: Build AETHERIUM-VISUAL 0.9.3 (Minecraft 26.4.1)
 
 on:
   push:
@@ -22,7 +22,6 @@ jobs:
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/auction_house.png
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/player_market.png
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/commerce_goddess.png
-          test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/commerce_frame.png
           test -s client-fabric/src/main/resources/assets/aetherium/textures/gui/commerce/cart_ornament.png
       - name: Set up Java 25
         uses: actions/setup-java@v5
@@ -38,7 +37,7 @@ jobs:
       - name: Upload JARs
         uses: actions/upload-artifact@v4
         with:
-          name: aetherium-visual-0.9.2-mc26.4.1
+          name: aetherium-visual-0.9.3-mc26.4.1
           path: |
             client-fabric/build/libs/*.jar
             paper-plugin/build/libs/*.jar
