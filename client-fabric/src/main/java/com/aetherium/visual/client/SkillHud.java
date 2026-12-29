@@ -24,7 +24,7 @@ final class SkillHud {
             int x = left + ((slot - 1) % 3) * CELL;
             int y = top + (2 - (slot - 1) / 3) * CELL;
             context.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, 0xA0101426);
-            context.renderOutline(x, y, CELL, CELL, 0x80000000 | (VisualAppearance.accent() & 0x00FFFFFF));
+            context.outline(x, y, CELL, CELL, 0x80000000 | (VisualAppearance.accent() & 0x00FFFFFF));
             context.text(client.font, String.valueOf(slot), x + 2, y + 2, 0xFF8F89A8);
             GameData.Skill skill = data.inSlot(slot);
             if (skill == null) continue;
