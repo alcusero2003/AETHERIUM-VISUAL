@@ -1,0 +1,23 @@
+name: Capturas comercio (temporal)
+on:
+  push:
+    branches: ["work/shot-**"]
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.9.0' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1 libglx-mesa0 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers >/dev/null
+      - timeout-minutes: 15
+        run: xvfb-run -a -s "-screen 0 2560x1440x24 +extension GLX" gradle :client-fabric:runClientGameTest --no-daemon --stacktrace
+      - if: always()
+        run: |
+          for f in $(find client-fabric/build -name '*.png' -path '*screenshots*' | sort); do
+            convert "$f" -resize 800x -quality 72 /tmp/s.jpg
+            echo "@@SHOT $(basename "$f" .png)"; base64 -w 400 /tmp/s.jpg; echo "@@END"
+          done
