@@ -2,11 +2,12 @@ package com.aetherium.visual.client;
 
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -58,7 +59,7 @@ public final class VisualLibraryScreen extends Screen {
         if (hasImageChoices()) addImageGrid();
         else addTextGrid();
 
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.setScreen(parent))
+        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
     }
 
@@ -129,7 +130,7 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         // El fondo elegido se ve detrás del panel como vista previa inmediata.
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xB3101426);
@@ -169,7 +170,7 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             String id = remote == null ? "" : remote.id();
             if (frame) {
                 VisualAppearance.remoteFrame = id;
@@ -189,7 +190,7 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             int mouseX = context.mouseX();
             int mouseY = context.mouseY();
             float delta = context.partialTicks();
@@ -199,7 +200,7 @@ public final class VisualLibraryScreen extends Screen {
             if (remote != null) {
                 drawFitted(context, remote.texture(), remote.width(), remote.height());
             } else if (!frame) {
-                context.blit(RenderPipelines.GUI_TEXTURED, VisualAppearance.backgroundThumbnail(index),
+                context.blit(GuiPipeline.TEXTURED, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
             } else if (index >= 0) {
                 drawFitted(context, VisualAppearance.frameTexture(index), 900,
@@ -209,7 +210,7 @@ public final class VisualLibraryScreen extends Screen {
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
             boolean current = isCurrent();
-            if (current || isHoveredOrFocused()) {
+            if (current || (isHovered() || isFocused())) {
                 context.outline(x, y, width, height, current ? VisualAppearance.accent() : 0xFFFFFFFF);
                 if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
             }
@@ -220,7 +221,7 @@ public final class VisualLibraryScreen extends Screen {
             float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
             int drawWidth = Math.round(textureWidth * scale);
             int drawHeight = Math.round(textureHeight * scale);
-            context.blit(RenderPipelines.GUI_TEXTURED, texture,
+            context.blit(GuiPipeline.TEXTURED, texture,
                     getX() + (width - drawWidth) / 2, getY() + (height - drawHeight) / 2, 0.0F, 0.0F,
                     drawWidth, drawHeight, textureWidth, textureHeight, textureWidth, textureHeight);
         }
