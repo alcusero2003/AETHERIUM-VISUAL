@@ -1,0 +1,12 @@
+name: AETHERIUM-Auth
+version: '${version}'
+main: com.aetherium.auth.AuthPlugin
+api-version: '26.4'
+commands:
+  aethauth:
+    description: Administra las cuentas de AETHERIUM.
+    usage: /aethauth reset <jugador>
+    permission: aetherium.auth.admin
+permissions:
+  aetherium.auth.admin:
+    default: op

@@ -26,6 +26,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     private static final int MAX_MANIFEST_BYTES = 30_000;
     private volatile byte[] manifestPayload;
     private ControlContent content;
+    private final Notices notices = new Notices(this);
     private final Map<UUID, String> sentRanks = new HashMap<>();
 
     @Override
@@ -36,14 +37,24 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         content.register();
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
         Bukkit.getPluginManager().registerEvents(this, this);
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, Notices.CHANNEL);
+        new Shop(this).register();
         if (!reloadManifest()) {
             getLogger().severe("Manifiesto inválido. CONTROL no enviará configuraciones hasta corregir plugins/AETHERIUM-Control/manifest.json.");
         }
-        // Reenvía el manifiesto solo a quien haya cambiado de rango.
+        // Cada 5 s: avisos de subida y manifiesto nuevo a quien haya cambiado de rango.
         Bukkit.getScheduler().runTaskTimer(this, () -> {
             for (Player player : Bukkit.getOnlinePlayers()) {
+                notices.checkLevel(player);
                 String last = sentRanks.get(player.getUniqueId());
-                if (last != null && !last.equals(Ranks.of(player))) sendManifest(player);
+                String rank = Ranks.of(player);
+                if (last != null && !last.equals(rank)) {
+                    sendManifest(player);
+                    if (!rank.isEmpty() && getConfig().getBoolean("avisos.rango", true)) {
+                        notices.send(player, "Nuevo rango", "Tu rango de aventurero ahora es "
+                                + rank.replace("SSS_PLUS", "SSS+") + ".", "");
+                    }
+                }
             }
         }, 100L, 100L);
         getLogger().info("AETHERIUM CONTROL habilitado. Canal: " + CHANNEL);
@@ -52,6 +63,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     @Override
     public void onDisable() {
         Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
+        Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, Notices.CHANNEL);
         content.unregister();
     }
 
@@ -63,10 +75,36 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         }, 40L);
     }
 
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+        sentRanks.remove(event.getPlayer().getUniqueId());
+        notices.forget(event.getPlayer().getUniqueId());
+    }
+
+    /** /aetheriumcontrol aviso <jugador|todos> <título> | <texto> | [imagen, p. ej. fondo:evento] */
+    private void announce(CommandSender sender, String[] args) {
+        String[] parts = String.join(" ", Arrays.copyOfRange(args, 2, args.length)).split("\\|", 3);
+        if (parts.length < 2) {
+            sender.sendMessage("Uso: /aetheriumcontrol aviso <jugador|todos> <título> | <texto> | [imagen]");
+            return;
+        }
+        java.util.List<Player> targets = new java.util.ArrayList<>();
+        if (args[1].equalsIgnoreCase("todos")) targets.addAll(Bukkit.getOnlinePlayers());
+        else if (Bukkit.getPlayerExact(args[1]) != null) targets.add(Bukkit.getPlayerExact(args[1]));
+        for (Player target : targets) {
+            notices.send(target, parts[0].trim(), parts[1].trim(), parts.length > 2 ? parts[2].trim() : "");
+        }
+        sender.sendMessage("Aviso enviado a " + targets.size() + " jugadores.");
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("aetherium.control.admin")) {
             sender.sendMessage("No tienes permiso para administrar AETHERIUM CONTROL.");
+            return true;
+        }
+        if (args.length >= 3 && args[0].equalsIgnoreCase("aviso")) {
+            announce(sender, args);
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
@@ -86,7 +124,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             sender.sendMessage("AETHERIUM CONTROL: " + (manifestPayload == null ? "sin manifiesto válido" : manifestPayload.length + " bytes listos para distribuir") + ".");
             return true;
         }
-        sender.sendMessage("Uso: /aetheriumcontrol <reload|status>");
+        sender.sendMessage("Uso: /aetheriumcontrol <reload|status|aviso>");
         return true;
     }
 
@@ -129,6 +167,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         String rank = Ranks.of(player);
         sentRanks.put(player.getUniqueId(), rank);
         if (!rank.isEmpty()) personal.addProperty("playerRank", rank);
+        personal.add("sections", Sections.forPlayer(getConfig(), player));
         byte[] encoded = encodeMinecraftString(personal.toString());
         if (encoded.length > 32_767) {
             getLogger().warning("Manifiesto demasiado grande para plugin messaging; no se envió a " + player.getName() + ".");
