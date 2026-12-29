@@ -3,11 +3,12 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.GamePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -53,20 +54,20 @@ public final class CommerceScreen extends DataScreen {
         int startX = (width - (iconSize * 3 + gap * 2)) / 2;
         addImageButton(startX, STORE, this::openShop);
         addImageButton(startX + iconSize + gap, AUCTION,
-                () -> minecraft.setScreen(new AuctionScreen(this)));
+                () -> minecraft.gui.setScreen(new AuctionScreen(this)));
         addImageButton(startX + (iconSize + gap) * 2, MARKET,
-                () -> minecraft.setScreen(new MenuSectionScreen(this, "market", "Mercado de jugadores", null)));
+                () -> minecraft.gui.setScreen(new MenuSectionScreen(this, "market", "Mercado de jugadores", null)));
         addFooter();
     }
 
     private void addImageButton(int x, Identifier image, Runnable action) {
         addRenderableWidget(new AbstractButton(x, iconTop, iconSize, iconSize, Component.empty()) {
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+            protected void extractContents(GuiGraphicsExtractor context) {
                 int mouseX = context.mouseX();
                 int mouseY = context.mouseY();
                 float delta = context.partialTicks();
-                context.blit(RenderPipelines.GUI_TEXTURED, image, getX(), getY(),
+                context.blit(GuiPipeline.TEXTURED, image, getX(), getY(),
                         0, 0, getWidth(), getHeight(), 1024, 1024, 1024, 1024);
                 if (isHovered()) {
                     context.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), 0x33F4C14B);
@@ -74,7 +75,7 @@ public final class CommerceScreen extends DataScreen {
             }
 
             @Override
-            public void onPress() {
+            public void onPress(InputWithModifiers input) {
                 action.run();
             }
 
@@ -88,7 +89,7 @@ public final class CommerceScreen extends DataScreen {
     private void openShop() {
         if (ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
             ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla|0|TODO|"));
-            minecraft.setScreen(new ShopScreen(this));
+            minecraft.gui.setScreen(new ShopScreen(this));
         }
     }
 
@@ -137,7 +138,7 @@ public final class CommerceScreen extends DataScreen {
             int artSize = Math.min(164, panelHeight - 14);
             int artX = panelX + panelWidth - artSize - 14;
             int artY = panelTop + (panelHeight - artSize) / 2;
-            context.blit(RenderPipelines.GUI_TEXTURED, GODDESS, artX, artY,
+            context.blit(GuiPipeline.TEXTURED, GODDESS, artX, artY,
                     0, 0, artSize, artSize, 1024, 1024, 1024, 1024);
             drawFrame(context);
         }
@@ -149,21 +150,21 @@ public final class CommerceScreen extends DataScreen {
         int source = 144;
         int w = width;
         int h = height;
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, 0,
+        context.blit(GuiPipeline.TEXTURED, FRAME, 0, 0,
                 0, 0, edge, edge, 1024, 1024, source, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, w - edge, 0,
+        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, 0,
                 1024 - source, 0, edge, edge, 1024, 1024, source, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, h - edge,
+        context.blit(GuiPipeline.TEXTURED, FRAME, 0, h - edge,
                 0, 1024 - source, edge, edge, 1024, 1024, source, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, w - edge, h - edge,
+        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, h - edge,
                 1024 - source, 1024 - source, edge, edge, 1024, 1024, source, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, edge, 0,
+        context.blit(GuiPipeline.TEXTURED, FRAME, edge, 0,
                 source, 0, w - edge * 2, edge, 1024, 1024, 1024 - source * 2, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, edge, h - edge,
+        context.blit(GuiPipeline.TEXTURED, FRAME, edge, h - edge,
                 source, 1024 - source, w - edge * 2, edge, 1024, 1024, 1024 - source * 2, source);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, edge,
+        context.blit(GuiPipeline.TEXTURED, FRAME, 0, edge,
                 0, source, edge, h - edge * 2, 1024, 1024, source, 1024 - source * 2);
-        context.blit(RenderPipelines.GUI_TEXTURED, FRAME, w - edge, edge,
+        context.blit(GuiPipeline.TEXTURED, FRAME, w - edge, edge,
                 1024 - source, source, edge, h - edge * 2, 1024, 1024, source, 1024 - source * 2);
     }
 }
