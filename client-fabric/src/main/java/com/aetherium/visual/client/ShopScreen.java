@@ -2,13 +2,13 @@ package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.GamePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import java.util.Comparator;
 import java.util.List;
@@ -19,7 +19,7 @@ public final class ShopScreen extends DataScreen {
     private static final int[] AMOUNTS = {1, 8, 16, 64};
     private static final int CARD_W = 220;
     private static final int CARD_H = 58;
-    private static final ResourceLocation CART = ResourceLocation.fromNamespaceAndPath("aetherium",
+    private static final Identifier CART = Identifier.fromNamespaceAndPath("aetherium",
             "textures/gui/commerce/cart_ornament.png");
     private static final String[] CATEGORY_IDS = {
             "TODO", "BLOQUES", "DECORACION", "COMIDA", "ARMADURA",
@@ -44,7 +44,7 @@ public final class ShopScreen extends DataScreen {
     }
 
     private static ItemStack stack(String material) {
-        ResourceLocation id = ResourceLocation.tryParse(material.toLowerCase(Locale.ROOT));
+        Identifier id = Identifier.tryParse(material.toLowerCase(Locale.ROOT));
         if (id == null) return ItemStack.EMPTY;
         var item = BuiltInRegistries.ITEM.getValue(id);
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
@@ -225,9 +225,9 @@ public final class ShopScreen extends DataScreen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         GameData.Shop data = GameData.shop;
-        super.render(context, mouseX, mouseY, delta);
+        super.extractRenderState(context, mouseX, mouseY, delta);
         int currentPage = data == null ? 0 : data.page();
         int serverPages = data == null ? 1 : data.pages();
         int pageSpan = localPageSpan();
@@ -235,15 +235,15 @@ public final class ShopScreen extends DataScreen {
         int displayPage = (category.equals("TODO") && group.isBlank()) ? 1 : currentPage * pageSpan + localPage + 1;
         int displayPages = (category.equals("TODO") && group.isBlank()) ? 1
                 : Math.max(1, (serverPages - 1) * pageSpan + visibleLocalPages);
-        context.drawCenteredString(font, "Página " + displayPage + " / " + displayPages,
+        context.centeredText(font, "Página " + displayPage + " / " + displayPages,
                 width / 2, height - 22, 0xFFE7C978);
 
         if (data == null) {
-            context.drawString(font, "Cargando tienda...", 10, contentTop() + 8, 0xFFAAA4C0);
+            context.text(font, "Cargando tienda...", 10, contentTop() + 8, 0xFFAAA4C0);
             return;
         }
         if (!data.message().isBlank()) {
-            context.drawString(font, data.message(), 10, contentTop() + 8, 0xFFFFB070);
+            context.text(font, data.message(), 10, contentTop() + 8, 0xFFFFB070);
         }
 
         int top = contentTop();
@@ -257,8 +257,8 @@ public final class ShopScreen extends DataScreen {
                 int y = top + (i / groupCols) * 58;
                 ItemStack icon = stack(material.icon());
                 if (!icon.isEmpty()) context.renderItem(icon, x + 9, y + 13);
-                context.drawString(font, material.name(), x + 34, y + 12, 0xFFF4ECFF);
-                context.drawString(font, material.count() + " materiales", x + 34, y + 27, 0xFFE7C978);
+                context.text(font, material.name(), x + 34, y + 12, 0xFFF4ECFF);
+                context.text(font, material.count() + " materiales", x + 34, y + 27, 0xFFE7C978);
             }
         } else {
             int start = localPage * perPage();
@@ -273,18 +273,18 @@ public final class ShopScreen extends DataScreen {
                 ItemStack itemStack = stack(item.material());
                 if (!itemStack.isEmpty()) context.renderItem(itemStack, x + 5, y + 6);
                 String name = itemStack.isEmpty() ? item.material() : itemStack.getHoverName().getString();
-                context.drawString(font,
+                context.text(font,
                         font.plainSubstrByWidth(name, CARD_W - 38), x + 29, y + 7, 0xFFF4ECFF);
-                context.drawString(font, item.price() + " AC", x + 29, y + 24, 0xFFF4C14B);
+                context.text(font, item.price() + " AC", x + 29, y + 24, 0xFFF4C14B);
                 String stock = item.stock() == Long.MAX_VALUE ? "Stock ∞" : "Stock " + item.stock();
-                context.drawString(font, stock, x + 112, y + 24, 0xFFB9A3CC);
+                context.text(font, stock, x + 112, y + 24, 0xFFB9A3CC);
 
                 int buyX = x + CARD_W - 104;
                 int buyY = y + 36;
-                context.blit(RenderType::guiTextured, CART, buyX + 5, buyY + 3,
+                context.blit(RenderPipelines.GUI_TEXTURED, CART, buyX + 5, buyY + 3,
                         0, 0, 12, 12, 1024, 1024, 1024, 1024);
                 int buyQuantity = Math.min(AMOUNTS[amount], Math.max(1, itemStack.getMaxStackSize()));
-                context.drawString(font, "Comprar " + buyQuantity,
+                context.text(font, "Comprar " + buyQuantity,
                         buyX + 22, buyY + 5, 0xFFFFE7B0);
                 if (mouseX >= x + 29 && mouseX <= x + CARD_W - 8 && mouseY >= y + 5 && mouseY <= y + 21) {
                     context.renderTooltip(font, Component.literal(name), mouseX, mouseY);
