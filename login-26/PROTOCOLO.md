@@ -27,3 +27,9 @@ Cadena = longitud en VarInt + bytes UTF-8 (formato de `FriendlyByteBuf.writeUtf`
 - Bloquea los intentos fallidos por IP, no la cuenta: si no, cualquiera puede dejar fuera al dueño.
 - Con `online-mode=false`, rechaza en `AsyncPlayerPreLoginEvent` a quien use el nombre de
   un jugador que ya está dentro; si no, el servidor expulsa al que estaba.
+
+## Interfaz (plugin AETHERIUM-Interfaz)
+
+Va aparte de la seguridad: tu plugin no necesita implementar estos canales.
+`aetherium:ui` (bienvenida y aviso), `aetherium:ui_manifest` (fondos disponibles),
+`aetherium:ui_asset_request` (el mod pide una imagen) y `aetherium:ui_asset` (trozos).

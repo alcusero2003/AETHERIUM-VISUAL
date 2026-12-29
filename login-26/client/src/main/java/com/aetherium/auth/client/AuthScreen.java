@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
@@ -25,12 +24,12 @@ abstract class AuthScreen extends Screen {
 
     private record Field(EditBox box, String placeholder) {}
 
-    private final Identifier background;
+    private final String image;
     private final List<Field> fields = new ArrayList<>();
 
     AuthScreen(String image, String title) {
         super(Component.literal(title));
-        this.background = Identifier.fromNamespaceAndPath("aetherium_auth", "textures/" + image + ".png");
+        this.image = image;
     }
 
     protected int px(int imageX) { return Math.round(imageX * width / IMAGE_W); }
@@ -66,7 +65,7 @@ abstract class AuthScreen extends Screen {
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics) {
         // La textura completa se estira hasta cubrir la ventana.
-        graphics.blit(GuiPipeline.TEXTURED, background, 0, 0, 0.0F, 0.0F, width, height, width, height);
+        graphics.blit(GuiPipeline.TEXTURED, Ui.background(image), 0, 0, 0.0F, 0.0F, width, height, width, height);
     }
 
     @Override
@@ -79,13 +78,25 @@ abstract class AuthScreen extends Screen {
                         box.getX(), box.getY(), 0xFF8F89A8, false);
             }
         }
+        // Todo el texto va en el borde inferior, sin tapar botones ni campos.
+        int y = height - 14;
         if (!AuthClient.message.isBlank()) {
-            int textWidth = font.width(AuthClient.message);
-            int x = (width - textWidth) / 2;
-            int y = height - 14;
-            graphics.fill(x - 6, y - 3, x + textWidth + 6, y + 11, 0xD0101020);
-            graphics.text(font, AuthClient.message, x, y, 0xFFFFD27A, true);
+            bar(graphics, AuthClient.message, y, 0xFFFFD27A);
+            y -= 14;
         }
+        if (!Ui.notice.isBlank()) {
+            bar(graphics, Ui.notice, y, 0xFFFF9A9A);
+            y -= 14;
+        }
+        if (this instanceof WelcomeScreen && !Ui.welcome.isBlank()) bar(graphics, Ui.welcome, y, 0xFFFFFFFF);
+    }
+
+    private void bar(GuiGraphicsExtractor graphics, String text, int y, int color) {
+        String shown = font.plainSubstrByWidth(text, width - 16);
+        int textWidth = font.width(shown);
+        int x = (width - textWidth) / 2;
+        graphics.fill(x - 6, y - 3, x + textWidth + 6, y + 11, 0xD0101020);
+        graphics.text(font, shown, x, y, color, true);
     }
 
     protected void send(int action, String name, String password) {

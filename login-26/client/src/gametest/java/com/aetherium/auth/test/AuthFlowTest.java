@@ -20,6 +20,8 @@ public class AuthFlowTest implements FabricClientGameTest {
 
         connect();
         waitScreen("WelcomeScreen");
+        // Tiempo para que llegue el fondo del servidor.
+        context.waitTicks(200);
         shot("01-bienvenida");
 
         // Esc abre la pausa y al cerrarla vuelve el registro.

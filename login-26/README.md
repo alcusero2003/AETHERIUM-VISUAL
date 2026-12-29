@@ -13,3 +13,16 @@ La verificación 2FA que menciona la imagen de registro no está implementada.
 
 Sale al iniciar sesión, con un teletransporte lejano por comando o plugin y al cambiar de mundo.
 Dura 20 s al entrar y 5 s en los viajes. Mientras dura, el jugador no se mueve ni recibe daño. Se configura en `config.yml` (`carga`).
+
+## Plugin AETHERIUM-Interfaz
+
+Cambia el contenido sin actualizar el mod.
+
+- Fondos: `plugins/AETHERIUM-Interfaz/imagenes/fondos/` con `bienvenida.png`, `login.png`,
+  `registro.png` o `carga.png` (máx. 4 MB y 2048 px). Botones, campos y barra deben quedar
+  en el mismo sitio que en las imágenes originales.
+- Textos y mantenimiento: `config.yml`.
+- `/aethinterfaz reload` aplica los cambios; `/aethinterfaz aviso <texto|off>` publica un aviso.
+
+Los fondos y marcos de HUD del mod VISUAL (1.21.4) se ponen en
+`plugins/AETHERIUM-Control/imagenes/` de su servidor.

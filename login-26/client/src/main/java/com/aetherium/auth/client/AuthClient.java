@@ -29,10 +29,12 @@ public final class AuthClient implements ClientModInitializer {
             Loading.begin(load.seconds());
             context.client().gui.setScreen(new LoadingScreen());
         });
+        Ui.init();
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {
             pending = false;
             message = "";
             Loading.end();
+            Ui.clear();
         });
         // Si la pantalla se cierra (por ejemplo, desde el menú de pausa) vuelve a abrirse.
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
