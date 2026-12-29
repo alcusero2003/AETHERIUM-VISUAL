@@ -1,14 +1,14 @@
 package com.aetherium.visual.client;
 
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 public final class VisualLibraryScreen extends Screen {
     private static final int GAP = 8;
@@ -129,7 +129,7 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         // El fondo elegido se ve detrás del panel como vista previa inmediata.
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xB3101426);
@@ -138,14 +138,14 @@ public final class VisualLibraryScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
-        context.drawCenteredString(font, "BIBLIOTECA VISUAL",
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
+        context.centeredText(font, "BIBLIOTECA VISUAL",
                 width / 2, panelTop + 10, 0xFFE9D9FF);
-        context.drawCenteredString(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
+        context.centeredText(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
                 width / 2, panelTop + 23, 0xFFB8B5C9);
         String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda: ver más" : "");
-        context.drawString(font, footer,
+        context.text(font, footer,
                 panelLeft + 12, panelTop + panelHeight - 22, 0xFFE0C27A);
     }
 
@@ -186,20 +186,20 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         @Override
-        protected void renderWidget(GuiGraphics context, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
             int x = getX();
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
             if (remote != null) {
                 drawFitted(context, remote.texture(), remote.width(), remote.height());
             } else if (!frame) {
-                context.blit(RenderType::guiTextured, VisualAppearance.backgroundThumbnail(index),
+                context.blit(RenderPipelines.GUI_TEXTURED, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);
             } else if (index >= 0) {
                 drawFitted(context, VisualAppearance.frameTexture(index), 900,
                         VisualAppearance.frameTextureHeight(index));
             } else {
-                context.drawCenteredString(font, "Sin marco",
+                context.centeredText(font, "Sin marco",
                         x + width / 2, y + height / 2 - 4, 0xFFF0ECFA);
             }
             boolean current = isCurrent();
@@ -210,11 +210,11 @@ public final class VisualLibraryScreen extends Screen {
         }
 
         /** Dibuja la imagen entera dentro del botón, sin deformarla. */
-        private void drawFitted(GuiGraphics context, ResourceLocation texture, int textureWidth, int textureHeight) {
+        private void drawFitted(GuiGraphicsExtractor context, Identifier texture, int textureWidth, int textureHeight) {
             float scale = Math.min(width / (float) textureWidth, height / (float) textureHeight);
             int drawWidth = Math.round(textureWidth * scale);
             int drawHeight = Math.round(textureHeight * scale);
-            context.blit(RenderType::guiTextured, texture,
+            context.blit(RenderPipelines.GUI_TEXTURED, texture,
                     getX() + (width - drawWidth) / 2, getY() + (height - drawHeight) / 2, 0.0F, 0.0F,
                     drawWidth, drawHeight, textureWidth, textureHeight, textureWidth, textureHeight);
         }
