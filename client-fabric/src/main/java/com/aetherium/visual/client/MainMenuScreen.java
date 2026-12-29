@@ -5,12 +5,13 @@ import com.aetherium.visual.client.network.GamePayloads;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
@@ -196,7 +197,7 @@ public final class MainMenuScreen extends Screen {
             int y = GRID_TOP + (card.index / columns) * (CARD_HEIGHT + GAP) - scrollOffset;
             card.setX(x);
             card.setY(y);
-            card.visible = y + CARD_HEIGHT > GRID_TOP && y < gridBottom;
+            card.setVisible(y + CARD_HEIGHT > GRID_TOP && y < gridBottom);
         }
     }
 
@@ -208,23 +209,23 @@ public final class MainMenuScreen extends Screen {
             }
             onClose();
         } else if (id.equals("ranks") || entry.target().equals("player.ranks")) {
-            minecraft.setScreen(new RankScreen(this));
+            minecraft.gui.setScreen(new RankScreen(this));
         } else if (id.equals("commerce")) {
-            minecraft.setScreen(new CommerceScreen(this));
+            minecraft.gui.setScreen(new CommerceScreen(this));
         } else if (id.equals("settings")) {
-            minecraft.setScreen(new VisualLibraryScreen(this));
+            minecraft.gui.setScreen(new VisualLibraryScreen(this));
         } else if ((id.equals("races") || id.equals("classes"))
                 && ClientPlayNetworking.canSend(GamePayloads.CharacterSelect.ID)) {
             GameClient.requestCharacter();
-            minecraft.setScreen(new CharacterScreen(this, id.equals("races")));
+            minecraft.gui.setScreen(new CharacterScreen(this, id.equals("races")));
         } else if (id.equals("skills") && ClientPlayNetworking.canSend(GamePayloads.SkillUse.ID)) {
             GameClient.refreshSkills();
-            minecraft.setScreen(new SkillsScreen(this));
+            minecraft.gui.setScreen(new SkillsScreen(this));
         } else if (id.equals("shop") && ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
             ClientPlayNetworking.send(new GamePayloads.ShopRequest(""));
-            minecraft.setScreen(new ShopScreen(this));
+            minecraft.gui.setScreen(new ShopScreen(this));
         } else {
-            minecraft.setScreen(new MenuSectionScreen(this, id, entry.label(), icon(entry.id())));
+            minecraft.gui.setScreen(new MenuSectionScreen(this, id, entry.label(), icon(entry.id())));
         }
     }
 
@@ -239,7 +240,7 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
         context.fill(0, 0, width, height, 0x66090B15);
@@ -299,7 +300,7 @@ public final class MainMenuScreen extends Screen {
         if (rank >= 0) {
             Identifier badge = Identifier.fromNamespaceAndPath("aetherium",
                     "textures/gui/ranks/" + Ranks.id(rank).toLowerCase() + ".png");
-            context.blit(RenderPipelines.GUI_TEXTURED, badge, leftWidth - 48, 24,
+            context.blit(GuiPipeline.TEXTURED, badge, leftWidth - 48, 24,
                     0.0F, 0.0F, 40, 40, 256, 256, 256, 256);
         }
 
@@ -382,7 +383,7 @@ public final class MainMenuScreen extends Screen {
         }
 
         @Override
-        public void onPress() {
+        public void onPress(InputWithModifiers input) {
             open(entry);
         }
 
@@ -395,13 +396,13 @@ public final class MainMenuScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+        protected void extractContents(GuiGraphicsExtractor context) {
             int mouseX = context.mouseX();
             int mouseY = context.mouseY();
             float delta = context.partialTicks();
             int x = getX();
             int y = getY();
-            boolean focused = isHoveredOrFocused() && mouseY >= GRID_TOP && mouseY < gridBottom;
+            boolean focused = (isHovered() || isFocused()) && mouseY >= GRID_TOP && mouseY < gridBottom;
             context.fill(x, y, x + width, y + height, focused ? 0xD92E2858 : 0xA6141830);
             context.fill(x, y + height - 2, x + width, y + height, VisualAppearance.accent());
             if (focused) context.outline(x, y, width, height, VisualAppearance.accent());
@@ -409,7 +410,7 @@ public final class MainMenuScreen extends Screen {
             Identifier texture = icon(entry.id());
             int size = focused ? 46 : 42;
             if (texture != null) {
-                context.blit(RenderPipelines.GUI_TEXTURED, texture,
+                context.blit(GuiPipeline.TEXTURED, texture,
                         x + (width - size) / 2, y + 25 - size / 2, 0.0F, 0.0F,
                         size, size, 128, 128, 128, 128);
             } else {
@@ -423,11 +424,11 @@ public final class MainMenuScreen extends Screen {
         private void drawFitted(GuiGraphicsExtractor context, String text, int centerX, int y, float scale, int color) {
             if (text.isEmpty()) return;
             float fitted = Math.min(scale, (width - 6) / (float) Math.max(1, font.width(text)));
-            context.pose().pushPose();
-            context.pose().translate(centerX, y, 0);
-            context.pose().scale(fitted, fitted, 1);
+            context.pose().pushMatrix();
+            context.pose().translate(centerX, y);
+            context.pose().scale(fitted, fitted);
             context.centeredText(font, text, 0, 0, color);
-            context.pose().popPose();
+            context.pose().popMatrix();
         }
 
         @Override
