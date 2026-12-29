@@ -18,7 +18,8 @@ public final class CommerceScreen extends DataScreen {
     private static final Identifier AUCTION = texture("auction_house");
     private static final Identifier MARKET = texture("player_market");
     private static final Identifier GODDESS = texture("commerce_goddess");
-    private static final String[] LABELS = {"Tienda general", "Casa de subastas", "Mercado de jugadores"};
+    // Los nombres largos se presentan en dos renglones para que no se junten en ventanas 4:3.
+    private static final String[] LABELS = {"Tienda general", "Casa de\nsubastas", "Mercado de\njugadores"};
     private static final String[] HELP = {
             "Tienda: elige una categoría y un material. Selecciona una cantidad (1, 8, 16 o 64) y pulsa Comprar. Usa Reclamar para recibir entregas pendientes.",
             "Subastas: sostén el objeto en la mano, indica el precio inicial y una duración de 1 a 168 horas, y publícalo. Para comprar, puja al menos el mínimo. Reclama los objetos pendientes.",
@@ -63,9 +64,6 @@ public final class CommerceScreen extends DataScreen {
         addRenderableWidget(new AbstractButton(x, iconTop, iconSize, iconSize, Component.empty()) {
             @Override
             protected void extractContents(GuiGraphicsExtractor context) {
-                int mouseX = context.mouseX();
-                int mouseY = context.mouseY();
-                float delta = context.partialTicks();
                 context.blit(GuiPipeline.TEXTURED, image, getX(), getY(),
                         0, 0, getWidth(), getHeight(), 1024, 1024, 1024, 1024);
                 if (isHovered()) {
@@ -96,7 +94,6 @@ public final class CommerceScreen extends DataScreen {
     public void extractRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX();
         int mouseY = context.mouseY();
-        float delta = context.partialTicks();
         layout();
         super.extractRenderState(context);
 
@@ -108,8 +105,12 @@ public final class CommerceScreen extends DataScreen {
             if (mouseX >= x && mouseX <= x + iconSize && mouseY >= iconTop && mouseY <= iconTop + iconSize) {
                 hovered = i;
             }
-            context.centeredText(font, LABELS[i], x + iconSize / 2,
-                    iconTop + iconSize + 7, 0xFFF4ECFF);
+            String[] labelLines = LABELS[i].split("\\n");
+            int labelY = iconTop + iconSize + 5;
+            for (int line = 0; line < labelLines.length; line++) {
+                context.centeredText(font, labelLines[line], x + iconSize / 2,
+                        labelY + line * 9, 0xFFF4ECFF);
+            }
         }
 
         int panelX = 18;
@@ -120,7 +121,7 @@ public final class CommerceScreen extends DataScreen {
         // La diosa va siempre dentro del cuadro, a la derecha, con el tamaño que permita su alto.
         int artSize = Math.min(164, panelHeight - 6);
         int textWidth = panelWidth - artSize - 36;
-        String heading = hovered < 0 ? "GUÍA DE COMERCIO" : LABELS[hovered].toUpperCase();
+        String heading = hovered < 0 ? "GUÍA DE COMERCIO" : LABELS[hovered].replace("\\n", " ").toUpperCase();
         String help = hovered < 0
                 ? "Elige una sección. Pasa el cursor sobre cada emblema para consultar cómo funciona."
                 : HELP[hovered];
