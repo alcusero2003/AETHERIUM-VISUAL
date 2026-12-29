@@ -3,12 +3,12 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.RenderType;
+
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,10 +19,10 @@ public final class MenuSectionScreen extends Screen {
     private final Screen parent;
     private final String id;
     private final String section;
-    private final ResourceLocation icon;
+    private final Identifier icon;
 
     /** icon puede ser null en los botones sin imagen propia. */
-    public MenuSectionScreen(Screen parent, String id, String section, ResourceLocation icon) {
+    public MenuSectionScreen(Screen parent, String id, String section, Identifier icon) {
         super(Component.literal(section));
         this.parent = parent;
         this.id = id;
@@ -49,7 +49,7 @@ public final class MenuSectionScreen extends Screen {
     }
 
     @Override
-    public void renderBackground(GuiGraphics context, int mouseX, int mouseY, float delta) {
+    public void extractBackground(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
         VisualAppearance.drawBackground(context, width, height);
         int w = Math.min(width - 24, 340);
         int x = (width - w) / 2;
@@ -59,14 +59,14 @@ public final class MenuSectionScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics context, int mouseX, int mouseY, float delta) {
-        super.render(context, mouseX, mouseY, delta);
+    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(context, mouseX, mouseY, delta);
         int y = (height - PANEL_HEIGHT) / 2;
         if (icon != null) {
-            context.blit(RenderType::guiTextured, icon, width / 2 - 28, y + 8,
+            context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, icon, width / 2 - 28, y + 8,
                     0.0F, 0.0F, 56, 56, 128, 128, 128, 128);
         }
-        context.drawCenteredString(font, section.toUpperCase(), width / 2, y + 68,
+        context.centeredText(font, section.toUpperCase(), width / 2, y + 68,
                 VisualAppearance.accent());
 
         List<String> lines = new ArrayList<>();
@@ -80,7 +80,7 @@ public final class MenuSectionScreen extends Screen {
             lines.add("Este servidor todavía no tiene nada conectado aquí.");
         }
         for (int i = 0; i < lines.size(); i++) {
-            context.drawCenteredString(font, font.plainSubstrByWidth(lines.get(i), 320),
+            context.centeredText(font, font.plainSubstrByWidth(lines.get(i), 320),
                     width / 2, y + 82 + i * 12, 0xFFE7E2F2);
         }
     }
