@@ -109,7 +109,7 @@ public final class CommerceScreen extends DataScreen {
         int panelX = 18;
         int panelWidth = width - 36;
         context.fill(panelX, panelTop, panelX + panelWidth, panelTop + panelHeight, 0xDD2A1538);
-        context.renderOutline(panelX, panelTop, panelWidth, panelHeight, 0xFFE0AE48);
+        context.outline(panelX, panelTop, panelWidth, panelHeight, 0xFFE0AE48);
 
         boolean showArtwork = width >= 620 && height >= 330;
         int textWidth = showArtwork ? panelWidth - 205 : panelWidth - 28;
