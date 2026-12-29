@@ -246,7 +246,10 @@ public final class MainMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor context) {
+        int mouseX = context.mouseX();
+        int mouseY = context.mouseY();
+        float delta = context.partialTicks();
 
         int centerX = (gridLeft + gridRight) / 2;
         context.centeredText(font, "༺ A E T H E R I U M ༻", centerX, 8, 0xFFE8D8FF);
@@ -254,10 +257,10 @@ public final class MainMenuScreen extends Screen {
 
         // Las tarjetas se recortan al área visible; pestañas y Cerrar no.
         context.enableScissor(gridLeft, GRID_TOP, gridRight, gridBottom);
-        for (MenuCard card : cards) card.render(context, mouseX, mouseY, delta);
+        for (MenuCard card : cards) card.extractRenderState(context);
         context.disableScissor();
         for (var child : children()) {
-            if (child instanceof Button button) button.render(context, mouseX, mouseY, delta);
+            if (child instanceof Button button) button.extractRenderState(context);
         }
 
         drawProfile(context, mouseX, mouseY);
@@ -392,7 +395,10 @@ public final class MainMenuScreen extends Screen {
         }
 
         @Override
-        protected void extractWidgetRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
+        protected void extractWidgetRenderState(GuiGraphicsExtractor context) {
+            int mouseX = context.mouseX();
+            int mouseY = context.mouseY();
+            float delta = context.partialTicks();
             int x = getX();
             int y = getY();
             boolean focused = isHoveredOrFocused() && mouseY >= GRID_TOP && mouseY < gridBottom;
