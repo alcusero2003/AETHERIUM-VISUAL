@@ -5,11 +5,16 @@ on:
     branches: ["feature/**"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   migrate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,6 +29,18 @@ jobs:
             --mappings "net.minecraft:mappings:1.21.4" \
             --input "src/main/java" \
             --output "remappedSrc"
+      - name: Commit the migrated source files
+        run: |
+          rm -rf client-fabric/src/main/java
+          mkdir -p client-fabric/src/main/java
+          cp -a client-fabric/remappedSrc/. client-fabric/src/main/java/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add client-fabric/src/main/java
+          if ! git diff --cached --quiet; then
+            git commit -m "refactor(client): migrate source to Mojang mappings"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Upload migrated sources for review
         uses: actions/upload-artifact@v4
         with:
