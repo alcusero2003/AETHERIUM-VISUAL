@@ -104,6 +104,13 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.takeScreenshot("4-comercio-reemplazado");
         context.runOnClient(client -> client.level.disconnect(net.minecraft.network.chat.Component.literal("fin")));
         context.waitTicks(30);
+        context.runOnClient(client -> {
+            System.out.println("@@CHECK estado tras salir: jugador=" + (client.player != null)
+                    + " reemplazos=" + RemoteAssets.list("reemplazo").size());
+            var texture = client.getTextureManager().getTexture(
+                    Identifier.fromNamespaceAndPath("aetherium", "textures/gui/commerce/commerce_goddess.png"));
+            System.out.println("@@CHECK textura tras salir: " + texture.getClass().getName());
+        });
         context.setScreen(() -> new CommerceScreen(null));
         context.waitTicks(10);
         context.takeScreenshot("5-comercio-original");
