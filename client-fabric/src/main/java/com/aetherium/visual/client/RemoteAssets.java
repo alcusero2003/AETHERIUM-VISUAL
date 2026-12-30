@@ -6,6 +6,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.renderpearl.api.textures.AddressMode;
+import com.mojang.renderpearl.api.textures.FilterMode;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -25,7 +28,7 @@ import java.util.Map;
 
 /** Fondos y marcos enviados por el servidor: caché por SHA-256 y registro como texturas. */
 public final class RemoteAssets {
-    private static final int MAX_ASSETS = 64;
+    private static final int MAX_ASSETS = 96;
     private static final int MAX_BYTES = 2 * 1024 * 1024;
     private static final int MAX_SIDE = 2048;
     private static final int MAX_CHUNKS = 128;
@@ -40,10 +43,12 @@ public final class RemoteAssets {
     private static final Map<String, Asset> loaded = new HashMap<>();
     private static final Map<String, byte[][]> partial = new HashMap<>();
     private static final List<String> order = new ArrayList<>();
+    /** Texturas del mod sustituidas por el servidor; al soltarlas vuelve la original. */
+    private static final List<Identifier> replaced = new ArrayList<>();
 
     private RemoteAssets() {}
 
-    /** Imágenes ya disponibles de un tipo ("fondo", "marco" o "flecha"), en el orden del manifiesto. */
+    /** Imágenes ya disponibles de un tipo ("fondo", "marco", "flecha", "imagen" o "reemplazo"), en el orden del manifiesto. */
     public static List<Asset> list(String kind) {
         List<Asset> result = new ArrayList<>();
         for (String id : order) {
@@ -122,6 +127,8 @@ public final class RemoteAssets {
         for (Asset asset : loaded.values()) {
             Minecraft.getInstance().getTextureManager().release(asset.texture());
         }
+        replaced.forEach(Minecraft.getInstance().getTextureManager()::release);
+        replaced.clear();
         loaded.clear();
         declared.clear();
         partial.clear();
@@ -141,7 +148,23 @@ public final class RemoteAssets {
             // Un identificador por entrada: dos entradas pueden compartir el mismo archivo.
             Identifier texture = Identifier.fromNamespaceAndPath("aetherium",
                     "remote/" + entry.sha256() + "_" + order.indexOf(entry.id()));
-            TextureResources resources = TextureResources.from2dImage(texture::toString, image);
+            Identifier target = entry.kind().equals("reemplazo") ? target(entry.name()) : null;
+            if (entry.kind().equals("reemplazo")) {
+                if (target == null) {
+                    image.close();
+                    return;
+                }
+                // Registrada con el identificador original, la usan todas las pantallas sin cambiar nada más.
+                texture = target;
+                replaced.add(target);
+            }
+            Identifier name = texture;
+            // Las ilustraciones grandes se suavizan; los iconos pequeños conservan el píxel.
+            boolean smooth = imageWidth > 512 || imageHeight > 512;
+            TextureResources resources = TextureResources.from2dImage(name::toString, image,
+                    RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
+                            smooth ? FilterMode.LINEAR : FilterMode.NEAREST,
+                            smooth ? FilterMode.LINEAR : FilterMode.NEAREST, false));
             Minecraft.getInstance().getTextureManager()
                     .registerProvider(texture, new ExternalTextureProvider(resources));
             loaded.put(entry.id(), new Asset(entry.id(), entry.kind(), entry.name(), entry.sha256(),
@@ -149,6 +172,14 @@ public final class RemoteAssets {
         } catch (IOException exception) {
             System.err.println("[AETHERIUM Visual] Imagen no válida " + entry.name() + ": " + exception.getMessage());
         }
+    }
+
+    /** "login/x" es la imagen x del mod de login; el resto, textures/gui/ de este mod. */
+    private static Identifier target(String name) {
+        if (!name.matches("[a-z0-9_]+(/[a-z0-9_]+){0,3}")) return null;
+        return name.startsWith("login/")
+                ? Identifier.fromNamespaceAndPath("aetherium_auth", "textures/" + name.substring(6) + ".png")
+                : Identifier.fromNamespaceAndPath("aetherium", "textures/gui/" + name + ".png");
     }
 
     private static Path cacheDirectory() {

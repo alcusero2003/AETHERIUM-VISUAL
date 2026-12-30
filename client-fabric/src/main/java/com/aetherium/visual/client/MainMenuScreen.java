@@ -71,6 +71,15 @@ public final class MainMenuScreen extends Screen {
 
     /** Botones enviados por el servidor; si no hay, las 17 secciones base. */
     private static List<Entry> entries() {
+        List<Entry> result = new ArrayList<>(baseEntries());
+        // Las interfaces del servidor con "menu: true" se suman al final.
+        for (ServerScreens.Definition screen : ServerScreens.inMenu()) {
+            result.add(new Entry("custom:" + screen.id(), screen.title(), "open_screen", "custom:" + screen.id()));
+        }
+        return result;
+    }
+
+    private static List<Entry> baseEntries() {
         List<DynamicUiConfig.MenuButton> remote = DynamicUiConfig.mainMenu();
         if (remote.isEmpty()) return ENTRIES;
         List<Entry> result = new ArrayList<>();
@@ -146,6 +155,10 @@ public final class MainMenuScreen extends Screen {
                 : Identifier.fromNamespaceAndPath("aetherium", "textures/gui/icons/" + texture + ".png");
     }
 
+    private static ServerScreens.Definition custom(String id) {
+        return id.startsWith("custom:") ? ServerScreens.get(id.substring(7)) : null;
+    }
+
     /** Reconstruye los botones cuando llega un manifiesto con el menú abierto. */
     void refresh() {
         rebuildWidgets();
@@ -203,7 +216,9 @@ public final class MainMenuScreen extends Screen {
 
     private void open(Entry entry) {
         String id = canonical(entry.id());
-        if (entry.actionType().equals("send_module_action")) {
+        if (entry.target().startsWith("custom:")) {
+            minecraft.gui.setScreen(new ServerScreen(this, entry.target().substring(7)));
+        } else if (entry.actionType().equals("send_module_action")) {
             if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
                 ClientPlayNetworking.send(new ActionPayload(entry.target()));
             }
@@ -411,10 +426,16 @@ public final class MainMenuScreen extends Screen {
                         x + (width - size) / 2, y + 25 - size / 2, 0.0F, 0.0F,
                         size, size, 128, 128, 128, 128);
             } else {
-                context.centeredText(font, "✦", x + width / 2, y + 21, GOLD);
+                ServerScreens.Definition custom = custom(entry.id());
+                if (custom != null && RemoteAssets.find(custom.icon()) != null) {
+                    ServerScreen.drawFitted(context, custom.icon(), x + (width - size) / 2, y + 25 - size / 2, size, size);
+                } else {
+                    context.centeredText(font, "✦", x + width / 2, y + 21, GOLD);
+                }
             }
             drawFitted(context, entry.label(), x + width / 2, y + 49, 1.0F, focused ? GOLD : PALE);
-            drawFitted(context, description(entry.id()), x + width / 2, y + 62, 0.75F, MUTED);
+            String note = custom(entry.id()) != null ? custom(entry.id()).description() : description(entry.id());
+            drawFitted(context, note, x + width / 2, y + 62, 0.75F, MUTED);
         }
 
         /** Texto centrado que se reduce si no cabe en la tarjeta. */

@@ -41,7 +41,7 @@ final class Sounds {
             else if (screen instanceof VisualLibraryScreen) play("ui.open_library");
             else if (screen instanceof DataScreen || screen instanceof CharacterScreen
                     || screen instanceof RankScreen || screen instanceof MenuSectionScreen
-                    || screen instanceof SkillsScreen) play("ui.page");
+                    || screen instanceof SkillsScreen || screen instanceof ServerScreen) play("ui.page");
         });
     }
 }

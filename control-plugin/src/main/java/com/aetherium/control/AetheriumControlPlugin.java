@@ -29,6 +29,8 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     private final Notices notices = new Notices(this);
     private final Seasons seasons = new Seasons(this);
     private String sentSeason = "";
+    private final Screens screens = new Screens(this);
+    private static final String OPEN_CHANNEL = "aetherium:open_screen";
     private final Map<UUID, String> sentRanks = new HashMap<>();
 
     @Override
@@ -41,6 +43,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, Notices.CHANNEL);
         new Shop(this).register();
+        Bukkit.getMessenger().registerOutgoingPluginChannel(this, OPEN_CHANNEL);
         if (!reloadManifest()) {
             getLogger().severe("Manifiesto inválido. CONTROL no enviará configuraciones hasta corregir plugins/AETHERIUM-Control/manifest.json.");
         }
@@ -71,6 +74,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
         Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, Notices.CHANNEL);
         content.unregister();
+        Bukkit.getMessenger().unregisterOutgoingPluginChannel(this, OPEN_CHANNEL);
     }
 
     @EventHandler
@@ -103,6 +107,19 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         sender.sendMessage("Aviso enviado a " + targets.size() + " jugadores.");
     }
 
+    /** /aetheriumcontrol abrir <jugador|todos> <interfaz> */
+    private void open(CommandSender sender, String who, String id) {
+        if (!screens.exists(id)) {
+            sender.sendMessage("No existe la interfaz \"" + id + "\" en interfaces.yml.");
+            return;
+        }
+        java.util.List<Player> targets = new java.util.ArrayList<>();
+        if (who.equalsIgnoreCase("todos")) targets.addAll(Bukkit.getOnlinePlayers());
+        else if (Bukkit.getPlayerExact(who) != null) targets.add(Bukkit.getPlayerExact(who));
+        targets.forEach(target -> target.sendPluginMessage(this, OPEN_CHANNEL, encodeMinecraftString(id)));
+        sender.sendMessage("Interfaz enviada a " + targets.size() + " jugadores.");
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!sender.hasPermission("aetherium.control.admin")) {
@@ -111,6 +128,10 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         }
         if (args.length >= 3 && args[0].equalsIgnoreCase("aviso")) {
             announce(sender, args);
+            return true;
+        }
+        if (args.length == 3 && args[0].equalsIgnoreCase("abrir")) {
+            open(sender, args[1], args[2]);
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
@@ -131,7 +152,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
                     + ". Temporada: " + (seasons.activeId().isEmpty() ? "ninguna" : seasons.activeId()) + ".");
             return true;
         }
-        sender.sendMessage("Uso: /aetheriumcontrol <reload|status|aviso>");
+        sender.sendMessage("Uso: /aetheriumcontrol <reload|status|aviso|abrir>");
         return true;
     }
 
@@ -153,6 +174,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             }
             json.add("assets", content.scanAssets());
             json.add("ranks", Ranks.benefits(getConfig()));
+            json.add("screens", screens.load());
             seasons.load();
             sentSeason = seasons.activeId();
             JsonObject season = seasons.current();

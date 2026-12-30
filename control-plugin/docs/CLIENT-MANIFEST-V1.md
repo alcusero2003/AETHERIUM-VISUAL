@@ -88,3 +88,10 @@ La temporada se muestra sobre la elección del jugador sin borrarla y él puede 
 
 Las imágenes de `imagenes/flechas/` viajan en `assets` con `kind: "flecha"` y `layout: [x, y]` opcional.
 No se envían sonidos ni código.
+
+## Interfaces y reemplazos (Visual 0.9.8)
+
+`screens` sale de `interfaces.yml` (cuadros, imágenes, textos y botones; las acciones siguen
+limitadas a `config.yml`). Assets `kind: "imagen"` son imágenes de esas interfaces y
+`kind: "reemplazo"` sustituye una textura del mod mientras dura la conexión.
+El canal `aetherium:open_screen` pide abrir una interfaz por su nombre.

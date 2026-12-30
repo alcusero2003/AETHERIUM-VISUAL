@@ -165,6 +165,21 @@ public final class VisualAppearance {
                 width, height, regionWidth, regionHeight, 1280, 720);
     }
 
+    static int backgroundWidth(int index) {
+        return BACKGROUND_WIDTHS[Math.max(0, Math.min(index, BACKGROUND_WIDTHS.length - 1))];
+    }
+
+    /** Llena la pantalla con una imagen, recortando lo que sobra sin deformarla. */
+    static void drawCover(GuiGraphicsExtractor context, Identifier texture, int textureWidth, int textureHeight,
+                          int width, int height) {
+        float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
+        int regionWidth = Math.min(textureWidth, Math.round(width / scale));
+        int regionHeight = Math.min(textureHeight, Math.round(height / scale));
+        context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, 0, 0,
+                (textureWidth - regionWidth) / 2.0F, (textureHeight - regionHeight) / 2.0F,
+                width, height, regionWidth, regionHeight, textureWidth, textureHeight);
+    }
+
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
     public static void drawBackground(GuiGraphicsExtractor context, int width, int height) {
         RemoteAssets.Asset remote = RemoteAssets.find(Season.remoteBackground(remoteBackground));

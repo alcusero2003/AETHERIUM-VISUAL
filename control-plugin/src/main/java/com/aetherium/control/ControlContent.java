@@ -35,7 +35,7 @@ final class ControlContent implements PluginMessageListener, Listener {
     private static final String ACTION = "aetherium:action";
     private static final int CHUNK = 24_000;
     private static final int MAX_BYTES = 2 * 1024 * 1024;
-    private static final int MAX_ASSETS = 64;
+    private static final int MAX_ASSETS = 96;
     private static final int CHUNKS_PER_TICK = 2;
 
     private record Chunk(String sha256, int index, int total) {}
@@ -75,6 +75,9 @@ final class ControlContent implements PluginMessageListener, Listener {
         scan(result, "fondos", "fondo");
         scan(result, "marcos", "marco");
         scan(result, "flechas", "flecha");
+        scan(result, "interfaz", "imagen");
+        writeReplacementList();
+        scanReplacements(result, new File(plugin.getDataFolder(), "imagenes/reemplazos"), "");
         return result;
     }
 
@@ -85,20 +88,53 @@ final class ControlContent implements PluginMessageListener, Listener {
         if (files == null) return;
         Arrays.sort(files);
         for (File file : files) {
-            if (result.size() >= MAX_ASSETS) return;
-            try {
-                if (file.length() > MAX_BYTES) {
-                    plugin.getLogger().warning(file.getName() + " supera 2 MB; no se envía.");
-                    continue;
-                }
-                byte[] bytes = Files.readAllBytes(file.toPath());
-                if (!isValidPng(bytes)) {
-                    plugin.getLogger().warning(file.getName() + " no es un PNG válido de hasta 2048 px.");
-                    continue;
-                }
+            add(result, file, kind, file.getName().substring(0, file.getName().length() - 4));
+        }
+    }
+
+    /** Las subcarpetas de "reemplazos" indican qué imagen del mod se sustituye. */
+    private void scanReplacements(JsonArray result, File directory, String prefix) {
+        File[] files = directory.listFiles();
+        if (files == null) return;
+        Arrays.sort(files);
+        for (File file : files) {
+            if (file.isDirectory()) {
+                if (prefix.split("/").length < 4) scanReplacements(result, file, prefix + file.getName() + "/");
+            } else if (file.getName().endsWith(".png")) {
+                String name = prefix + file.getName().substring(0, file.getName().length() - 4);
+                if (name.matches("[a-z0-9_/]+")) add(result, file, "reemplazo", name);
+                else plugin.getLogger().warning("reemplazos/" + name + ".png: usa solo minúsculas, números y _.");
+            }
+        }
+    }
+
+    private void writeReplacementList() {
+        File list = new File(plugin.getDataFolder(), "imagenes/reemplazos/LISTA.txt");
+        if (!list.getParentFile().isDirectory() && !list.getParentFile().mkdirs()) return;
+        try (var in = plugin.getResource("reemplazos-lista.txt")) {
+            if (in != null) Files.write(list.toPath(), in.readAllBytes());
+        } catch (IOException exception) {
+            plugin.getLogger().warning("No se pudo escribir LISTA.txt: " + exception.getMessage());
+        }
+    }
+
+    private void add(JsonArray result, File file, String kind, String name) {
+        if (result.size() >= MAX_ASSETS) {
+            plugin.getLogger().warning("Límite de " + MAX_ASSETS + " imágenes: no se envía " + file.getName() + ".");
+            return;
+        }
+        try {
+            if (file.length() > MAX_BYTES) {
+                plugin.getLogger().warning(file.getName() + " supera 2 MB; no se envía.");
+                return;
+            }
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            if (!isValidPng(bytes)) {
+                plugin.getLogger().warning(file.getName() + " no es un PNG válido de hasta 2048 px.");
+                return;
+            }
                 String sha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
                 assets.put(sha256, bytes);
-                String name = file.getName().substring(0, file.getName().length() - 4);
                 JsonObject json = new JsonObject();
                 json.addProperty("id", kind + ":" + name);
                 json.addProperty("kind", kind);
@@ -120,8 +156,7 @@ final class ControlContent implements PluginMessageListener, Listener {
                 }
                 result.add(json);
             } catch (IOException | NoSuchAlgorithmException exception) {
-                plugin.getLogger().warning("No se pudo leer " + file.getName() + ": " + exception.getMessage());
-            }
+            plugin.getLogger().warning("No se pudo leer " + file.getName() + ": " + exception.getMessage());
         }
     }
 

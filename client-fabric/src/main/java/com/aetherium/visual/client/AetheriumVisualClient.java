@@ -5,6 +5,7 @@ import com.aetherium.visual.client.network.AssetChunkPayload;
 import com.aetherium.visual.client.network.AssetRequestPayload;
 import com.aetherium.visual.client.network.ControlManifestPayload;
 import com.aetherium.visual.client.network.OpenMenuPayload;
+import com.aetherium.visual.client.network.OpenScreenPayload;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import com.aetherium.visual.client.network.PlayerProfileRequestPayload;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -63,6 +64,12 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         } catch (IllegalArgumentException exception) {
             System.err.println("[AETHERIUM Visual] Canal de menú ocupado: " + exception.getMessage());
         }
+        PayloadTypeRegistry.clientboundPlay().register(OpenScreenPayload.ID, OpenScreenPayload.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(OpenScreenPayload.ID, (payload, context) -> {
+            if (ServerScreens.get(payload.screen()) != null) {
+                context.client().gui.setScreen(new ServerScreen(null, payload.screen()));
+            }
+        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(() -> {
             DynamicUiConfig.reset();
             RemoteAssets.clear();
