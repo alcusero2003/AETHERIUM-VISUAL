@@ -9,7 +9,7 @@ Este documento define una configuración declarativa. No es código ejecutable.
   "schema": "aetherium:client_manifest",
   "schemaVersion": 1,
   "revision": 1,
-  "minecraft": "1.21.4",
+  "minecraft": "26.4.1",
   "client": {
     "modId": "aetherium_visuals",
     "minVersion": "0.1.0",
