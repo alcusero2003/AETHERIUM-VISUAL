@@ -25,7 +25,7 @@ jobs:
           url=$(curl -fsSL -A aetherium-ci/1.0 https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds/latest | jq -r '.downloads["server:default"].url')
           curl -fsSL -A aetherium-ci/1.0 -o paper.jar "$url"
           echo eula=true > eula.txt
-          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nserver-port=25565\nview-distance=3\nsimulation-distance=3\n' > server.properties
+          printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nserver-port=25565\nview-distance=3\nsimulation-distance=3\n' > server.properties
           mkfifo consola
           (tail -f consola | java -Xmx1G -jar paper.jar nogui > server.log 2>&1 &)
           for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done
