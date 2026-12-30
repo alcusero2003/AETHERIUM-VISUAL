@@ -180,12 +180,24 @@ public final class VisualAppearance {
                 width, height, regionWidth, regionHeight, textureWidth, textureHeight);
     }
 
+    static void drawCover(GuiGraphicsExtractor context, RemoteAssets.Asset image, int width, int height) {
+        float scale = Math.max(width / (float) image.width(), height / (float) image.height());
+        int regionWidth = Math.min(image.width(), Math.round(width / scale));
+        int regionHeight = Math.min(image.height(), Math.round(height / scale));
+        RemoteAssets.draw(context, image, 0, 0, width, height, (image.width() - regionWidth) / 2.0F,
+                (image.height() - regionHeight) / 2.0F, regionWidth, regionHeight);
+    }
+
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
     public static void drawBackground(GuiGraphicsExtractor context, int width, int height) {
         RemoteAssets.Asset remote = RemoteAssets.find(Season.remoteBackground(remoteBackground));
-        Identifier texture = remote != null ? remote.texture() : backgroundTexture();
-        int textureWidth = remote != null ? remote.width() : backgroundTextureWidth();
-        int textureHeight = remote != null ? remote.height() : 540;
+        if (remote != null) {
+            drawCover(context, remote, width, height);
+            return;
+        }
+        Identifier texture = backgroundTexture();
+        int textureWidth = backgroundTextureWidth();
+        int textureHeight = 540;
         float scale = Math.max(width / (float) textureWidth, height / (float) textureHeight);
         int regionWidth = Math.min(textureWidth, Math.round(width / scale));
         int regionHeight = Math.min(textureHeight, Math.round(height / scale));

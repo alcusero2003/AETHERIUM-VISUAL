@@ -84,11 +84,27 @@ final class ControlContent implements PluginMessageListener, Listener {
     private void scan(JsonArray result, String folder, String kind) {
         File directory = new File(plugin.getDataFolder(), "imagenes/" + folder);
         if (!directory.isDirectory() && !directory.mkdirs()) return;
-        File[] files = directory.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
+        File[] files = directory.listFiles(File::isFile);
         if (files == null) return;
         Arrays.sort(files);
+        Set<String> names = new HashSet<>();
         for (File file : files) {
-            add(result, file, kind, file.getName().substring(0, file.getName().length() - 4));
+            String lower = file.getName().toLowerCase();
+            boolean gif = lower.endsWith(".gif");
+            if (!gif && !lower.endsWith(".png")) {
+                if (lower.matches(".*\\.(jpe?g|webp|bmp)")) {
+                    plugin.problem(folder + "/" + file.getName() + ": conviértelo a PNG (o GIF si es animado).");
+                }
+                continue;
+            }
+            String name = file.getName().substring(0, file.getName().length() - 4);
+            if (gif && kind.equals("marco")) {
+                plugin.problem(folder + "/" + file.getName() + ": los marcos no se animan; usa PNG.");
+            } else if (!names.add(name)) {
+                plugin.problem(folder + "/" + file.getName() + ": ya hay otra imagen con el nombre " + name + ".");
+            } else {
+                add(result, file, kind, name);
+            }
         }
     }
 
@@ -100,10 +116,12 @@ final class ControlContent implements PluginMessageListener, Listener {
         for (File file : files) {
             if (file.isDirectory()) {
                 if (prefix.split("/").length < 4) scanReplacements(result, file, prefix + file.getName() + "/");
+            } else if (file.getName().toLowerCase().endsWith(".gif")) {
+                plugin.problem("reemplazos/" + prefix + file.getName() + ": aquí solo se admite PNG.");
             } else if (file.getName().endsWith(".png")) {
                 String name = prefix + file.getName().substring(0, file.getName().length() - 4);
                 if (name.matches("[a-z0-9_/]+")) add(result, file, "reemplazo", name);
-                else plugin.getLogger().warning("reemplazos/" + name + ".png: usa solo minúsculas, números y _.");
+                else plugin.problem("reemplazos/" + name + ".png: usa solo minúsculas, números y _.");
             }
         }
     }
@@ -114,23 +132,25 @@ final class ControlContent implements PluginMessageListener, Listener {
         try (var in = plugin.getResource("reemplazos-lista.txt")) {
             if (in != null) Files.write(list.toPath(), in.readAllBytes());
         } catch (IOException exception) {
-            plugin.getLogger().warning("No se pudo escribir LISTA.txt: " + exception.getMessage());
+            plugin.problem("No se pudo escribir LISTA.txt: " + exception.getMessage());
         }
     }
 
     private void add(JsonArray result, File file, String kind, String name) {
         if (result.size() >= MAX_ASSETS) {
-            plugin.getLogger().warning("Límite de " + MAX_ASSETS + " imágenes: no se envía " + file.getName() + ".");
+            plugin.problem("Límite de " + MAX_ASSETS + " imágenes: no se envía " + file.getName() + ".");
             return;
         }
         try {
-            if (file.length() > MAX_BYTES) {
-                plugin.getLogger().warning(file.getName() + " supera 2 MB; no se envía.");
+            boolean gif = file.getName().toLowerCase().endsWith(".gif");
+            if (file.length() > (gif ? Gifs.MAX_INPUT_BYTES : MAX_BYTES)) {
+                plugin.problem(file.getName() + " supera " + (gif ? "16" : "2") + " MB; no se envía.");
                 return;
             }
-            byte[] bytes = Files.readAllBytes(file.toPath());
+            Gifs.Sheet sheet = gif ? Gifs.convert(file, MAX_BYTES) : null;
+            byte[] bytes = gif ? sheet.png() : Files.readAllBytes(file.toPath());
             if (!isValidPng(bytes)) {
-                plugin.getLogger().warning(file.getName() + " no es un PNG válido de hasta 2048 px.");
+                plugin.problem(file.getName() + " no es un PNG válido de hasta 2048 px.");
                 return;
             }
                 String sha256 = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
@@ -154,9 +174,15 @@ final class ControlContent implements PluginMessageListener, Listener {
                     hot.forEach(values::add);
                     json.add("layout", values);
                 }
+                if (sheet != null && sheet.frames() > 1) {
+                    double speed = plugin.getConfig().getDouble("gifs.velocidad", 1.0);
+                    json.addProperty("frames", sheet.frames());
+                    json.addProperty("columns", sheet.columns());
+                    json.addProperty("delay", (int) Math.max(20, Math.min(10_000, sheet.delay() / Math.max(0.1, speed))));
+                }
                 result.add(json);
-            } catch (IOException | NoSuchAlgorithmException exception) {
-            plugin.getLogger().warning("No se pudo leer " + file.getName() + ": " + exception.getMessage());
+            } catch (IOException | NoSuchAlgorithmException | RuntimeException exception) {
+            plugin.problem("No se pudo leer " + file.getName() + ": " + exception.getMessage());
         }
     }
 

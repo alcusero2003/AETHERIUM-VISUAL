@@ -195,9 +195,8 @@ final class CursorLayer {
         int drawWidth = Math.max(1, Math.round(asset.width() * fit));
         int drawHeight = Math.max(1, Math.round(asset.height() * fit));
         float[] hot = asset.layout() != null && asset.layout().length == 2 ? asset.layout() : new float[2];
-        context.blit(GuiPipeline.TEXTURED, asset.texture(), -Math.round(hot[0] * drawWidth),
-                -Math.round(hot[1] * drawHeight), 0.0F, 0.0F, drawWidth, drawHeight,
-                asset.width(), asset.height(), asset.width(), asset.height());
+        RemoteAssets.draw(context, asset, -Math.round(hot[0] * drawWidth), -Math.round(hot[1] * drawHeight),
+                drawWidth, drawHeight);
     }
 
     private static void draw(GuiGraphicsExtractor context, Style style, int x, int y, float p) {

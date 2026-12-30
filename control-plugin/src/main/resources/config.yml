@@ -5,6 +5,11 @@
 #   plugins/AETHERIUM-Control/imagenes/flechas/   (flechas del ratón; recomendado 64×64 con fondo transparente)
 # Los temas de temporada se configuran en temporadas.yml.
 # y ejecuta /aetheriumcontrol reload
+# En fondos, flechas e interfaz también valen GIF animados (hasta 16 MB; se reducen solos).
+
+# Velocidad de los GIF: 1.0 la original, 0.5 la mitad.
+gifs:
+  velocidad: 1.0
 
 # Opcional, solo para marcos cuyo círculo o filas no coincidan con el Marco 01.
 # Siete fracciones: centro X, centro Y, radio, inicio X texto, fin X texto, Y primera fila, Y última fila.

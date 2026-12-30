@@ -28,7 +28,7 @@ final class Seasons {
         config = YamlConfiguration.loadConfiguration(file);
         String wanted = config.getString("activa", "ninguna");
         if (!wanted.equals("ninguna") && !wanted.equals("auto") && section(wanted) == null) {
-            plugin.getLogger().warning("temporadas.yml: no existe la temporada \"" + wanted + "\".");
+            plugin.problem("temporadas.yml: no existe la temporada \"" + wanted + "\".");
         }
     }
 

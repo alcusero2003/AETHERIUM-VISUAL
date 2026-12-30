@@ -30,6 +30,13 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     private final Seasons seasons = new Seasons(this);
     private String sentSeason = "";
     private final Screens screens = new Screens(this);
+    /** Problemas de la última carga, para contárselos a quien ejecuta /aetheriumcontrol reload. */
+    private final java.util.List<String> problems = new java.util.ArrayList<>();
+
+    void problem(String message) {
+        getLogger().warning(message);
+        problems.add(message);
+    }
     private static final String OPEN_CHANNEL = "aetherium:open_screen";
     private final Map<UUID, String> sentRanks = new HashMap<>();
 
@@ -135,7 +142,9 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-            if (!reloadManifest()) {
+            boolean ok = reloadManifest();
+            problems.forEach(problem -> sender.sendMessage("[!] " + problem));
+            if (!ok) {
                 sender.sendMessage("El manifiesto no es válido. Se conserva la última versión válida.");
                 return true;
             }
@@ -158,18 +167,19 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
 
     private boolean reloadManifest() {
         Path path = getDataFolder().toPath().resolve("manifest.json");
+        problems.clear();
         try {
             reloadConfig();
             byte[] bytes = Files.readAllBytes(path);
             if (bytes.length == 0 || bytes.length > MAX_MANIFEST_BYTES) {
-                getLogger().warning("manifest.json vacío o supera el límite de " + MAX_MANIFEST_BYTES + " bytes.");
+                problem("manifest.json vacío o supera el límite de " + MAX_MANIFEST_BYTES + " bytes.");
                 return false;
             }
             JsonObject json = JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
             if (!json.has("schema") || !"aetherium:client_manifest".equals(json.get("schema").getAsString())
                     || !json.has("schemaVersion") || json.get("schemaVersion").getAsInt() != 1
                     || !json.has("revision")) {
-                getLogger().warning("manifest.json no cumple el esquema aetherium:client_manifest v1.");
+                problem("manifest.json no cumple el esquema aetherium:client_manifest v1.");
                 return false;
             }
             json.add("assets", content.scanAssets());
@@ -182,14 +192,14 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             else json.add("season", season);
             bytes = json.toString().getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_MANIFEST_BYTES) {
-                getLogger().warning("El manifiesto con las imágenes supera " + MAX_MANIFEST_BYTES + " bytes.");
+                problem("El manifiesto con las imágenes supera " + MAX_MANIFEST_BYTES + " bytes.");
                 return false;
             }
             manifestPayload = bytes;
             getLogger().info("Manifiesto cargado: revisión " + json.get("revision").getAsLong() + " (" + bytes.length + " bytes).");
             return true;
         } catch (IOException | RuntimeException exception) {
-            getLogger().warning("No se pudo cargar manifest.json: " + exception.getMessage());
+            problem("No se pudo cargar manifest.json: " + exception.getMessage());
             return false;
         }
     }

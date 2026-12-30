@@ -33,7 +33,7 @@ final class Screens {
         for (String id : all.getKeys(false)) {
             ConfigurationSection screen = all.getConfigurationSection(id);
             if (screen == null || !id.matches("[a-z0-9_]{1,32}") || result.size() >= 16) {
-                plugin.getLogger().warning("interfaces.yml: se ignora \"" + id + "\".");
+                plugin.problem("interfaces.yml: se ignora \"" + id + "\".");
                 continue;
             }
             JsonObject json = new JsonObject();
@@ -46,7 +46,7 @@ final class Screens {
                 if (TYPES.contains(String.valueOf(element.get("tipo"))) && numbers(element) && elements.size() < 40) {
                     elements.add(element);
                 } else {
-                    plugin.getLogger().warning("interfaces.yml: elemento no válido en \"" + id + "\": " + element);
+                    plugin.problem("interfaces.yml: elemento no válido en \"" + id + "\": " + element);
                 }
             }
             json.add("elementos", new Gson().toJsonTree(elements));

@@ -6,7 +6,6 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 
 /** Avisos en la parte superior, de uno en uno. */
 final class NoticeHud {
@@ -57,8 +56,7 @@ final class NoticeHud {
         context.fill(x, y, x + width, y + height, 0xE6101426);
         context.fill(x, y, x + width, y + 2, VisualAppearance.accent());
         if (image != null) {
-            context.blit(GuiPipeline.TEXTURED, image.texture(), x + 4, y + 6, 0.0F, 0.0F,
-                    44, 36, image.width(), image.height(), image.width(), image.height());
+            RemoteAssets.draw(context, image, x + 4, y + 6, 44, 36);
         }
         int textX = x + imageWidth + 8;
         context.text(client.font, notice.title(), textX, y + 7, VisualAppearance.accent());

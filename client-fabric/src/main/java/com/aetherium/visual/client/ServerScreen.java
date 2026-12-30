@@ -3,7 +3,6 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.ActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -48,7 +47,7 @@ final class ServerScreen extends Screen {
         String background = screen == null ? "" : screen.background();
         RemoteAssets.Asset remote = RemoteAssets.find(background);
         if (remote != null) {
-            VisualAppearance.drawCover(context, remote.texture(), remote.width(), remote.height(), width, height);
+            VisualAppearance.drawCover(context, remote, width, height);
         } else {
             int builtIn = -1;
             for (int i = 0; i < VisualAppearance.backgroundCount(); i++) {
@@ -98,8 +97,7 @@ final class ServerScreen extends Screen {
         float scale = Math.min(boxWidth / (float) image.width(), boxHeight / (float) image.height());
         int w = Math.max(1, Math.round(image.width() * scale));
         int h = Math.max(1, Math.round(image.height() * scale));
-        context.blit(GuiPipeline.TEXTURED, image.texture(), x + (boxWidth - w) / 2, y + (boxHeight - h) / 2,
-                0.0F, 0.0F, w, h, image.width(), image.height(), image.width(), image.height());
+        RemoteAssets.draw(context, image, x + (boxWidth - w) / 2, y + (boxHeight - h) / 2, w, h);
     }
 
     @Override public boolean isPauseScreen() { return false; }

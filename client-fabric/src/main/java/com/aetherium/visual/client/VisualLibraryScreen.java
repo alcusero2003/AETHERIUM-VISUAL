@@ -450,9 +450,8 @@ public final class VisualLibraryScreen extends Screen {
                 float fit = (width - 8.0F) / Math.max(remote.width(), remote.height());
                 int drawWidth = Math.max(1, Math.round(remote.width() * fit));
                 int drawHeight = Math.max(1, Math.round(remote.height() * fit));
-                context.blit(GuiPipeline.TEXTURED, remote.texture(), x + (width - drawWidth) / 2,
-                        y + (height - drawHeight) / 2, 0.0F, 0.0F, drawWidth, drawHeight,
-                        remote.width(), remote.height(), remote.width(), remote.height());
+                RemoteAssets.draw(context, remote, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2,
+                        drawWidth, drawHeight);
             } else if (index < 0) {
                 context.centeredText(font, "Normal", x + width / 2, y + height / 2 - 4, 0xFFF4ECFF);
             } else {
@@ -513,7 +512,11 @@ public final class VisualLibraryScreen extends Screen {
             int y = getY();
             context.fill(x, y, x + width, y + height, 0xCC0B0D18);
             if (remote != null) {
-                drawFitted(context, remote.texture(), remote.width(), remote.height());
+                float fit = Math.min(width / (float) remote.width(), height / (float) remote.height());
+                int drawWidth = Math.round(remote.width() * fit);
+                int drawHeight = Math.round(remote.height() * fit);
+                RemoteAssets.draw(context, remote, x + (width - drawWidth) / 2, y + (height - drawHeight) / 2,
+                        drawWidth, drawHeight);
             } else if (!frame) {
                 context.blit(GuiPipeline.TEXTURED, VisualAppearance.backgroundThumbnail(index),
                         x, y, 0.0F, 0.0F, width, height, 192, 108, 192, 108);

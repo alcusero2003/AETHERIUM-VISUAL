@@ -95,3 +95,8 @@ No se envían sonidos ni código.
 limitadas a `config.yml`). Assets `kind: "imagen"` son imágenes de esas interfaces y
 `kind: "reemplazo"` sustituye una textura del mod mientras dura la conexión.
 El canal `aetherium:open_screen` pide abrir una interfaz por su nombre.
+
+## GIF animados (Visual 0.9.9)
+
+CONTROL convierte los `.gif` de fondos, flechas e interfaz en un PNG con los cuadros en cuadrícula
+(máx. 32) y añade `frames`, `columns` y `delay` (ms) al asset.
