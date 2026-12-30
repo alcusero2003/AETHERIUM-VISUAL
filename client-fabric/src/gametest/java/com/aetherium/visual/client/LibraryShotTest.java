@@ -27,7 +27,7 @@ public final class LibraryShotTest implements FabricClientGameTest {
             throw new AssertionError("no está el control " + label);
         });
         context.getInput().setCursorPos(at[0], at[1]);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(2);
     }
 
@@ -42,7 +42,7 @@ public final class LibraryShotTest implements FabricClientGameTest {
         shot(context, "lib-raton");
         click(context, "Conejita");
         context.getInput().setCursorPos(960, 600);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         context.takeScreenshot("clic-conejita");
         boolean visible = context.computeOnClient(client -> SDLMouse.SDL_CursorVisible());
@@ -51,7 +51,7 @@ public final class LibraryShotTest implements FabricClientGameTest {
         shot(context, "lib-raton-abajo");
         click(context, "Fénix");
         context.getInput().setCursorPos(960, 560);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(3);
         context.takeScreenshot("clic-fenix");
         click(context, "Temas");
