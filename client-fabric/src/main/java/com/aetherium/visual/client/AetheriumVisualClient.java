@@ -32,6 +32,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
+        CursorLayer.init();
         GameClient.init();
         AuctionClient.register();
         HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), context -> FrameHud.render(context));

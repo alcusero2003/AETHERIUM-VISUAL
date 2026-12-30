@@ -21,6 +21,11 @@ public final class AuctionScreen extends DataScreen {
     }
 
     @Override
+    protected String artwork() {
+        return "auction";
+    }
+
+    @Override
     protected void init() {
         addRenderableWidget(Button.builder(Component.literal("Subastas activas"), button -> {
             mine = false;

@@ -6,6 +6,8 @@ import net.minecraft.resources.Identifier;
 public final class VisualAppearance {
     public static volatile int theme = 0;
     public static volatile int borderPattern = 0;
+    public static volatile int cursor = -1; // -1 = flecha normal
+    public static volatile int cursorSize = 1;
     public static volatile int frame = -1; // -1 = sin marco
     public static volatile int portraitDecoration = 0;
     public static volatile int background = 0;
@@ -146,6 +148,17 @@ public final class VisualAppearance {
 
     public static int backgroundTextureWidth() {
         return BACKGROUND_WIDTHS[Math.max(0, Math.min(background, BACKGROUND_WIDTHS.length - 1))];
+    }
+
+    /** Ilustración propia de un menú (1280×720), a pantalla completa y sin deformarse. */
+    static void drawArt(GuiGraphicsExtractor context, String name, int width, int height) {
+        Identifier texture = Identifier.fromNamespaceAndPath("aetherium", "textures/gui/art/" + name + ".png");
+        float scale = Math.max(width / 1280.0F, height / 720.0F);
+        int regionWidth = Math.min(1280, Math.round(width / scale));
+        int regionHeight = Math.min(720, Math.round(height / scale));
+        context.blit(net.minecraft.client.gui.GuiPipeline.TEXTURED, texture, 0, 0,
+                (1280 - regionWidth) / 2.0F, (720 - regionHeight) / 2.0F,
+                width, height, regionWidth, regionHeight, 1280, 720);
     }
 
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */

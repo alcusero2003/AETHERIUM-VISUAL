@@ -31,6 +31,13 @@ public final class VisualLibraryScreen extends Screen {
     private static final int PATTERN = 1;
     private static final int DECORATION = 2;
 
+    private static final String[] CATEGORIES = {"Temas", "Marcos", "Decoración", "Fondos", "Ratón"};
+    private static final String[] TAB_ICONS = {"temas", "marcos", "decoracion", "fondos", "mouse"};
+    private static final int TAB_WIDTH = 72;
+    private static final int TAB_HEIGHT = 50;
+    private int tabScroll;
+    private int tabsVisible;
+
     private final java.util.List<Row> shownHeaders = new java.util.ArrayList<>();
     private final java.util.List<Integer> headerY = new java.util.ArrayList<>();
     private int thumbTop;
@@ -45,28 +52,17 @@ public final class VisualLibraryScreen extends Screen {
     protected void init() {
         panelWidth = Math.min(width - 24, 760);
         panelLeft = (width - panelWidth) / 2;
-        panelHeight = Math.min(height - 16, 440);
+        panelHeight = Math.min(height - 12, 440);
         panelTop = (height - panelHeight) / 2;
-        viewportTop = panelTop + 64;
+        viewportTop = panelTop + 74;
         viewportBottom = panelTop + panelHeight - 34;
 
-        String[] categories = {"Temas", "Marcos", "Decoración", "Fondos"};
-        int tabWidth = Math.min(120, (panelWidth - 31) / 4);
-        int tabsLeft = width / 2 - (tabWidth * 4 + 15) / 2;
-        for (int i = 0; i < categories.length; i++) {
-            String value = categories[i];
-            Button tab = Button.builder(Component.literal(value), b -> {
-                category = value;
-                scrollRow = 0;
-                rebuildWidgets();
-            }).bounds(tabsLeft + i * (tabWidth + 5), panelTop + 36, tabWidth, 20).build();
-            tab.active = !value.equals(category);
-            addRenderableWidget(tab);
-        }
+        addTabs();
 
         shownHeaders.clear();
         headerY.clear();
         if (hasImageChoices()) addImageGrid();
+        else if (category.equals("Ratón")) addCursorGrid();
         else addOptionList();
         if (maxScrollRow > 0) {
             int x = panelLeft + panelWidth - 24;
@@ -78,6 +74,57 @@ public final class VisualLibraryScreen extends Screen {
 
         addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
+    }
+
+    /** Botones con imagen; si no entran todos, la tira se desplaza de izquierda a derecha. */
+    private void addTabs() {
+        int room = panelWidth - 24;
+        tabsVisible = Math.min(CATEGORIES.length, (room + 4) / (TAB_WIDTH + 4));
+        boolean scrolls = tabsVisible < CATEGORIES.length;
+        if (scrolls) tabsVisible = Math.max(1, (room - 36 + 4) / (TAB_WIDTH + 4));
+        tabScroll = Math.max(0, Math.min(tabScroll, CATEGORIES.length - tabsVisible));
+        int left = width / 2 - (tabsVisible * (TAB_WIDTH + 4) - 4) / 2;
+        for (int i = 0; i < tabsVisible; i++) {
+            addRenderableWidget(new TabChoice(left + i * (TAB_WIDTH + 4), panelTop + 21, tabScroll + i));
+        }
+        if (scrolls) {
+            addRenderableWidget(Button.builder(Component.literal("◀"), b -> scrollTabs(-1))
+                    .bounds(left - 18, panelTop + 37, 14, 18).build());
+            addRenderableWidget(Button.builder(Component.literal("▶"), b -> scrollTabs(1))
+                    .bounds(left + tabsVisible * (TAB_WIDTH + 4), panelTop + 37, 14, 18).build());
+        }
+    }
+
+    private void scrollTabs(int step) {
+        int next = Math.max(0, Math.min(CATEGORIES.length - tabsVisible, tabScroll + step));
+        if (next != tabScroll) {
+            tabScroll = next;
+            rebuildWidgets();
+        }
+    }
+
+    /** Todas las flechas, en una cuadrícula que se desliza de abajo hacia arriba. */
+    private void addCursorGrid() {
+        int cell = 40;
+        int gap = 4;
+        int innerWidth = panelWidth - 40;
+        int columns = Math.max(1, (innerWidth + gap) / (cell + gap));
+        int total = CursorLayer.count() + 1; // la primera es la flecha normal
+        int totalRows = (total + columns - 1) / columns;
+        int visibleRows = Math.max(1, (viewportBottom - viewportTop + gap) / (cell + gap));
+        maxScrollRow = Math.max(0, totalRows - visibleRows);
+        scrollRow = Math.max(0, Math.min(scrollRow, maxScrollRow));
+        measureThumb(visibleRows, totalRows);
+        int left = panelLeft + 12 + (innerWidth - (columns * (cell + gap) - gap)) / 2;
+        for (int i = scrollRow * columns; i < Math.min(total, (scrollRow + visibleRows) * columns); i++) {
+            addRenderableWidget(new CursorChoice(left + (i % columns) * (cell + gap),
+                    viewportTop + (i / columns - scrollRow) * (cell + gap), cell, i - 1));
+        }
+        addRenderableWidget(Button.builder(Component.literal("Tamaño: " + CursorLayer.sizeName()), b -> {
+            VisualAppearance.cursorSize = (VisualAppearance.cursorSize + 1) % CursorLayer.sizeCount();
+            VisualSettings.save();
+            rebuildWidgets();
+        }).bounds(panelLeft + panelWidth - 260, panelTop + panelHeight - 28, 122, 20).build());
     }
 
     /** Cuadrícula donde cada botón es la propia imagen que aplica. */
@@ -174,12 +221,17 @@ public final class VisualLibraryScreen extends Screen {
             case "Marcos" -> VisualAppearance.frameName();
             case "Decoración" -> VisualAppearance.decorationName();
             case "Fondos" -> VisualAppearance.backgroundName(VisualAppearance.background);
+            case "Ratón" -> CursorLayer.name(VisualAppearance.cursor);
             default -> VisualAppearance.themeName() + " · Borde " + BorderStyle.name(VisualAppearance.borderPattern);
         };
     }
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseY >= panelTop + 21 && mouseY < panelTop + 21 + TAB_HEIGHT && tabsVisible < CATEGORIES.length) {
+            scrollTabs(-(int) Math.signum(verticalAmount != 0 ? verticalAmount : horizontalAmount));
+            return true;
+        }
         if (scrollBy(-(int) Math.signum(verticalAmount))) return true;
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
     }
@@ -199,10 +251,8 @@ public final class VisualLibraryScreen extends Screen {
         float delta = context.partialTicks();
         super.extractRenderState(context);
         context.centeredText(font, "BIBLIOTECA VISUAL",
-                width / 2, panelTop + 10, 0xFFE9D9FF);
-        context.centeredText(font, category.equals("Marcos") ? "El marco se ve en el juego, arriba a la izquierda" : "Haz clic en una opción para aplicarla",
-                width / 2, panelTop + 23, 0xFFB8B5C9);
-        String footer = "Seleccionado: " + selected() + (maxScrollRow > 0 ? "  ·  rueda o ▲▼: ver más" : "");
+                width / 2, panelTop + 9, 0xFFE9D9FF);
+        String footer = "Seleccionado: " + selected() + (category.equals("Marcos") ? "  ·  se ve en el juego" : "");
         context.text(font, footer,
                 panelLeft + 12, panelTop + panelHeight - 22, 0xFFE0C27A);
         for (int i = 0; i < shownHeaders.size(); i++) {
@@ -272,6 +322,86 @@ public final class VisualLibraryScreen extends Screen {
                     textY += 10;
                 }
             }
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            defaultButtonNarrationText(builder);
+        }
+    }
+
+    private void drawImage(GuiGraphicsExtractor context, Identifier texture, int x, int y, int size, int source) {
+        context.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, source, source, source, source);
+    }
+
+    private final class TabChoice extends AbstractButton {
+        private final int index;
+
+        TabChoice(int x, int y, int index) {
+            super(x, y, TAB_WIDTH, TAB_HEIGHT, Component.literal(CATEGORIES[index]));
+            this.index = index;
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            category = CATEGORIES[index];
+            scrollRow = 0;
+            rebuildWidgets();
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor context) {
+            boolean current = CATEGORIES[index].equals(category);
+            boolean hover = isHovered() || isFocused();
+            int x = getX();
+            int y = getY();
+            if (current || hover) context.fill(x, y, x + width, y + height, current ? 0x88453A78 : 0x55342E5C);
+            if (current) context.outline(x, y, width, height, VisualAppearance.accent());
+            int size = hover ? 40 : 37;
+            drawImage(context, Identifier.fromNamespaceAndPath("aetherium",
+                    "textures/gui/tabs/" + TAB_ICONS[index] + ".png"),
+                    x + (width - size) / 2, y + 19 - size / 2, size, 192);
+            context.centeredText(font, getMessage(), x + width / 2, y + height - 10,
+                    current ? VisualAppearance.accent() : 0xFFF4ECFF);
+        }
+
+        @Override
+        protected void updateWidgetNarration(NarrationElementOutput builder) {
+            defaultButtonNarrationText(builder);
+        }
+    }
+
+    private final class CursorChoice extends AbstractButton {
+        private final int index;
+
+        CursorChoice(int x, int y, int size, int index) {
+            super(x, y, size, size, Component.literal(CursorLayer.name(index)));
+            this.index = index;
+        }
+
+        @Override
+        public void onPress(InputWithModifiers input) {
+            VisualAppearance.cursor = index;
+            VisualSettings.save();
+        }
+
+        @Override
+        protected void extractContents(GuiGraphicsExtractor context) {
+            int x = getX();
+            int y = getY();
+            boolean current = index == VisualAppearance.cursor;
+            boolean hover = isHovered() || isFocused();
+            context.fill(x, y, x + width, y + height, hover ? 0xE6342E5C : 0xCC171B30);
+            context.outline(x, y, width, height,
+                    current ? VisualAppearance.accent() : hover ? 0xFFFFFFFF : 0xFF4A4468);
+            if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
+            if (index < 0) {
+                context.centeredText(font, "Normal", x + width / 2, y + height / 2 - 4, 0xFFF4ECFF);
+            } else {
+                int size = hover ? width - 4 : width - 8;
+                drawImage(context, CursorLayer.texture(index), x + (width - size) / 2, y + (height - size) / 2, size, 64);
+            }
+            if (hover) context.setTooltipForNextFrame(font, getMessage(), context.mouseX(), context.mouseY());
         }
 
         @Override

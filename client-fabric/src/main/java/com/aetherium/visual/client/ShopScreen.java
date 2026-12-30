@@ -39,6 +39,11 @@ public final class ShopScreen extends DataScreen {
         super(parent, "shop", "Tienda general");
     }
 
+    @Override
+    protected String artwork() {
+        return "shop";
+    }
+
     private static void send(net.minecraft.network.protocol.common.custom.CustomPacketPayload payload) {
         ClientPlayNetworking.send(payload);
     }

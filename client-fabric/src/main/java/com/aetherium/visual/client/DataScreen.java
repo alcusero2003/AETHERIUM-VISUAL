@@ -16,6 +16,11 @@ abstract class DataScreen extends Screen {
         this.section = section;
     }
 
+    /** Nombre de la ilustración de fondo, o null para usar el fondo de la Biblioteca. */
+    protected String artwork() {
+        return null;
+    }
+
     void refresh() {
         rebuildWidgets();
     }
@@ -33,8 +38,13 @@ abstract class DataScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context) {
-        VisualAppearance.drawBackground(context, width, height);
-        context.fill(0, 0, width, height, 0xB3090B15);
+        if (artwork() == null) {
+            VisualAppearance.drawBackground(context, width, height);
+            context.fill(0, 0, width, height, 0xB3090B15);
+        } else {
+            VisualAppearance.drawArt(context, artwork(), width, height);
+            context.fill(0, 0, width, height, 0x66090B15);
+        }
         BorderStyle.draw(context, 0, 0, width, height);
     }
 
