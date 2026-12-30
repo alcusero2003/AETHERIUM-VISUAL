@@ -244,7 +244,7 @@ public final class ShopScreen extends DataScreen {
         int displayPages = (category.equals("TODO") && group.isBlank()) ? 1
                 : Math.max(1, (serverPages - 1) * pageSpan + visibleLocalPages);
         context.centeredText(font, "Página " + displayPage + " / " + displayPages,
-                width / 2, height - 22, 0xFFE7C978);
+                width / 2, width < 800 ? height - 40 : height - 22, 0xFFE7C978);
 
         if (data == null) {
             context.text(font, "Cargando tienda...", 10, contentTop() + 8, 0xFFAAA4C0);

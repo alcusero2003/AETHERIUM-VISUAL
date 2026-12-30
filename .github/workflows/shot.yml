@@ -18,6 +18,6 @@ jobs:
       - if: always()
         run: |
           for f in $(find client-fabric/build -name '*.png' -path '*screenshots*' | sort); do
-            convert "$f" -resize 640x -quality 68 /tmp/s.jpg
+            case "$f" in *lista*) convert "$f" -resize 640x -quality 70 /tmp/s.jpg;; *) convert "$f" -crop 260x200+830+810 +repage -quality 80 /tmp/s.jpg;; esac
             echo "@@SHOT $(basename "$f" .png)"; base64 -w 400 /tmp/s.jpg; echo "@@END"
           done
