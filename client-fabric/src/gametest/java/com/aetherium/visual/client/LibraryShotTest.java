@@ -12,6 +12,25 @@ public final class LibraryShotTest implements FabricClientGameTest {
         context.takeScreenshot(name);
     }
 
+    /** Clic real del ratón sobre el control con ese nombre. */
+    private static void click(ClientGameTestContext context, String label) {
+        context.waitTicks(2);
+        double[] at = context.computeOnClient(client -> {
+            for (var child : client.gui.screen().children()) {
+                if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget
+                        && widget.getMessage().getString().equals(label)) {
+                    double scale = client.getWindow().getGuiScale();
+                    return new double[] {(widget.getX() + widget.getWidth() / 2.0) * scale,
+                            (widget.getY() + widget.getHeight() / 2.0) * scale};
+                }
+            }
+            throw new AssertionError("no está el control " + label);
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.getInput().pressMouse(0);
+        context.waitTicks(2);
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(1920, 1017);
@@ -19,9 +38,9 @@ public final class LibraryShotTest implements FabricClientGameTest {
         context.setScreen(() -> new VisualLibraryScreen(null));
         context.getInput().setCursorPos(30, 30);
         shot(context, "lib-fondos");
-        context.clickScreenButton("Ratón");
+        click(context, "Ratón");
         shot(context, "lib-raton");
-        context.clickScreenButton("Conejita");
+        click(context, "Conejita");
         context.getInput().setCursorPos(960, 600);
         context.getInput().pressMouse(0);
         context.waitTicks(3);
@@ -30,14 +49,14 @@ public final class LibraryShotTest implements FabricClientGameTest {
         if (visible) throw new AssertionError("el puntero del sistema sigue visible");
         for (int i = 0; i < 12; i++) { context.getInput().scroll(-1); context.waitTicks(1); }
         shot(context, "lib-raton-abajo");
-        context.clickScreenButton("Fénix");
+        click(context, "Fénix");
         context.getInput().setCursorPos(960, 560);
         context.getInput().pressMouse(0);
         context.waitTicks(3);
         context.takeScreenshot("clic-fenix");
-        context.clickScreenButton("Temas");
+        click(context, "Temas");
         shot(context, "lib-temas");
-        context.clickScreenButton("Decoración");
+        click(context, "Decoración");
         shot(context, "lib-deco");
 
         context.setScreen(() -> new CommerceScreen(null));
@@ -55,8 +74,8 @@ public final class LibraryShotTest implements FabricClientGameTest {
         context.setScreen(() -> new VisualLibraryScreen(null));
         context.getInput().setCursorPos(30, 30);
         shot(context, "angosta");
-        context.clickScreenButton("▶");
-        context.clickScreenButton("▶");
+        click(context, "▶");
+        click(context, "▶");
         shot(context, "angosta-derecha");
 
         // Con "Flecha normal" vuelve el puntero del sistema
