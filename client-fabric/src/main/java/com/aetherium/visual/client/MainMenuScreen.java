@@ -244,6 +244,7 @@ public final class MainMenuScreen extends Screen {
         VisualAppearance.drawBackground(context, width, height);
         // Un solo velo uniforme, sin bordes ni divisiones que corten la imagen.
         context.fill(0, 0, width, height, 0x66090B15);
+        BorderStyle.draw(context, 0, 0, width, height);
     }
 
     @Override

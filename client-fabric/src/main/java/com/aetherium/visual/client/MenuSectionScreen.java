@@ -55,7 +55,7 @@ public final class MenuSectionScreen extends Screen {
         int x = (width - w) / 2;
         int y = (height - PANEL_HEIGHT) / 2;
         context.fill(x, y, x + w, y + PANEL_HEIGHT, 0xD9101426);
-        context.fill(x, y, x + w, y + 2, VisualAppearance.accent());
+        BorderStyle.draw(context, x, y, w, PANEL_HEIGHT);
     }
 
     @Override
