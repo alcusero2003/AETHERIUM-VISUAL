@@ -27,7 +27,7 @@ final class Sounds {
         float volume = VOLUMES[VisualAppearance.sounds];
         if (volume <= 0) return;
         SoundEvent event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("aetherium", name));
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(event, 1.0F, volume));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(event), 1.0F, volume));
     }
 
     /** Un sonido al entrar en cada menú de AETHERIUM; redimensionar la ventana no lo repite. */
