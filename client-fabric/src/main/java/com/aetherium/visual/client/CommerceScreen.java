@@ -40,6 +40,11 @@ public final class CommerceScreen extends DataScreen {
         super(parent, "commerce", "Comercio");
     }
 
+    @Override
+    protected String artwork() {
+        return "commerce";
+    }
+
     private void layout() {
         iconSize = Math.min(140, Math.max(72, (width - 100) / 4));
         iconTop = Math.max(28, height / 9);

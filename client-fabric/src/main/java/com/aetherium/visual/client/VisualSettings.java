@@ -28,6 +28,8 @@ public final class VisualSettings {
         }
         VisualAppearance.theme = read(properties, "theme", 0, 0, VisualAppearance.themeCount() - 1);
         VisualAppearance.borderPattern = read(properties, "pattern", 0, 0, BorderStyle.count() - 1);
+        VisualAppearance.cursor = read(properties, "cursor", -1, -1, CursorLayer.count() - 1);
+        VisualAppearance.cursorSize = read(properties, "cursorSize", 1, 0, CursorLayer.sizeCount() - 1);
         VisualAppearance.frame = read(properties, "frame", -1, -1, VisualAppearance.frameCount() - 1);
         VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, VisualAppearance.decorationCount() - 1);
         VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
@@ -39,6 +41,8 @@ public final class VisualSettings {
         Properties properties = new Properties();
         properties.setProperty("theme", Integer.toString(VisualAppearance.theme));
         properties.setProperty("pattern", Integer.toString(VisualAppearance.borderPattern));
+        properties.setProperty("cursor", Integer.toString(VisualAppearance.cursor));
+        properties.setProperty("cursorSize", Integer.toString(VisualAppearance.cursorSize));
         properties.setProperty("frame", Integer.toString(VisualAppearance.frame));
         properties.setProperty("decoration", Integer.toString(VisualAppearance.portraitDecoration));
         properties.setProperty("background", Integer.toString(VisualAppearance.background));

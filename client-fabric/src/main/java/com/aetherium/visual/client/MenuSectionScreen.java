@@ -50,11 +50,13 @@ public final class MenuSectionScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context) {
-        VisualAppearance.drawBackground(context, width, height);
+        boolean market = id.equals("market");
+        if (market) VisualAppearance.drawArt(context, "market", width, height);
+        else VisualAppearance.drawBackground(context, width, height);
         int w = Math.min(width - 24, 340);
         int x = (width - w) / 2;
         int y = (height - PANEL_HEIGHT) / 2;
-        context.fill(x, y, x + w, y + PANEL_HEIGHT, 0xD9101426);
+        context.fill(x, y, x + w, y + PANEL_HEIGHT, market ? 0x99101426 : 0xD9101426);
         BorderStyle.draw(context, x, y, w, PANEL_HEIGHT);
     }
 

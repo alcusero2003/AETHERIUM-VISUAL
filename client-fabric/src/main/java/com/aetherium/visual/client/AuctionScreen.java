@@ -21,6 +21,11 @@ public final class AuctionScreen extends DataScreen {
     }
 
     @Override
+    protected String artwork() {
+        return "auction";
+    }
+
+    @Override
     protected void init() {
         addRenderableWidget(Button.builder(Component.literal("Subastas activas"), button -> {
             mine = false;
@@ -28,7 +33,7 @@ public final class AuctionScreen extends DataScreen {
             AuctionData.snapshot = null;
             AuctionData.result = null;
             rebuildWidgets();
-        }).bounds(10, 30, 112, 20).build());
+        }).bounds(10, 25, 112, 20).build());
 
         addRenderableWidget(Button.builder(Component.literal("Mis subastas"), button -> {
             mine = true;
@@ -36,7 +41,7 @@ public final class AuctionScreen extends DataScreen {
             AuctionData.snapshot = null;
             AuctionData.result = null;
             rebuildWidgets();
-        }).bounds(128, 30, 92, 20).build());
+        }).bounds(128, 25, 92, 20).build());
 
         priceField = new EditBox(font, 10, 58, 88, 18, Component.literal("Precio inicial"));
         priceField.setMaxLength(18);
@@ -126,8 +131,8 @@ public final class AuctionScreen extends DataScreen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         super.extractRenderState(context);
-        context.text(font, "Precio inicial (AC)", 10, 47, 0xFFE7C978);
-        context.text(font, "Horas", 104, 47, 0xFFE7C978);
+        context.text(font, "Precio inicial (AC)", 10, 48, 0xFFE7C978);
+        context.text(font, "Horas", 104, 48, 0xFFE7C978);
 
         AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
         if (snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
