@@ -102,7 +102,14 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.runOnClient(client -> client.gui.setScreen(new CommerceScreen(null)));
         context.waitTicks(10);
         context.takeScreenshot("4-comercio-reemplazado");
-        context.runOnClient(client -> client.level.disconnect(net.minecraft.network.chat.Component.literal("fin")));
+        // Se sale expulsado por el servidor, por el mismo camino que una desconexión real.
+        context.runOnClient(client -> {
+            try {
+                java.nio.file.Files.writeString(java.nio.file.Path.of("/tmp/srv/consola"), "kick Player0\n");
+            } catch (java.io.IOException exception) {
+                throw new java.io.UncheckedIOException(exception);
+            }
+        });
         context.waitTicks(30);
         context.runOnClient(client -> {
             System.out.println("@@CHECK estado tras salir: jugador=" + (client.player != null)
