@@ -1,0 +1,21 @@
+name: Consulta API (temporal)
+on:
+  push:
+    branches: ["work/shot-**"]
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.9.0' }
+      - run: gradle :client-fabric:compileJava --no-daemon -q
+      - run: |
+          JARS=$(find ~/.gradle client-fabric/.gradle .gradle -name '*.jar' 2>/dev/null | grep -iE "minecraft|fabric-screen|lwjgl-sdl" | grep -v sources)
+          CP=$(echo "$JARS" | tr '\n' ':')
+          for c in net.fabricmc.fabric.api.client.screen.v1.ScreenEvents 'net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract' net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents 'net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents$AllowMouseClick' com.mojang.blaze3d.platform.InputConstants net.minecraft.client.MouseHandler net.minecraft.client.gui.GuiGraphicsExtractor org.lwjgl.sdl.SDLMouse; do
+            echo "== $c"; javap -p -cp "$CP" "$c" | grep -iE "class|interface|cursor|mouse|grab|after|allow|abstract|pose|nextStratum|blit\(" | head -40
+          done
