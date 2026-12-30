@@ -32,10 +32,11 @@ jobs:
           echo aetheriumcontrol status > consola; sleep 3
           grep -iE 'aetherium|Done \(|ERROR|Exception' server.log | head -30
       - timeout-minutes: 15
+        env: { JAVA_TOOL_OPTIONS: '-Dfabric.client.gametest.disableNetworkSynchronizer=true' }
         run: xvfb-run -a -s "-screen 0 2560x1440x24 +extension GLX" gradle :client-fabric:runClientGameTest --no-daemon --stacktrace
       - if: always()
         run: |
-          grep -iE 'aetherium|WARN.*control|Exception' /tmp/srv/server.log | head -30 || true
+          echo '--- servidor'; sed -n '/Done (/,$p' /tmp/srv/server.log | tail -40
           for f in $(find client-fabric/build -name '*.png' -path '*screenshots*' | sort); do
             convert "$f" -resize 800x -quality 62 /tmp/s.jpg
             echo "@@SHOT $(basename "$f" .png)"; base64 -w 400 /tmp/s.jpg; echo "@@END"

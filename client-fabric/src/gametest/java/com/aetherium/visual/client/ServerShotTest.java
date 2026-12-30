@@ -65,7 +65,13 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.runOnClient(client -> ConnectScreen.startConnecting(new TitleScreen(), client,
                 ServerAddress.parseString("127.0.0.1:25565"),
                 new ServerData("prueba", "127.0.0.1:25565", ServerData.Type.OTHER), false, null));
-        context.waitFor(client -> client.player != null, 1200);
+        try {
+            context.waitFor(client -> client.player != null, 600);
+        } catch (AssertionError error) {
+            context.takeScreenshot("0-conexion");
+            context.runOnClient(client -> System.out.println("@@CHECK pantalla al fallar: " + client.gui.screen()));
+            throw error;
+        }
         context.waitTicks(200);
         context.runOnClient(client -> {
             check(Season.name().equals("Navidad"), "temporada recibida: " + Season.name());
