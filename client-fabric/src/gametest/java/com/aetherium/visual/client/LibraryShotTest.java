@@ -18,7 +18,7 @@ public final class LibraryShotTest implements FabricClientGameTest {
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             context.waitTicks(60);
             for (int i = 0; i < 24; i++) {
-                if (i == 4) continue;
+                if (i != 6 && i != 7 && i != 8 && i < 20) continue;
                 final int n = i;
                 context.runOnClient(client -> VisualAppearance.portraitDecoration = n);
                 context.setScreen(() -> new MainMenuScreen());

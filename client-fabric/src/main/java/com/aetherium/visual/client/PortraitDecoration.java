@@ -79,7 +79,7 @@ final class PortraitDecoration {
     private static void wings(GuiGraphicsExtractor context, int centerX, int centerY, int radius,
                               int light, int dark, boolean demon) {
         double flap = Math.sin(seconds() * 2.2) * radius * 0.08;
-        int thick = Math.max(2, radius / 22);
+        int thick = Math.max(3, radius / 9);
         for (int side = -1; side <= 1; side += 2) {
             double rootX = centerX + side * radius * 0.2;
             double tipX = centerX + side * radius * 1.05;
@@ -100,7 +100,7 @@ final class PortraitDecoration {
         int size = Math.max(9, radius / 4);
         for (int side = -1; side <= 1; side += 2) {
             for (int i = 0; i < size; i++) {
-                int half = Math.max(0, (size - i) / 4);
+                int half = Math.max(1, (size - i) / 3);
                 int x = centerX + side * (size / 2 + (i * i) / size);
                 context.fill(x - half, headY - i, x + half + 1, headY - i + 1, i > size * 2 / 3 ? 0xFFF2E3C9 : 0xFFB3122F);
             }
