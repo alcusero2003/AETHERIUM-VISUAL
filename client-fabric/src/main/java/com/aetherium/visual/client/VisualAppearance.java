@@ -8,6 +8,10 @@ public final class VisualAppearance {
     public static volatile int borderPattern = 0;
     public static volatile int cursor = -1; // -1 = flecha normal
     public static volatile int cursorSize = 1;
+    public static volatile int trail = -1; // -1 = sin estela
+    public static volatile int sounds = 2; // ver Sounds
+    /** ID de una flecha enviada por el servidor; vacío = usar "cursor". */
+    public static volatile String remoteCursor = "";
     public static volatile int frame = -1; // -1 = sin marco
     public static volatile int portraitDecoration = 0;
     public static volatile int background = 0;
@@ -64,7 +68,7 @@ public final class VisualAppearance {
     };
 
     public static int accent() {
-        return themeColor(theme);
+        return themeColor(Season.theme(theme));
     }
 
     public static int themeColor(int index) {
@@ -84,7 +88,7 @@ public final class VisualAppearance {
     }
 
     public static String themeName() {
-        return themeName(theme);
+        return themeName(Season.theme(theme));
     }
 
     public static int decorationCount() {
@@ -100,7 +104,7 @@ public final class VisualAppearance {
     }
 
     public static String decorationName() {
-        return decorationName(portraitDecoration);
+        return decorationName(Season.decoration(portraitDecoration));
     }
 
     public static int frameCount() {
@@ -133,7 +137,7 @@ public final class VisualAppearance {
     }
 
     public static Identifier backgroundTexture() {
-        return backgroundTexture(background);
+        return backgroundTexture(Season.background(background));
     }
 
     public static Identifier backgroundTexture(int index) {
@@ -147,7 +151,7 @@ public final class VisualAppearance {
     }
 
     public static int backgroundTextureWidth() {
-        return BACKGROUND_WIDTHS[Math.max(0, Math.min(background, BACKGROUND_WIDTHS.length - 1))];
+        return BACKGROUND_WIDTHS[Math.max(0, Math.min(Season.background(background), BACKGROUND_WIDTHS.length - 1))];
     }
 
     /** Ilustración propia de un menú (1280×720), a pantalla completa y sin deformarse. */
@@ -163,7 +167,7 @@ public final class VisualAppearance {
 
     /** Dibuja el fondo elegido llenando toda la pantalla, recortado sin deformarse. */
     public static void drawBackground(GuiGraphicsExtractor context, int width, int height) {
-        RemoteAssets.Asset remote = RemoteAssets.find(remoteBackground);
+        RemoteAssets.Asset remote = RemoteAssets.find(Season.remoteBackground(remoteBackground));
         Identifier texture = remote != null ? remote.texture() : backgroundTexture();
         int textureWidth = remote != null ? remote.width() : backgroundTextureWidth();
         int textureHeight = remote != null ? remote.height() : 540;

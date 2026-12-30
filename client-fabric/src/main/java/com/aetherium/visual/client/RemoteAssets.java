@@ -43,7 +43,7 @@ public final class RemoteAssets {
 
     private RemoteAssets() {}
 
-    /** Imágenes ya disponibles de un tipo ("fondo" o "marco"), en el orden del manifiesto. */
+    /** Imágenes ya disponibles de un tipo ("fondo", "marco" o "flecha"), en el orden del manifiesto. */
     public static List<Asset> list(String kind) {
         List<Asset> result = new ArrayList<>();
         for (String id : order) {
@@ -66,9 +66,10 @@ public final class RemoteAssets {
             String sha256 = json.get("sha256").getAsString();
             if (!sha256.matches("[0-9a-f]{64}")) continue;
             float[] layout = null;
-            if (json.has("layout") && json.getAsJsonArray("layout").size() == 7) {
-                layout = new float[7];
-                for (int i = 0; i < 7; i++) layout[i] = json.getAsJsonArray("layout").get(i).getAsFloat();
+            int layoutSize = "flecha".equals(json.get("kind").getAsString()) ? 2 : 7;
+            if (json.has("layout") && json.getAsJsonArray("layout").size() == layoutSize) {
+                layout = new float[layoutSize];
+                for (int i = 0; i < layoutSize; i++) layout[i] = json.getAsJsonArray("layout").get(i).getAsFloat();
             }
             Declared entry = new Declared(json.get("id").getAsString(), json.get("kind").getAsString(),
                     json.get("name").getAsString(), sha256, layout);

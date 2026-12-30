@@ -40,6 +40,7 @@ final class AuctionClient {
         ClientPlayNetworking.registerGlobalReceiver(AuctionPayloads.Result.ID, (payload, context) ->
                 context.client().execute(() -> {
                     AuctionData.result = payload;
+                    Sounds.play(payload.success() ? "ui.buy" : "ui.error");
                     if (context.client().gui.screen() instanceof AuctionScreen screen) screen.refresh();
                 }));
     }

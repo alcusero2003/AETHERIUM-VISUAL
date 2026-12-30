@@ -1,0 +1,307 @@
+{
+  "cursor.c00": {
+    "sounds": [
+      "aetherium:cursor/c00"
+    ]
+  },
+  "cursor.c01": {
+    "sounds": [
+      "aetherium:cursor/c01"
+    ]
+  },
+  "cursor.c02": {
+    "sounds": [
+      "aetherium:cursor/c02"
+    ]
+  },
+  "cursor.c03": {
+    "sounds": [
+      "aetherium:cursor/c03"
+    ]
+  },
+  "cursor.c04": {
+    "sounds": [
+      "aetherium:cursor/c04"
+    ]
+  },
+  "cursor.c05": {
+    "sounds": [
+      "aetherium:cursor/c05"
+    ]
+  },
+  "cursor.c06": {
+    "sounds": [
+      "aetherium:cursor/c06"
+    ]
+  },
+  "cursor.c07": {
+    "sounds": [
+      "aetherium:cursor/c07"
+    ]
+  },
+  "cursor.c08": {
+    "sounds": [
+      "aetherium:cursor/c08"
+    ]
+  },
+  "cursor.c09": {
+    "sounds": [
+      "aetherium:cursor/c09"
+    ]
+  },
+  "cursor.c10": {
+    "sounds": [
+      "aetherium:cursor/c10"
+    ]
+  },
+  "cursor.c11": {
+    "sounds": [
+      "aetherium:cursor/c11"
+    ]
+  },
+  "cursor.c12": {
+    "sounds": [
+      "aetherium:cursor/c12"
+    ]
+  },
+  "cursor.c13": {
+    "sounds": [
+      "aetherium:cursor/c13"
+    ]
+  },
+  "cursor.c14": {
+    "sounds": [
+      "aetherium:cursor/c14"
+    ]
+  },
+  "cursor.c15": {
+    "sounds": [
+      "aetherium:cursor/c15"
+    ]
+  },
+  "cursor.c16": {
+    "sounds": [
+      "aetherium:cursor/c16"
+    ]
+  },
+  "cursor.c17": {
+    "sounds": [
+      "aetherium:cursor/c17"
+    ]
+  },
+  "cursor.c18": {
+    "sounds": [
+      "aetherium:cursor/c18"
+    ]
+  },
+  "cursor.c19": {
+    "sounds": [
+      "aetherium:cursor/c19"
+    ]
+  },
+  "cursor.c20": {
+    "sounds": [
+      "aetherium:cursor/c20"
+    ]
+  },
+  "cursor.c21": {
+    "sounds": [
+      "aetherium:cursor/c21"
+    ]
+  },
+  "cursor.c22": {
+    "sounds": [
+      "aetherium:cursor/c22"
+    ]
+  },
+  "cursor.c23": {
+    "sounds": [
+      "aetherium:cursor/c23"
+    ]
+  },
+  "cursor.c24": {
+    "sounds": [
+      "aetherium:cursor/c24"
+    ]
+  },
+  "cursor.c25": {
+    "sounds": [
+      "aetherium:cursor/c25"
+    ]
+  },
+  "cursor.c26": {
+    "sounds": [
+      "aetherium:cursor/c26"
+    ]
+  },
+  "cursor.c27": {
+    "sounds": [
+      "aetherium:cursor/c27"
+    ]
+  },
+  "cursor.c28": {
+    "sounds": [
+      "aetherium:cursor/c28"
+    ]
+  },
+  "cursor.c29": {
+    "sounds": [
+      "aetherium:cursor/c29"
+    ]
+  },
+  "cursor.c30": {
+    "sounds": [
+      "aetherium:cursor/c30"
+    ]
+  },
+  "cursor.c31": {
+    "sounds": [
+      "aetherium:cursor/c31"
+    ]
+  },
+  "cursor.c32": {
+    "sounds": [
+      "aetherium:cursor/c32"
+    ]
+  },
+  "cursor.c33": {
+    "sounds": [
+      "aetherium:cursor/c33"
+    ]
+  },
+  "cursor.c34": {
+    "sounds": [
+      "aetherium:cursor/c34"
+    ]
+  },
+  "cursor.c35": {
+    "sounds": [
+      "aetherium:cursor/c35"
+    ]
+  },
+  "cursor.c36": {
+    "sounds": [
+      "aetherium:cursor/c36"
+    ]
+  },
+  "cursor.c37": {
+    "sounds": [
+      "aetherium:cursor/c37"
+    ]
+  },
+  "cursor.c38": {
+    "sounds": [
+      "aetherium:cursor/c38"
+    ]
+  },
+  "cursor.c39": {
+    "sounds": [
+      "aetherium:cursor/c39"
+    ]
+  },
+  "cursor.c40": {
+    "sounds": [
+      "aetherium:cursor/c40"
+    ]
+  },
+  "cursor.c41": {
+    "sounds": [
+      "aetherium:cursor/c41"
+    ]
+  },
+  "cursor.c42": {
+    "sounds": [
+      "aetherium:cursor/c42"
+    ]
+  },
+  "cursor.c43": {
+    "sounds": [
+      "aetherium:cursor/c43"
+    ]
+  },
+  "cursor.c44": {
+    "sounds": [
+      "aetherium:cursor/c44"
+    ]
+  },
+  "cursor.c45": {
+    "sounds": [
+      "aetherium:cursor/c45"
+    ]
+  },
+  "cursor.c46": {
+    "sounds": [
+      "aetherium:cursor/c46"
+    ]
+  },
+  "cursor.c47": {
+    "sounds": [
+      "aetherium:cursor/c47"
+    ]
+  },
+  "cursor.c48": {
+    "sounds": [
+      "aetherium:cursor/c48"
+    ]
+  },
+  "cursor.c49": {
+    "sounds": [
+      "aetherium:cursor/c49"
+    ]
+  },
+  "cursor.c50": {
+    "sounds": [
+      "aetherium:cursor/c50"
+    ]
+  },
+  "cursor.c51": {
+    "sounds": [
+      "aetherium:cursor/c51"
+    ]
+  },
+  "cursor.c52": {
+    "sounds": [
+      "aetherium:cursor/c52"
+    ]
+  },
+  "cursor.c53": {
+    "sounds": [
+      "aetherium:cursor/c53"
+    ]
+  },
+  "ui.server": {
+    "sounds": [
+      "aetherium:ui/server"
+    ]
+  },
+  "ui.open_menu": {
+    "sounds": [
+      "aetherium:ui/open_menu"
+    ]
+  },
+  "ui.open_shop": {
+    "sounds": [
+      "aetherium:ui/open_shop"
+    ]
+  },
+  "ui.open_library": {
+    "sounds": [
+      "aetherium:ui/open_library"
+    ]
+  },
+  "ui.page": {
+    "sounds": [
+      "aetherium:ui/page"
+    ]
+  },
+  "ui.buy": {
+    "sounds": [
+      "aetherium:ui/buy"
+    ]
+  },
+  "ui.error": {
+    "sounds": [
+      "aetherium:ui/error"
+    ]
+  }
+}

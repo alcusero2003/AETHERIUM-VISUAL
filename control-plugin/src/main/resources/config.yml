@@ -2,6 +2,8 @@
 # Imágenes: copia archivos PNG (máx. 2 MB, 2048 px) en
 #   plugins/AETHERIUM-Control/imagenes/fondos/
 #   plugins/AETHERIUM-Control/imagenes/marcos/
+#   plugins/AETHERIUM-Control/imagenes/flechas/   (flechas del ratón; recomendado 64×64 con fondo transparente)
+# Los temas de temporada se configuran en temporadas.yml.
 # y ejecuta /aetheriumcontrol reload
 
 # Opcional, solo para marcos cuyo círculo o filas no coincidan con el Marco 01.

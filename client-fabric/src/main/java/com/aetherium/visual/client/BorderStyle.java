@@ -51,7 +51,7 @@ final class BorderStyle {
 
     /** Rodea el rectángulo con el patrón y color elegidos. */
     static void draw(GuiGraphicsExtractor context, int x, int y, int width, int height) {
-        Pattern pattern = PATTERNS[clamp(VisualAppearance.borderPattern)];
+        Pattern pattern = PATTERNS[clamp(Season.pattern(VisualAppearance.borderPattern))];
         int color = VisualAppearance.accent();
         int margin = pattern.corners() ? CORNER : 0;
         for (int side = 0; side < 4; side++) {

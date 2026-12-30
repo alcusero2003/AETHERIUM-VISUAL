@@ -32,6 +32,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         VisualSettings.load();
+        Sounds.init();
         CursorLayer.init();
         GameClient.init();
         AuctionClient.register();

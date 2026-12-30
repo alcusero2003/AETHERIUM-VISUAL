@@ -30,6 +30,14 @@ public final class VisualSettings {
         VisualAppearance.borderPattern = read(properties, "pattern", 0, 0, BorderStyle.count() - 1);
         VisualAppearance.cursor = read(properties, "cursor", -1, -1, CursorLayer.count() - 1);
         VisualAppearance.cursorSize = read(properties, "cursorSize", 1, 0, CursorLayer.sizeCount() - 1);
+        VisualAppearance.trail = read(properties, "trail", -1, -1, Trail.count() - 1);
+        VisualAppearance.sounds = read(properties, "sounds", 2, 0, Sounds.count() - 1);
+        VisualAppearance.remoteCursor = properties.getProperty("remoteCursor", "");
+        Season.skippedSeason = properties.getProperty("season", "");
+        Season.skipped.clear();
+        for (String field : properties.getProperty("seasonSkip", "").split(",")) {
+            if (!field.isBlank()) Season.skipped.add(field);
+        }
         VisualAppearance.frame = read(properties, "frame", -1, -1, VisualAppearance.frameCount() - 1);
         VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, VisualAppearance.decorationCount() - 1);
         VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
@@ -43,6 +51,11 @@ public final class VisualSettings {
         properties.setProperty("pattern", Integer.toString(VisualAppearance.borderPattern));
         properties.setProperty("cursor", Integer.toString(VisualAppearance.cursor));
         properties.setProperty("cursorSize", Integer.toString(VisualAppearance.cursorSize));
+        properties.setProperty("trail", Integer.toString(VisualAppearance.trail));
+        properties.setProperty("sounds", Integer.toString(VisualAppearance.sounds));
+        properties.setProperty("remoteCursor", VisualAppearance.remoteCursor);
+        properties.setProperty("season", Season.skippedSeason);
+        properties.setProperty("seasonSkip", String.join(",", Season.skipped));
         properties.setProperty("frame", Integer.toString(VisualAppearance.frame));
         properties.setProperty("decoration", Integer.toString(VisualAppearance.portraitDecoration));
         properties.setProperty("background", Integer.toString(VisualAppearance.background));

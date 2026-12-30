@@ -1,4 +1,4 @@
-name: Build AETHERIUM-VISUAL 0.9.6 (Minecraft 26.4.1)
+name: Build AETHERIUM-VISUAL 0.9.7 (Minecraft 26.4.1)
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
       - name: Upload JARs
         uses: actions/upload-artifact@v4
         with:
-          name: aetherium-visual-0.9.6-mc26.4.1
+          name: aetherium-visual-0.9.7-mc26.4.1
           path: |
             client-fabric/build/libs/*.jar
             paper-plugin/build/libs/*.jar

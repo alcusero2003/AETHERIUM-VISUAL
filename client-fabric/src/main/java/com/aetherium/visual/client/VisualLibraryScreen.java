@@ -56,6 +56,8 @@ public final class VisualLibraryScreen extends Screen {
         panelTop = (height - panelHeight) / 2;
         viewportTop = panelTop + 74;
         viewportBottom = panelTop + panelHeight - 34;
+        // La pestaña del ratón lleva debajo de la cuadrícula la estela, el tamaño y el sonido.
+        if (category.equals("Ratón")) viewportBottom -= 22;
 
         addTabs();
 
@@ -70,6 +72,13 @@ public final class VisualLibraryScreen extends Screen {
                     .bounds(x, viewportTop, 14, 14).build());
             addRenderableWidget(Button.builder(Component.literal("▼"), b -> scrollBy(1))
                     .bounds(x, viewportBottom - 14, 14, 14).build());
+        }
+
+        if (!Season.name().isEmpty()) {
+            addRenderableWidget(Button.builder(Component.literal("Temporada: " + (Season.enabled() ? "sí" : "no")), b -> {
+                Season.toggle();
+                rebuildWidgets();
+            }).bounds(panelLeft + 8, panelTop + 3, 96, 16).build());
         }
 
         addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
@@ -109,22 +118,47 @@ public final class VisualLibraryScreen extends Screen {
         int gap = 4;
         int innerWidth = panelWidth - 40;
         int columns = Math.max(1, (innerWidth + gap) / (cell + gap));
-        int total = CursorLayer.count() + 1; // la primera es la flecha normal
+        List<RemoteAssets.Asset> remote = RemoteAssets.list("flecha");
+        // La primera es la flecha normal; las del servidor van al final.
+        int builtIn = CursorLayer.count() + 1;
+        int total = builtIn + remote.size();
         int totalRows = (total + columns - 1) / columns;
         int visibleRows = Math.max(1, (viewportBottom - viewportTop + gap) / (cell + gap));
         maxScrollRow = Math.max(0, totalRows - visibleRows);
         scrollRow = Math.max(0, Math.min(scrollRow, maxScrollRow));
         measureThumb(visibleRows, totalRows);
         int left = panelLeft + 12 + (innerWidth - (columns * (cell + gap) - gap)) / 2;
-        for (int i = scrollRow * columns; i < Math.min(total, (scrollRow + visibleRows) * columns); i++) {
+        for (int i = scrollRow * columns; i < Math.min(builtIn, (scrollRow + visibleRows) * columns); i++) {
             addRenderableWidget(new CursorChoice(left + (i % columns) * (cell + gap),
                     viewportTop + (i / columns - scrollRow) * (cell + gap), cell, i - 1));
         }
+        for (RemoteAssets.Asset asset : remote) {
+            int i = total - remote.size() + remote.indexOf(asset);
+            if (i < scrollRow * columns || i >= (scrollRow + visibleRows) * columns) continue;
+            addRenderableWidget(new CursorChoice(left + (i % columns) * (cell + gap),
+                    viewportTop + (i / columns - scrollRow) * (cell + gap), cell, asset));
+        }
+
+        int third = (panelWidth - 24 - 2 * GAP) / 3;
+        int y = viewportBottom + 3;
+        addRenderableWidget(Button.builder(Component.literal("Estela: " + Trail.name(Season.trail(VisualAppearance.trail))), b -> {
+            int next = Season.trail(VisualAppearance.trail) + 1;
+            VisualAppearance.trail = next >= Trail.count() ? -1 : next;
+            Season.chosen(Season.TRAIL);
+            VisualSettings.save();
+            rebuildWidgets();
+        }).bounds(panelLeft + 12, y, third, 18).build());
         addRenderableWidget(Button.builder(Component.literal("Tamaño: " + CursorLayer.sizeName()), b -> {
             VisualAppearance.cursorSize = (VisualAppearance.cursorSize + 1) % CursorLayer.sizeCount();
             VisualSettings.save();
             rebuildWidgets();
-        }).bounds(panelLeft + panelWidth - 260, panelTop + panelHeight - 28, 122, 20).build());
+        }).bounds(panelLeft + 12 + third + GAP, y, third, 18).build());
+        addRenderableWidget(Button.builder(Component.literal("Sonidos: " + Sounds.levelName()), b -> {
+            VisualAppearance.sounds = (VisualAppearance.sounds + 1) % Sounds.count();
+            VisualSettings.save();
+            Sounds.play("ui.buy");
+            rebuildWidgets();
+        }).bounds(panelLeft + 12 + 2 * (third + GAP), y, third, 18).build());
     }
 
     /** Cuadrícula donde cada botón es la propia imagen que aplica. */
@@ -215,14 +249,17 @@ public final class VisualLibraryScreen extends Screen {
 
     private String selected() {
         RemoteAssets.Asset remote = RemoteAssets.find(category.equals("Marcos")
-                ? VisualAppearance.remoteFrame : VisualAppearance.remoteBackground);
+                ? VisualAppearance.remoteFrame : Season.remoteBackground(VisualAppearance.remoteBackground));
         if (hasImageChoices() && remote != null) return remote.name();
         return switch (category) {
             case "Marcos" -> VisualAppearance.frameName();
             case "Decoración" -> VisualAppearance.decorationName();
-            case "Fondos" -> VisualAppearance.backgroundName(VisualAppearance.background);
-            case "Ratón" -> CursorLayer.name(VisualAppearance.cursor);
-            default -> VisualAppearance.themeName() + " · Borde " + BorderStyle.name(VisualAppearance.borderPattern);
+            case "Fondos" -> VisualAppearance.backgroundName(Season.background(VisualAppearance.background));
+            case "Ratón" -> {
+                RemoteAssets.Asset arrow = RemoteAssets.find(Season.remoteCursor(VisualAppearance.remoteCursor));
+                yield arrow != null ? arrow.name() : CursorLayer.name(Season.cursor(VisualAppearance.cursor));
+            }
+            default -> VisualAppearance.themeName() + " · Borde " + BorderStyle.name(Season.pattern(VisualAppearance.borderPattern));
         };
     }
 
@@ -284,6 +321,7 @@ public final class VisualLibraryScreen extends Screen {
             if (kind == THEME) VisualAppearance.theme = index;
             else if (kind == PATTERN) VisualAppearance.borderPattern = index;
             else VisualAppearance.portraitDecoration = index;
+            Season.chosen(kind == THEME ? Season.THEME : kind == PATTERN ? Season.PATTERN : Season.DECORATION);
             VisualSettings.save();
         }
 
@@ -291,8 +329,9 @@ public final class VisualLibraryScreen extends Screen {
         protected void extractContents(GuiGraphicsExtractor context) {
             int x = getX();
             int y = getY();
-            boolean current = index == (kind == THEME ? VisualAppearance.theme
-                    : kind == PATTERN ? VisualAppearance.borderPattern : VisualAppearance.portraitDecoration);
+            boolean current = index == (kind == THEME ? Season.theme(VisualAppearance.theme)
+                    : kind == PATTERN ? Season.pattern(VisualAppearance.borderPattern)
+                    : Season.decoration(VisualAppearance.portraitDecoration));
             boolean hover = isHovered() || isFocused();
             context.fill(x, y, x + width, y + height, hover ? 0xE6342E5C : 0xCC171B30);
             context.outline(x, y, width, height,
@@ -373,15 +412,25 @@ public final class VisualLibraryScreen extends Screen {
 
     private final class CursorChoice extends AbstractButton {
         private final int index;
+        private final RemoteAssets.Asset remote;
 
         CursorChoice(int x, int y, int size, int index) {
             super(x, y, size, size, Component.literal(CursorLayer.name(index)));
             this.index = index;
+            this.remote = null;
+        }
+
+        CursorChoice(int x, int y, int size, RemoteAssets.Asset remote) {
+            super(x, y, size, size, Component.literal(remote.name()));
+            this.index = -1;
+            this.remote = remote;
         }
 
         @Override
         public void onPress(InputWithModifiers input) {
-            VisualAppearance.cursor = index;
+            VisualAppearance.remoteCursor = remote == null ? "" : remote.id();
+            if (remote == null) VisualAppearance.cursor = index;
+            Season.chosen(Season.CURSOR);
             VisualSettings.save();
         }
 
@@ -389,13 +438,22 @@ public final class VisualLibraryScreen extends Screen {
         protected void extractContents(GuiGraphicsExtractor context) {
             int x = getX();
             int y = getY();
-            boolean current = index == VisualAppearance.cursor;
+            RemoteAssets.Asset arrow = RemoteAssets.find(Season.remoteCursor(VisualAppearance.remoteCursor));
+            boolean current = remote != null ? arrow != null && arrow.id().equals(remote.id())
+                    : arrow == null && index == Season.cursor(VisualAppearance.cursor);
             boolean hover = isHovered() || isFocused();
             context.fill(x, y, x + width, y + height, hover ? 0xE6342E5C : 0xCC171B30);
             context.outline(x, y, width, height,
                     current ? VisualAppearance.accent() : hover ? 0xFFFFFFFF : 0xFF4A4468);
             if (current) context.outline(x + 1, y + 1, width - 2, height - 2, VisualAppearance.accent());
-            if (index < 0) {
+            if (remote != null) {
+                float fit = (width - 8.0F) / Math.max(remote.width(), remote.height());
+                int drawWidth = Math.max(1, Math.round(remote.width() * fit));
+                int drawHeight = Math.max(1, Math.round(remote.height() * fit));
+                context.blit(GuiPipeline.TEXTURED, remote.texture(), x + (width - drawWidth) / 2,
+                        y + (height - drawHeight) / 2, 0.0F, 0.0F, drawWidth, drawHeight,
+                        remote.width(), remote.height(), remote.width(), remote.height());
+            } else if (index < 0) {
                 context.centeredText(font, "Normal", x + width / 2, y + height / 2 - 4, 0xFFF4ECFF);
             } else {
                 int size = hover ? width - 4 : width - 8;
@@ -433,15 +491,17 @@ public final class VisualLibraryScreen extends Screen {
             } else {
                 VisualAppearance.remoteBackground = id;
                 if (remote == null) VisualAppearance.background = index;
+                Season.chosen(Season.BACKGROUND);
             }
             VisualSettings.save();
         }
 
         private boolean isCurrent() {
-            String chosen = frame ? VisualAppearance.remoteFrame : VisualAppearance.remoteBackground;
+            String chosen = frame ? VisualAppearance.remoteFrame
+                    : Season.remoteBackground(VisualAppearance.remoteBackground);
             if (remote != null) return remote.id().equals(chosen);
             return RemoteAssets.find(chosen) == null
-                    && index == (frame ? VisualAppearance.frame : VisualAppearance.background);
+                    && index == (frame ? VisualAppearance.frame : Season.background(VisualAppearance.background));
         }
 
         @Override

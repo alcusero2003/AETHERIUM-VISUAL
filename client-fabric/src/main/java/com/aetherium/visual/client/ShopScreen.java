@@ -187,8 +187,10 @@ public final class ShopScreen extends DataScreen {
                 int quantity = Math.min(AMOUNTS[amount], Math.max(1, itemStack.getMaxStackSize()));
                 int buyX = x + CARD_W - 104;
                 int buyY = y + 36;
-                Button buy = Button.builder(Component.empty(), b ->
-                                send(new GamePayloads.ShopBuy(data.shop() + "|" + item.material() + "|" + quantity)))
+                Button buy = Button.builder(Component.empty(), b -> {
+                                Sounds.play("ui.buy");
+                                send(new GamePayloads.ShopBuy(data.shop() + "|" + item.material() + "|" + quantity));
+                        })
                         .bounds(buyX, buyY, 100, 18).build();
                 buy.active = item.stock() >= quantity && item.price() > 0;
                 addRenderableWidget(buy);
@@ -225,7 +227,10 @@ public final class ShopScreen extends DataScreen {
             rebuildWidgets();
         }).bounds(180, height - 28, 92, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Reclamar"),
-                b -> send(new GamePayloads.ShopBuy("reclamar"))).bounds(278, height - 28, 70, 20).build());
+                b -> {
+                    Sounds.play("ui.buy");
+                    send(new GamePayloads.ShopBuy("reclamar"));
+                }).bounds(278, height - 28, 70, 20).build());
         addFooter();
     }
 

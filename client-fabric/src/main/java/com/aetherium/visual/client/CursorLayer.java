@@ -75,6 +75,8 @@ final class CursorLayer {
     private static final String[] SIZE_NAMES = {"Pequeña", "Mediana", "Grande"};
     private static boolean hidden;
     private static long pressedAt;
+    /** El sonido se decide al dibujar, para que al elegir una flecha suene la recién elegida. */
+    private static long soundPending;
 
     private CursorLayer() {}
 
@@ -102,13 +104,17 @@ final class CursorLayer {
     static void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             ScreenEvents.afterExtract(screen).register((current, context) -> render(context));
-            ScreenEvents.remove(screen).register(current -> restore());
+            ScreenEvents.remove(screen).register(current -> {
+                restore();
+                Trail.reset();
+            });
             ScreenMouseEvents.beforeMouseClick(screen).register((current, event) -> click(event.x(), event.y()));
         });
     }
 
     private static void click(double x, double y) {
         pressedAt = Util.getMillis();
+        soundPending = pressedAt;
         EFFECTS.add(new Effect(x, y, pressedAt));
         if (EFFECTS.size() > 8) EFFECTS.remove(0);
     }
@@ -121,19 +127,28 @@ final class CursorLayer {
     }
 
     private static void render(GuiGraphicsExtractor context) {
-        int index = VisualAppearance.cursor;
-        if (index < 0 || index >= STYLES.length) {
+        int index = Season.cursor(VisualAppearance.cursor);
+        if (index >= STYLES.length) index = -1;
+        RemoteAssets.Asset remote = RemoteAssets.find(Season.remoteCursor(VisualAppearance.remoteCursor));
+        long now = Util.getMillis();
+        context.nextStratum();
+        // La estela funciona también con la flecha normal del sistema.
+        Trail.render(context, Season.trail(VisualAppearance.trail), context.mouseX(), context.mouseY(), now);
+        boolean click = soundPending != 0 && now - soundPending < 250;
+        soundPending = 0;
+        if (index < 0 && remote == null) {
             restore();
             EFFECTS.clear();
             return;
         }
+        if (click) Sounds.play(remote != null ? "ui.server" : String.format("cursor.c%02d", index));
         if (SDLMouse.SDL_CursorVisible()) {
             SDLMouse.SDL_HideCursor();
             hidden = true;
         }
-        Style style = STYLES[index];
-        context.nextStratum();
-        long now = Util.getMillis();
+        // Una flecha del servidor usa el efecto de la primera, con el color del tema.
+        Style style = remote != null
+                ? s("", 0, 0, Motion.BURST, Shape.STAR, VisualAppearance.accent() & 0x00FFFFFF) : STYLES[index];
         for (Iterator<Effect> iterator = EFFECTS.iterator(); iterator.hasNext();) {
             Effect effect = iterator.next();
             float progress = (now - effect.start()) / (float) DURATION;
@@ -149,7 +164,7 @@ final class CursorLayer {
         context.pose().pushMatrix();
         context.pose().translate(context.mouseX(), context.mouseY());
         // Cada flecha reacciona distinto al clic: se encoge, salta, gira o tiembla.
-        switch (index % 5) {
+        switch (Math.max(0, index) % 5) {
             case 0 -> context.pose().scale(scale * (1 - 0.3F * wave), scale * (1 - 0.3F * wave));
             case 1 -> {
                 context.pose().translate(0, -6 * wave);
@@ -165,9 +180,24 @@ final class CursorLayer {
                 context.pose().scale(scale, scale);
             }
         }
-        context.blit(GuiPipeline.TEXTURED, texture(index), -style.hotX(), -style.hotY(),
-                0.0F, 0.0F, 64, 64, 64, 64);
+        if (remote == null) {
+            context.blit(GuiPipeline.TEXTURED, texture(index), -style.hotX(), -style.hotY(),
+                    0.0F, 0.0F, 64, 64, 64, 64);
+        } else {
+            drawRemote(context, remote);
+        }
         context.pose().popMatrix();
+    }
+
+    /** Imagen del servidor dentro de 64×64, con su punto de clic (fracciones) en el ratón. */
+    private static void drawRemote(GuiGraphicsExtractor context, RemoteAssets.Asset asset) {
+        float fit = 64.0F / Math.max(asset.width(), asset.height());
+        int drawWidth = Math.max(1, Math.round(asset.width() * fit));
+        int drawHeight = Math.max(1, Math.round(asset.height() * fit));
+        float[] hot = asset.layout() != null && asset.layout().length == 2 ? asset.layout() : new float[2];
+        context.blit(GuiPipeline.TEXTURED, asset.texture(), -Math.round(hot[0] * drawWidth),
+                -Math.round(hot[1] * drawHeight), 0.0F, 0.0F, drawWidth, drawHeight,
+                asset.width(), asset.height(), asset.width(), asset.height());
     }
 
     private static void draw(GuiGraphicsExtractor context, Style style, int x, int y, float p) {

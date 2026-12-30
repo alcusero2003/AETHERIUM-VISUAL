@@ -74,6 +74,7 @@ final class ControlContent implements PluginMessageListener, Listener {
         JsonArray result = new JsonArray();
         scan(result, "fondos", "fondo");
         scan(result, "marcos", "marco");
+        scan(result, "flechas", "flecha");
         return result;
     }
 
@@ -108,6 +109,13 @@ final class ControlContent implements PluginMessageListener, Listener {
                 if (kind.equals("marco") && layout.size() == 7) {
                     JsonArray values = new JsonArray();
                     layout.forEach(values::add);
+                    json.add("layout", values);
+                }
+                // Punto de clic de una flecha, en fracciones de la imagen; sin indicarlo, la esquina superior izquierda.
+                var hot = plugin.getConfig().getDoubleList("flechas." + name);
+                if (kind.equals("flecha") && hot.size() == 2) {
+                    JsonArray values = new JsonArray();
+                    hot.forEach(values::add);
                     json.add("layout", values);
                 }
                 result.add(json);

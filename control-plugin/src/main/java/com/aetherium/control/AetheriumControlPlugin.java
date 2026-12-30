@@ -27,6 +27,8 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
     private volatile byte[] manifestPayload;
     private ControlContent content;
     private final Notices notices = new Notices(this);
+    private final Seasons seasons = new Seasons(this);
+    private String sentSeason = "";
     private final Map<UUID, String> sentRanks = new HashMap<>();
 
     @Override
@@ -44,6 +46,10 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         }
         // Cada 5 s: avisos de subida y manifiesto nuevo a quien haya cambiado de rango.
         Bukkit.getScheduler().runTaskTimer(this, () -> {
+            // Con "activa: auto" la temporada puede empezar o terminar sin recargar.
+            if (manifestPayload != null && !sentSeason.equals(seasons.activeId()) && reloadManifest()) {
+                Bukkit.getOnlinePlayers().forEach(this::sendManifest);
+            }
             for (Player player : Bukkit.getOnlinePlayers()) {
                 notices.checkLevel(player);
                 String last = sentRanks.get(player.getUniqueId());
@@ -121,7 +127,8 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             return true;
         }
         if (args.length == 1 && args[0].equalsIgnoreCase("status")) {
-            sender.sendMessage("AETHERIUM CONTROL: " + (manifestPayload == null ? "sin manifiesto válido" : manifestPayload.length + " bytes listos para distribuir") + ".");
+            sender.sendMessage("AETHERIUM CONTROL: " + (manifestPayload == null ? "sin manifiesto válido" : manifestPayload.length + " bytes listos para distribuir")
+                    + ". Temporada: " + (seasons.activeId().isEmpty() ? "ninguna" : seasons.activeId()) + ".");
             return true;
         }
         sender.sendMessage("Uso: /aetheriumcontrol <reload|status|aviso>");
@@ -146,6 +153,11 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             }
             json.add("assets", content.scanAssets());
             json.add("ranks", Ranks.benefits(getConfig()));
+            seasons.load();
+            sentSeason = seasons.activeId();
+            JsonObject season = seasons.current();
+            if (season == null) json.remove("season");
+            else json.add("season", season);
             bytes = json.toString().getBytes(StandardCharsets.UTF_8);
             if (bytes.length > MAX_MANIFEST_BYTES) {
                 getLogger().warning("El manifiesto con las imágenes supera " + MAX_MANIFEST_BYTES + " bytes.");

@@ -89,6 +89,7 @@ public final class DynamicUiConfig {
             sections = Map.copyOf(nextSections);
             playerRank = root.has("playerRank") ? root.get("playerRank").getAsString() : "";
             RemoteAssets.apply(root.getAsJsonArray("assets"));
+            Season.apply(root.get("season"));
             status = "Configuración recibida · revisión " + nextRevision;
         } catch (Exception exception) {
             status = "Manifiesto rechazado: " + exception.getMessage();
@@ -103,6 +104,7 @@ public final class DynamicUiConfig {
         playerRank = "";
         sections = Map.of();
         profile = null;
+        Season.clear();
     }
 
     public static List<SectionButton> section(String id) { return sections.getOrDefault(id, List.of()); }

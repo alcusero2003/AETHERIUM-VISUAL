@@ -11,7 +11,7 @@ final class PortraitDecoration {
 
     /** headY es la parte superior de la cabeza; radius el tamaño del retrato. */
     static void draw(GuiGraphicsExtractor context, int centerX, int centerY, int headY, int radius) {
-        draw(context, VisualAppearance.portraitDecoration, centerX, centerY, headY, radius);
+        draw(context, Season.decoration(VisualAppearance.portraitDecoration), centerX, centerY, headY, radius);
     }
 
     /** También se usa para las miniaturas de la Biblioteca Visual. */

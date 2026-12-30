@@ -78,3 +78,13 @@ CONTROL no ejecuta acciones de dominio. Las reenvía al adaptador registrado y P
 ## Actualización
 
 El servidor envía primero revision + hash del manifiesto. El cliente compara, descarga diferencias y valida. Solo entonces activa la revisión completa. Si algo falla, conserva la anterior.
+
+## Temporadas y flechas (Visual 0.9.7)
+
+`season` (opcional) lo genera CONTROL desde `temporadas.yml`: `id`, `nombre` y, opcionalmente,
+`tema`, `borde`, `adorno`, `fondo`, `flecha`, `estela` por nombre. `fondo` y `flecha` admiten
+`fondo:archivo` y `flecha:archivo` para imágenes del servidor. Los nombres desconocidos se ignoran.
+La temporada se muestra sobre la elección del jugador sin borrarla y él puede apagarla.
+
+Las imágenes de `imagenes/flechas/` viajan en `assets` con `kind: "flecha"` y `layout: [x, y]` opcional.
+No se envían sonidos ni código.
