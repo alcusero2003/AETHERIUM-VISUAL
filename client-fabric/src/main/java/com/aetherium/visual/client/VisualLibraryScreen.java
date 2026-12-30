@@ -115,7 +115,7 @@ public final class VisualLibraryScreen extends Screen {
             addRows(rows, "COLORES", THEME, VisualAppearance.themeCount(), Math.max(2, Math.min(4, innerWidth / 130)));
             addRows(rows, "PATRÓN DEL BORDE", PATTERN, BorderStyle.count(), Math.max(2, Math.min(3, innerWidth / 180)));
         } else {
-            rowHeight = 46;
+            rowHeight = 42;
             addRows(rows, null, DECORATION, VisualAppearance.decorationCount(),
                     Math.max(2, Math.min(3, innerWidth / 170)));
         }
