@@ -1,0 +1,103 @@
+package com.aetherium.visual.client;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.resources.Identifier;
+
+@SuppressWarnings("UnstableApiUsage")
+public final class ServerShotTest implements FabricClientGameTest {
+    private static void check(boolean ok, String what) {
+        System.out.println("@@CHECK " + (ok ? "OK " : "FALLO ") + what);
+    }
+
+    private static void click(ClientGameTestContext context, String label) {
+        double[] at = context.computeOnClient(client -> {
+            for (var child : client.gui.screen().children()) {
+                if (child instanceof AbstractWidget w && w.getMessage().getString().startsWith(label)) {
+                    double s = client.getWindow().getGuiScale();
+                    return new double[] {(w.getX() + w.getWidth() / 2.0) * s, (w.getY() + w.getHeight() / 2.0) * s};
+                }
+            }
+            return null;
+        });
+        check(at != null, "botón " + label);
+        if (at == null) return;
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(1);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(3);
+    }
+
+    private static void wave(ClientGameTestContext context, String shot) {
+        for (int i = 0; i < 24; i++) {
+            context.getInput().setCursorPos(300 + i * 55, 500 + Math.sin(i / 3.0) * 160);
+            context.waitTicks(1);
+        }
+        context.takeScreenshot(shot);
+    }
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        context.getInput().resizeWindow(1920, 1017);
+        context.waitTicks(10);
+        int missing = context.computeOnClient(client -> {
+            int count = 0;
+            for (int i = 0; i < 54; i++) {
+                if (client.getSoundManager().getSoundEvent(Identifier.fromNamespaceAndPath("aetherium",
+                        String.format("cursor.c%02d", i))) == null) count++;
+            }
+            for (String name : new String[] {"server", "open_menu", "open_shop", "open_library", "page", "buy", "error"}) {
+                if (client.getSoundManager().getSoundEvent(Identifier.fromNamespaceAndPath("aetherium", "ui." + name)) == null) count++;
+            }
+            for (var file : client.getResourceManager().listResources("sounds", id -> id.getNamespace().equals("aetherium")).keySet()) {
+                System.out.println("@@SOUNDFILE " + file);
+            }
+            return count;
+        });
+        check(missing == 0, "eventos de sonido registrados (faltan " + missing + ")");
+
+        context.runOnClient(client -> ConnectScreen.startConnecting(new TitleScreen(), client,
+                ServerAddress.parseString("127.0.0.1:25565"),
+                new ServerData("prueba", "127.0.0.1:25565", ServerData.Type.OTHER), false, null));
+        context.waitFor(client -> client.player != null, 1200);
+        context.waitTicks(200);
+        context.runOnClient(client -> {
+            check(Season.name().equals("Navidad"), "temporada recibida: " + Season.name());
+            check(RemoteAssets.list("flecha").size() == 1, "flechas del servidor: " + RemoteAssets.list("flecha").size());
+            check(RemoteAssets.list("fondo").size() == 1, "fondos del servidor: " + RemoteAssets.list("fondo").size());
+            check(Season.theme(VisualAppearance.theme) != VisualAppearance.theme, "temporada cambia el tema sin tocar el propio");
+            client.gui.setScreen(new MainMenuScreen());
+        });
+        context.waitTicks(10);
+        wave(context, "1-menu-navidad");
+        context.runOnClient(client -> client.gui.setScreen(new VisualLibraryScreen(null)));
+        context.waitTicks(10);
+        click(context, "Ratón");
+        for (int i = 0; i < 20; i++) context.getInput().scroll(-1);
+        context.waitTicks(5);
+        click(context, "calabaza");
+        context.runOnClient(client -> check(!VisualAppearance.remoteCursor.isEmpty(), "flecha del servidor elegida"));
+        context.getInput().setCursorPos(960, 500);
+        context.waitTicks(3);
+        context.takeScreenshot("2-biblioteca-raton");
+        click(context, "Temporada");
+        context.runOnClient(client -> check(!Season.enabled(), "temporada apagada por el jugador"));
+        click(context, "Estela");
+        click(context, "Estela");
+        wave(context, "3-estela-corazones");
+        click(context, "Estela");
+        wave(context, "4-estela-fuego");
+        context.runOnClient(client -> check(VisualAppearance.trail == 2 && VisualAppearance.theme == 0,
+                "estela=" + VisualAppearance.trail + " tema propio=" + VisualAppearance.theme));
+        context.runOnClient(client -> client.level.disconnect(net.minecraft.network.chat.Component.literal("fin")));
+        context.waitTicks(20);
+        context.setScreen(TitleScreen::new);
+        context.waitTicks(10);
+    }
+}

@@ -35,3 +35,18 @@ processResources {
         expand 'version': project.version
     }
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'aetherium_shot_test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}
+loom {
+    runs {
+        clientGameTest { vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true' }
+    }
+}
