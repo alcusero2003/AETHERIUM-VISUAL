@@ -35,6 +35,7 @@ abstract class DataScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(0, 0, width, height, 0xB3090B15);
+        BorderStyle.draw(context, 0, 0, width, height);
     }
 
     @Override

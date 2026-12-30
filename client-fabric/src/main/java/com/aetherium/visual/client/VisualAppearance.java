@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 
 public final class VisualAppearance {
     public static volatile int theme = 0;
+    public static volatile int borderPattern = 0;
     public static volatile int frame = -1; // -1 = sin marco
     public static volatile int portraitDecoration = 0;
     public static volatile int background = 0;
@@ -41,24 +42,55 @@ public final class VisualAppearance {
 
     private VisualAppearance() {}
 
+    /** El orden de los cinco primeros se conserva para no cambiar lo que ya guardó cada jugador. */
+    private static final String[] THEME_NAMES = {
+            "Imperial", "Celestial", "Arcano", "Naturaleza", "Infernal",
+            "Rubí", "Zafiro", "Esmeralda", "Amatista", "Sakura", "Turquesa", "Ámbar", "Plata",
+            "Hielo", "Lava", "Sombra", "Carmesí", "Océano", "Lima", "Coral", "Arcoíris"
+    };
+    private static final int[] THEME_COLORS = {
+            0xFFE0C27A, 0xFF83C9D6, 0xFFB68AE8, 0xFF91B99A, 0xFFD58A75,
+            0xFFE5425C, 0xFF4C7DF0, 0xFF2FCB80, 0xFFA24BE0, 0xFFF29AC2, 0xFF2FD6CF, 0xFFF5A623, 0xFFC9D1DC,
+            0xFFB5E8FF, 0xFFFF6A1F, 0xFF7C6A9E, 0xFFB3122F, 0xFF2390B8, 0xFFB4E037, 0xFFFF7F66, 0
+    };
+    private static final String[] DECORATION_NAMES = {
+            "Ornamento astral", "Corona", "Constelación", "Laurel", "Sin decoración",
+            "Halo sagrado", "Alas de ángel", "Alas de demonio", "Cuernos", "Orejas de gato",
+            "Orejas de conejo", "Aura de fuego", "Copos de nieve", "Corazones", "Pétalos de sakura",
+            "Órbitas", "Rayos", "Burbujas", "Notas musicales", "Corona de flores",
+            "Espadas cruzadas", "Mariposas", "Luna creciente", "Círculo rúnico"
+    };
+
     public static int accent() {
-        return switch (theme) {
-            case 1 -> 0xFF83C9D6;
-            case 2 -> 0xFFB68AE8;
-            case 3 -> 0xFF91B99A;
-            case 4 -> 0xFFD58A75;
-            default -> 0xFFE0C27A;
-        };
+        return themeColor(theme);
+    }
+
+    public static int themeColor(int index) {
+        int safe = Math.max(0, Math.min(index, THEME_COLORS.length - 1));
+        if (THEME_COLORS[safe] != 0) return THEME_COLORS[safe];
+        // Arcoíris: recorre el círculo de color cada seis segundos.
+        float hue = (net.minecraft.util.Util.getMillis() % 6000) / 6000.0F;
+        return 0xFF000000 | java.awt.Color.HSBtoRGB(hue, 0.55F, 1.0F);
+    }
+
+    public static int themeCount() {
+        return THEME_NAMES.length;
+    }
+
+    public static String themeName(int index) {
+        return THEME_NAMES[Math.max(0, Math.min(index, THEME_NAMES.length - 1))];
     }
 
     public static String themeName() {
-        return switch (theme) {
-            case 1 -> "Celestial";
-            case 2 -> "Arcano";
-            case 3 -> "Naturaleza";
-            case 4 -> "Infernal";
-            default -> "Imperial";
-        };
+        return themeName(theme);
+    }
+
+    public static int decorationCount() {
+        return DECORATION_NAMES.length;
+    }
+
+    public static String decorationName(int index) {
+        return DECORATION_NAMES[Math.max(0, Math.min(index, DECORATION_NAMES.length - 1))];
     }
 
     public static String frameName() {
@@ -66,13 +98,7 @@ public final class VisualAppearance {
     }
 
     public static String decorationName() {
-        return switch (portraitDecoration) {
-            case 1 -> "Corona";
-            case 2 -> "Constelación";
-            case 3 -> "Laurel";
-            case 4 -> "Sin decoración";
-            default -> "Ornamento astral";
-        };
+        return decorationName(portraitDecoration);
     }
 
     public static int frameCount() {

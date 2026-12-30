@@ -26,9 +26,10 @@ public final class VisualSettings {
             System.err.println("[AETHERIUM Visual] No se pudo leer la configuración: " + exception.getMessage());
             return;
         }
-        VisualAppearance.theme = read(properties, "theme", 0, 0, 4);
+        VisualAppearance.theme = read(properties, "theme", 0, 0, VisualAppearance.themeCount() - 1);
+        VisualAppearance.borderPattern = read(properties, "pattern", 0, 0, BorderStyle.count() - 1);
         VisualAppearance.frame = read(properties, "frame", -1, -1, VisualAppearance.frameCount() - 1);
-        VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, 4);
+        VisualAppearance.portraitDecoration = read(properties, "decoration", 0, 0, VisualAppearance.decorationCount() - 1);
         VisualAppearance.background = read(properties, "background", 0, 0, VisualAppearance.backgroundCount() - 1);
         VisualAppearance.remoteFrame = properties.getProperty("remoteFrame", "");
         VisualAppearance.remoteBackground = properties.getProperty("remoteBackground", "");
@@ -37,6 +38,7 @@ public final class VisualSettings {
     public static void save() {
         Properties properties = new Properties();
         properties.setProperty("theme", Integer.toString(VisualAppearance.theme));
+        properties.setProperty("pattern", Integer.toString(VisualAppearance.borderPattern));
         properties.setProperty("frame", Integer.toString(VisualAppearance.frame));
         properties.setProperty("decoration", Integer.toString(VisualAppearance.portraitDecoration));
         properties.setProperty("background", Integer.toString(VisualAppearance.background));

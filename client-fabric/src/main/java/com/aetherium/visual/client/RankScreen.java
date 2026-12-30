@@ -61,7 +61,7 @@ public final class RankScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor context) {
         VisualAppearance.drawBackground(context, width, height);
         context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + panelHeight, 0xD9101426);
-        context.fill(panelLeft, panelTop, panelLeft + panelWidth, panelTop + 2, VisualAppearance.accent());
+        BorderStyle.draw(context, panelLeft, panelTop, panelWidth, panelHeight);
     }
 
     @Override
