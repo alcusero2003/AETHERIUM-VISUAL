@@ -1,0 +1,52 @@
+name: Prueba con servidor (temporal)
+on:
+  push:
+    branches: ["work/shot-**"]
+jobs:
+  prueba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '9.9.0' }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb imagemagick libgl1 libglx-mesa0 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers >/dev/null
+      - run: gradle :control-plugin:build --no-daemon -q
+      - name: Servidor Paper
+        run: |
+          mkdir -p /tmp/srv/plugins/AETHERIUM-Control/imagenes/{fondos,flechas}
+          cp control-plugin/build/libs/*.jar /tmp/srv/plugins/
+          D=/tmp/srv/plugins/AETHERIUM-Control
+          mkdir -p $D/imagenes/interfaz
+          # GIF optimizado (cuadros parciales): un círculo que avanza sobre fondo verde.
+          args=""; for i in 0 1 2 3 4 5; do convert -size 300x300 xc:'#2a9d8f' -fill '#f4a261' -draw "circle $((50+i*40)),150 $((50+i*40)),190" -fill black -pointsize 60 -draw "text 130,70 '$i'" /tmp/f$i.png; args="$args /tmp/f$i.png"; done
+          convert -delay 100 $args -loop 0 -layers Optimize $D/imagenes/interfaz/gato.gif
+          # GIF transparente de 80 cuadros para el fondo: se deben reducir a 32.
+          convert -size 960x540 -delay 10 gradient:'#20104a-#c04080' -duplicate 79 -set option:distort:viewport 960x540 -virtual-pixel tile -distort SRT '%[fx:t*4.5]' -loop 0 $D/imagenes/fondos/evento.gif
+          convert -delay 20 -dispose Background \( -size 64x64 xc:none -fill '#ff7a1a' -draw 'polygon 2,2 2,52 16,40 50,32' \) \( -size 64x64 xc:none -fill '#ffee00' -draw 'polygon 2,2 2,52 16,40 50,32' \) -loop 0 $D/imagenes/flechas/calabaza.gif
+          convert -size 50x50 xc:red $D/imagenes/fondos/foto.jpg
+          sed -e 's/menu: false /menu: true  /' -e 's/icono: ""          /icono: "imagen:gato"/' -e 's/fondo: ""$/fondo: "fondo:evento"/' control-plugin/src/main/resources/interfaces.yml > $D/interfaces.yml
+          ls -l $D/imagenes/*/
+          cd /tmp/srv
+          url=$(curl -fsSL -A aetherium-ci/1.0 https://fill.papermc.io/v3/projects/paper/versions/26.4.1/builds/latest | jq -r '.downloads["server:default"].url')
+          curl -fsSL -A aetherium-ci/1.0 -o paper.jar "$url"
+          echo eula=true > eula.txt
+          printf 'online-mode=false\nwhite-list=false\nenforce-whitelist=false\nlevel-type=minecraft\\:flat\nserver-port=25565\nview-distance=3\nsimulation-distance=3\n' > server.properties
+          mkfifo consola
+          (tail -f consola | java -Xmx1G -jar paper.jar nogui > server.log 2>&1 &)
+          for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done
+          echo aetheriumcontrol reload > consola; sleep 8
+          echo aetheriumcontrol status > consola; sleep 3
+          grep -iE 'aetherium|Done \(|ERROR|Exception|\[!\]|PNG' server.log | head -30
+      - timeout-minutes: 15
+        env: { JAVA_TOOL_OPTIONS: '-Dfabric.client.gametest.disableNetworkSynchronizer=true' }
+        run: xvfb-run -a -s "-screen 0 2560x1440x24 +extension GLX" gradle :client-fabric:runClientGameTest --no-daemon --stacktrace
+      - if: always()
+        run: |
+          echo '--- servidor'; sed -n '/Done (/,$p' /tmp/srv/server.log | tail -40
+          for f in $(find client-fabric/build -name '*.png' -path '*screenshots*' | sort); do
+            convert "$f" -resize 800x -quality 62 /tmp/s.jpg
+            echo "@@SHOT $(basename "$f" .png)"; base64 -w 400 /tmp/s.jpg; echo "@@END"
+          done
