@@ -214,25 +214,41 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.getInput().releaseShift();
         context.waitTicks(5);
         System.out.println("@@CHECK rpg holdShift: pantalon=" + item(context, 7) + " cursor=" + carried(context));
-        context.takeScreenshot("c07-shift");
-        console(context, "clear Player0");
-        console(context, "give Player0 iron_chestplate");
-        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
-        context.waitTicks(20);
-        context.getInput().holdShift();
-        context.waitTicks(3);
-        double[] vanilla = context.computeOnClient(client -> {
-            double g = client.getWindow().getGuiScale();
-            int left = (client.getWindow().getGuiScaledWidth() - 176) / 2;
-            int top = (client.getWindow().getGuiScaledHeight() - 166) / 2;
-            return new double[] {(left + 16) * g, (top + 150) * g};
+        context.runOnClient(client -> {
+            var screen = client.gui.screen();
+            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
+            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
+            client.player.inventoryMenu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
         });
-        context.getInput().setCursorPos(vanilla[0], vanilla[1]);
-        context.waitTicks(3);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTicks(12);
-        context.getInput().releaseShift();
-        System.out.println("@@CHECK vanilla holdShift: pechera=" + item(context, 6) + " cursor=" + carried(context));
+        console(context, "clear Player0");
+        console(context, "give Player0 iron_boots");
+        context.waitTicks(30);
+        openInventory(context);
+        context.runOnClient(client -> {
+            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
+            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
+            var event = new net.minecraft.client.input.MouseButtonEvent(left + 154, top + 160,
+                    new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT));
+            System.out.println("@@CHECK evento con shift: " + event.hasShiftDown());
+            client.gui.screen().mouseMoved(left + 154, top + 160);
+        });
+        double[] boots = context.computeOnClient(client -> {
+            double g = client.getWindow().getGuiScale();
+            return new double[] {((client.getWindow().getGuiScaledWidth() - 318) / 2 + 154) * g,
+                    ((client.getWindow().getGuiScaledHeight() - 176) / 2 + 160) * g};
+        });
+        context.getInput().setCursorPos(boots[0], boots[1]);
+        context.waitTicks(5);
+        context.runOnClient(client -> {
+            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
+            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
+            var event = new net.minecraft.client.input.MouseButtonEvent(left + 154, top + 160,
+                    new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT));
+            client.gui.screen().mouseClicked(event, false);
+            client.gui.screen().mouseReleased(event);
+        });
+        context.waitTicks(15);
+        expect(item(context, 8), "iron_boots", "shift+clic equipa las botas (evento directo)");
         console(context, "gamemode creative Player0");
         context.waitTicks(20);
         openInventory(context);
