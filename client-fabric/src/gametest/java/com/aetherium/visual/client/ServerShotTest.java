@@ -41,7 +41,7 @@ public final class ServerShotTest implements FabricClientGameTest {
     }
 
     private static void hotbar(ClientGameTestContext context, int slot) {
-        clickPanel(context, 146 + slot * 18, 150);
+        clickPanel(context, 146 + slot * 18, 152);
     }
 
     private static String item(ClientGameTestContext context, int slot) {
@@ -149,7 +149,7 @@ public final class ServerShotTest implements FabricClientGameTest {
         expect(item(context, 0), "oak_planks", "fabricación 2x2");
         clickPanel(context, 236, 35);
         expect(carried(context), "oak_planks x4", "tomar el resultado");
-        clickPanel(context, 146, 88);
+        clickPanel(context, 146, 86);
         expect(item(context, 9), "oak_planks x4", "guardar en la mochila");
 
         clickPanel(context, 118, 200);
@@ -197,6 +197,42 @@ public final class ServerShotTest implements FabricClientGameTest {
         openInventory(context);
         clickButton(context, "Menú");
         context.takeScreenshot("c05-menu");
+        console(context, "clear Player0");
+        console(context, "give Player0 iron_chestplate");
+        console(context, "give Player0 iron_leggings");
+        context.waitTicks(20);
+        openInventory(context);
+        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(3);
+        hotbar(context, 0);
+        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
+        context.waitTicks(5);
+        System.out.println("@@CHECK rpg holdKey: pechera=" + item(context, 6) + " cursor=" + carried(context));
+        context.getInput().holdShift();
+        context.waitTicks(3);
+        hotbar(context, 1);
+        context.getInput().releaseShift();
+        context.waitTicks(5);
+        System.out.println("@@CHECK rpg holdShift: pantalon=" + item(context, 7) + " cursor=" + carried(context));
+        context.takeScreenshot("c07-shift");
+        console(context, "clear Player0");
+        console(context, "give Player0 iron_chestplate");
+        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player)));
+        context.waitTicks(20);
+        context.getInput().holdShift();
+        context.waitTicks(3);
+        double[] vanilla = context.computeOnClient(client -> {
+            double g = client.getWindow().getGuiScale();
+            int left = (client.getWindow().getGuiScaledWidth() - 176) / 2;
+            int top = (client.getWindow().getGuiScaledHeight() - 166) / 2;
+            return new double[] {(left + 16) * g, (top + 150) * g};
+        });
+        context.getInput().setCursorPos(vanilla[0], vanilla[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(12);
+        context.getInput().releaseShift();
+        System.out.println("@@CHECK vanilla holdShift: pechera=" + item(context, 6) + " cursor=" + carried(context));
         console(context, "gamemode creative Player0");
         context.waitTicks(20);
         openInventory(context);
