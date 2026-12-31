@@ -241,8 +241,9 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.runOnClient(client -> client.gui.setScreen(null));
         context.waitTicks(10);
         leave(context);
-        context.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(new TitleScreen(),
-                net.minecraft.client.Minecraft.getInstance().options, false));
+        context.setScreen(TitleScreen::new);
+        context.waitTicks(20);
+        clickButton(context, "Options...");
         context.waitTicks(20);
         snap(context, "m12-opciones-desde-titulo");
         context.setScreen(TitleScreen::new);
