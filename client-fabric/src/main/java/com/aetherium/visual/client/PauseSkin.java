@@ -2,9 +2,8 @@ package com.aetherium.visual.client;
 
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
+import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.SpriteIconButton;
 import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import java.util.ArrayList;
@@ -23,7 +22,8 @@ final class PauseSkin {
             if (!(screen instanceof PauseScreen)) return;
             List<AbstractWidget> skinned = new ArrayList<>();
             for (AbstractWidget widget : Screens.getWidgets(screen)) {
-                if (widget instanceof Button && !(widget instanceof SpriteIconButton)
+                // Los de icono son cuadrados; "Desconectarse" es de otro tipo, así que se mira la forma.
+                if (widget instanceof AbstractButton && widget.getWidth() > widget.getHeight() * 2
                         && !widget.getMessage().getString().isEmpty()) {
                     widget.setAlpha(0.0F);
                     skinned.add(widget);
