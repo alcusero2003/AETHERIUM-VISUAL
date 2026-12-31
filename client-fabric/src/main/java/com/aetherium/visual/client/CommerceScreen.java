@@ -60,8 +60,7 @@ public final class CommerceScreen extends DataScreen {
         addImageButton(startX, STORE, this::openShop);
         addImageButton(startX + iconSize + gap, AUCTION,
                 () -> minecraft.gui.setScreen(new AuctionScreen(this)));
-        addImageButton(startX + (iconSize + gap) * 2, MARKET,
-                () -> minecraft.gui.setScreen(new MenuSectionScreen(this, "market", "Mercado de jugadores", null)));
+        addImageButton(startX + (iconSize + gap) * 2, MARKET, this::openPlayerMarket);
         addFooter();
     }
 
@@ -88,11 +87,15 @@ public final class CommerceScreen extends DataScreen {
         });
     }
 
-    private void openShop() {
+    private void openShop() { openShop("aetherium:vanilla"); }
+
+    private void openPlayerMarket() { openShop("aetherium:players"); }
+
+    private void openShop(String shopId) {
         if (ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
-            ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla|0|TODO|"));
+            ClientPlayNetworking.send(new GamePayloads.ShopRequest(shopId + "|0|TODO|"));
         }
-        // Se abre igual: la tienda explica si el servidor no la ofrece.
+        // Se abre igual: la pantalla muestra el estado que responda Paper.
         minecraft.gui.setScreen(new ShopScreen(this));
     }
 
