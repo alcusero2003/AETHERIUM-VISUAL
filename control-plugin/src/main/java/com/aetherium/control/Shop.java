@@ -124,7 +124,7 @@ final class Shop implements PluginMessageListener, Listener {
         Map<String, String> shopList = shops();
         if (shopList.isEmpty()) {
             reply(player, shopList, "", 0, 1, new JsonArray(), new JsonArray(), category, group,
-                    "El servidor no tiene tiendas configuradas.");
+                    playersOnly ? "Todavía no hay mercados de jugadores publicados." : "El servidor no tiene tiendas configuradas.");
             return;
         }
         String shop = shopList.containsKey(requestedShop) ? requestedShop : shopList.keySet().iterator().next();
