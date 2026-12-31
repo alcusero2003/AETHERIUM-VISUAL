@@ -143,6 +143,32 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
             open(sender, args[1], args[2]);
             return true;
         }
+        if (args.length == 1 && args[0].equalsIgnoreCase("seed")) {
+            try {
+                var eco = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
+                var seller = Bukkit.getOfflinePlayer("Vendedor").getUniqueId();
+                Object service = eco.getClass().getMethod("economy").invoke(eco);
+                service.getClass().getMethod("ensureAccount", java.util.UUID.class, long.class).invoke(service, seller, 0L);
+                var market = eco.getClass().getDeclaredField("playerMarket");
+                market.setAccessible(true);
+                Object pm = market.get(eco);
+                var list = pm.getClass().getMethod("list", java.util.UUID.class, byte[].class, String.class, int.class, long.class, long.class);
+                byte[] emeralds = new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD, 3).serializeAsBytes();
+                list.invoke(pm, seller, emeralds, "emerald", 3, 250L, 3_600_000L);
+                var bridge = eco.getClass().getDeclaredField("auctionNetworkBridge");
+                bridge.setAccessible(true);
+                var auctions = bridge.get(eco).getClass().getDeclaredField("auctions");
+                auctions.setAccessible(true);
+                Object as = auctions.get(bridge.get(eco));
+                var create = as.getClass().getMethod("create", java.util.UUID.class, byte[].class, String.class, int.class, long.class, long.class);
+                byte[] apple = new org.bukkit.inventory.ItemStack(org.bukkit.Material.GOLDEN_APPLE, 2).serializeAsBytes();
+                create.invoke(as, seller, apple, "golden apple", 2, 500L, 3_600_000L);
+                sender.sendMessage("SEMBRADO");
+            } catch (Exception exception) {
+                getLogger().warning("seed " + exception + " " + exception.getCause());
+            }
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             boolean ok = reloadManifest();
             problems.forEach(problem -> sender.sendMessage("[!] " + problem));
