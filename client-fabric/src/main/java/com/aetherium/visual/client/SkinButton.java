@@ -4,6 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractButton;
+import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.network.chat.Component;
@@ -13,7 +14,7 @@ import java.util.function.Consumer;
 
 /**
  * Botón de AETHERIUM con el marco del "Volver" del inicio de sesión. Reemplaza a los botones grises
- * solo en las pantallas del mod; los de Minecraft no cambian.
+ * en las pantallas del mod y en el menú de pausa (ver PauseSkin).
  */
 final class SkinButton extends AbstractButton {
     private static final Identifier PLATE = texture("plate");
@@ -71,39 +72,50 @@ final class SkinButton extends AbstractButton {
         action.accept(this);
     }
 
-    private void slice(GuiGraphicsExtractor context, Identifier plate, int x, int w, int u, int region) {
-        context.blit(GuiPipeline.TEXTURED, plate, x, getY(), u, 0.0F, w, height, region, TEX_H, TEX_W, TEX_H);
+    private static void slice(GuiGraphicsExtractor context, Identifier plate, int x, int y, int w, int height,
+                              int u, int region) {
+        context.blit(GuiPipeline.TEXTURED, plate, x, y, u, 0.0F, w, height, region, TEX_H, TEX_W, TEX_H);
     }
 
     @Override
     protected void extractContents(GuiGraphicsExtractor context) {
-        boolean hover = active && (isHovered() || isFocused());
+        draw(context, this, getMessage().getString().startsWith("Volver"));
+    }
+
+    /** Pinta el marco y el texto sobre el rectángulo de un botón, sea del mod o de Minecraft. */
+    static void draw(GuiGraphicsExtractor context, AbstractWidget button, boolean back) {
+        int x = button.getX();
+        int y = button.getY();
+        int width = button.getWidth();
+        int height = button.getHeight();
+        boolean active = button.active;
+        boolean hover = active && (button.isHovered() || button.isFocused());
         Identifier plate = !active ? OFF : hover ? HOVER : PLATE;
         // En botones angostos los extremos se achican para que el texto se lea.
         int cap = Math.min(Math.max(4, width / 6), Math.max(1, Math.round(CAP * height / (float) TEX_H)));
-        slice(context, plate, getX(), cap, 0, CAP);
-        if (width > cap * 2) slice(context, plate, getX() + cap, width - cap * 2, CAP, TEX_W - CAP * 2);
-        slice(context, plate, getX() + width - cap, cap, TEX_W - CAP, CAP);
+        slice(context, plate, x, y, cap, height, 0, CAP);
+        if (width > cap * 2) slice(context, plate, x + cap, y, width - cap * 2, height, CAP, TEX_W - CAP * 2);
+        slice(context, plate, x + width - cap, y, cap, height, TEX_W - CAP, CAP);
 
         var font = Minecraft.getInstance().font;
-        String text = getMessage().getString();
-        int arrowW = text.startsWith("Volver") && width >= 50 ? Math.round(height * 0.5F) : 0;
+        String text = button.getMessage().getString();
+        int arrowW = back && width >= 50 ? Math.round(height * 0.5F) : 0;
         int gap = arrowW > 0 ? 4 : 0;
         int room = Math.max(6, width - Math.max(2, cap) - arrowW - gap);
         int textW = font.width(text);
         float scale = textW > room ? room / (float) textW : 1.0F;
         float total = arrowW + gap + textW * scale;
-        float left = getX() + (width - total) / 2.0F;
+        float left = x + (width - total) / 2.0F;
         if (arrowW > 0) {
             int arrowH = Math.round(arrowW * 30 / 36.0F);
-            context.blit(GuiPipeline.TEXTURED, ARROW, Math.round(left), getY() + (height - arrowH) / 2,
+            context.blit(GuiPipeline.TEXTURED, ARROW, Math.round(left), y + (height - arrowH) / 2,
                     0.0F, 0.0F, arrowW, arrowH, 36, 30, 36, 30);
         }
         var pose = context.pose();
         pose.pushMatrix();
-        pose.translate(left + arrowW + gap, getY() + (height - 8 * scale) / 2.0F);
+        pose.translate(left + arrowW + gap, y + (height - 8 * scale) / 2.0F);
         pose.scale(scale, scale);
-        context.text(font, getMessage(), 0, 0, !active ? 0xFF9A94AC : hover ? 0xFFFFE7B0 : 0xFFFFFFFF);
+        context.text(font, button.getMessage(), 0, 0, !active ? 0xFF9A94AC : hover ? 0xFFFFE7B0 : 0xFFFFFFFF);
         pose.popMatrix();
     }
 
