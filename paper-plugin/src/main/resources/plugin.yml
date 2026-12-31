@@ -2,6 +2,7 @@ name: AETHERIUM-Visual
 version: 0.3.0
 main: com.aetherium.visual.paper.AetheriumVisualPlugin
 api-version: '26.4.1'
+softdepend: [AETHERIUM-Control]
 description: Interfaz de jugador y panel de administración de AETHERIUM.
 commands:
   visualsync:
