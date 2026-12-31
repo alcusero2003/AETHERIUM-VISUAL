@@ -41,7 +41,10 @@ final class AuctionClient {
                 context.client().execute(() -> {
                     AuctionData.result = payload;
                     Sounds.play(payload.success() ? "ui.buy" : "ui.error");
-                    if (context.client().gui.screen() instanceof AuctionScreen screen) screen.refresh();
+                    if (context.client().gui.screen() instanceof AuctionScreen screen) {
+                        if (payload.success()) screen.reload();
+                        screen.refresh();
+                    }
                 }));
     }
 

@@ -50,6 +50,7 @@ public final class AetheriumControlPlugin extends JavaPlugin implements Listener
         Bukkit.getPluginManager().registerEvents(this, this);
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, Notices.CHANNEL);
         new Shop(this).register();
+        new PlayerMarket(this).register();
         new ExtraSlots(this).register();
         Bukkit.getMessenger().registerOutgoingPluginChannel(this, OPEN_CHANNEL);
         if (!reloadManifest()) {

@@ -13,6 +13,7 @@ public final class AuctionScreen extends DataScreen {
     private boolean mine;
     private int page;
     private boolean requestSent;
+    private int scroll;
     private EditBox priceField;
     private EditBox hoursField;
 
@@ -23,6 +24,31 @@ public final class AuctionScreen extends DataScreen {
     @Override
     protected String artwork() {
         return "auction";
+    }
+
+    private static final int TOP = 82;
+
+    /** Filas que caben sin tapar los reclamos ni los botones de abajo. */
+    private int rows() {
+        int reserved = AuctionData.claimables.isEmpty() ? 44 : 94;
+        return Math.max(1, (height - TOP - reserved) / 32);
+    }
+
+    /** Vuelve a pedir la lista después de una operación. */
+    void reload() {
+        AuctionClient.browse(mine, page);
+        EconomyClient.requestBalance();
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
+        AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
+        int max = snapshot == null ? 0 : Math.max(0, snapshot.auctions().size() - rows());
+        int target = Math.max(0, Math.min(max, scroll - (int) Math.signum(vertical)));
+        if (target == scroll) return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
+        scroll = target;
+        rebuildWidgets();
+        return true;
     }
 
     @Override
@@ -60,10 +86,10 @@ public final class AuctionScreen extends DataScreen {
 
         AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
         if (snapshot != null && snapshot.mine() == mine && snapshot.page() == page) {
-            int rows = Math.min(6, snapshot.auctions().size());
-            for (int i = 0; i < rows; i++) {
-                AuctionPayloads.Auction auction = snapshot.auctions().get(i);
-                int y = 92 + i * 32;
+            scroll = Math.max(0, Math.min(scroll, snapshot.auctions().size() - rows()));
+            for (int i = 0; i < Math.min(rows(), snapshot.auctions().size() - scroll); i++) {
+                AuctionPayloads.Auction auction = snapshot.auctions().get(scroll + i);
+                int y = TOP + 4 + i * 32;
                 if (auction.seller()) {
                     addRenderableWidget(SkinButton.builder(Component.literal("Cancelar"), button ->
                                     AuctionClient.cancel(auction.id()))
@@ -96,6 +122,7 @@ public final class AuctionScreen extends DataScreen {
         }
         addFooter();
 
+        if (!requestSent) EconomyClient.requestBalance();
         if (!requestSent || snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
             requestSent = true;
             AuctionClient.browse(mine, page);
@@ -134,6 +161,10 @@ public final class AuctionScreen extends DataScreen {
         int mouseY = context.mouseY();
         float delta = context.partialTicks();
         super.extractRenderState(context);
+        if (EconomyClient.balance >= 0) {
+            String balance = EconomyClient.balance + " AC";
+            context.text(font, balance, width - font.width(balance) - 10, 10, 0xFFF4C14B);
+        }
         context.text(font, "Precio inicial (AC)", 10, 48, 0xFFE7C978);
         context.text(font, "Horas", 104, 48, 0xFFE7C978);
 
@@ -147,9 +178,9 @@ public final class AuctionScreen extends DataScreen {
                     10, 88, 0xFFB9B4CA);
         } else {
             stopWaiting();
-            for (int i = 0; i < Math.min(6, snapshot.auctions().size()); i++) {
-                AuctionPayloads.Auction auction = snapshot.auctions().get(i);
-                int y = 88 + i * 32;
+            for (int i = 0; i < Math.min(rows(), snapshot.auctions().size() - scroll); i++) {
+                AuctionPayloads.Auction auction = snapshot.auctions().get(scroll + i);
+                int y = TOP + i * 32;
                 context.fill(8, y, width - 8, y + 28, 0x77101426);
                 String label = auction.label() + " x" + auction.quantity() + "  ·  #" + auction.id();
                 context.text(font, font.plainSubstrByWidth(label, width - 132),
@@ -174,7 +205,7 @@ public final class AuctionScreen extends DataScreen {
         if (result != null && !result.message().isBlank()) {
             int color = result.success() ? 0xFF8FE0A0 : 0xFFFF9A8E;
             context.text(font, font.plainSubstrByWidth(result.message(), width - 20),
-                    10, height - 94, color);
+                    10, height - 40, color);
         }
     }
 }

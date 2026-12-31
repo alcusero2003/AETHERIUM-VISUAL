@@ -37,6 +37,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         CursorLayer.init();
         GameClient.init();
         AuctionClient.register();
+        EconomyClient.register();
         ExtraSlots.register();
         HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), context -> FrameHud.render(context));
         PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
@@ -75,6 +76,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             DynamicUiConfig.reset();
             RemoteAssets.clear();
             AuctionClient.clear();
+            EconomyClient.clear();
             ExtraSlots.clear();
         }));
 

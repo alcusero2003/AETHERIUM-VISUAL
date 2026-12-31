@@ -21,9 +21,9 @@ public final class CommerceScreen extends DataScreen {
     // Los nombres largos se presentan en dos renglones para que no se junten en ventanas 4:3.
     private static final String[] LABELS = {"Tienda general", "Casa de\nsubastas", "Mercado de\njugadores"};
     private static final String[] HELP = {
-            "Tienda: elige una categoría y un material. Selecciona una cantidad (1, 8, 16 o 64) y pulsa Comprar. Usa Reclamar para recibir entregas pendientes.",
+            "Tienda: elige una categoría o busca un objeto. Selecciona una cantidad (1, 8, 16 o 64), pulsa Comprar y usa Reclamar para recibirlo.",
             "Subastas: sostén el objeto en la mano, indica el precio inicial y una duración de 1 a 168 horas, y publícalo. Para comprar, puja al menos el mínimo. Reclama los objetos pendientes.",
-            "Mercado de jugadores: Próximamente. Aquí aparecerán las ofertas publicadas por otros aventureros."
+            "Mercado: sostén un objeto, pon su precio total y publícalo. Compra las ofertas de otros jugadores y usa Reclamar para recibir lo comprado o cancelado."
     };
 
     private int hovered = -1;
@@ -61,7 +61,7 @@ public final class CommerceScreen extends DataScreen {
         addImageButton(startX + iconSize + gap, AUCTION,
                 () -> minecraft.gui.setScreen(new AuctionScreen(this)));
         addImageButton(startX + (iconSize + gap) * 2, MARKET,
-                () -> minecraft.gui.setScreen(new MenuSectionScreen(this, "market", "Mercado de jugadores", null)));
+                () -> minecraft.gui.setScreen(new PlayerMarketScreen(this)));
         addFooter();
     }
 
@@ -89,8 +89,14 @@ public final class CommerceScreen extends DataScreen {
     }
 
     private void openShop() {
+        // Con AetheriumEconomy se muestra su catálogo completo; si no, las tiendas de CONTROL.
         if (ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
             ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla|0|TODO|"));
+        }
+        if (EconomyClient.hasCatalog()) {
+            EconomyClient.requestCatalog();
+            minecraft.gui.setScreen(new CatalogScreen(this));
+            return;
         }
         // Se abre igual: la tienda explica si el servidor no la ofrece.
         minecraft.gui.setScreen(new ShopScreen(this));
