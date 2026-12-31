@@ -4,7 +4,7 @@ plugins {
 
 group = 'com.aetherium.control'
 base { archivesName = 'aetherium-control' }
-version = '0.9.1'
+version = '0.9.2'
 
 java {
     toolchain {
