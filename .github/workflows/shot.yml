@@ -25,6 +25,7 @@ jobs:
           cp /tmp/eco/build/libs/*.jar /tmp/srv/plugins/
           mkdir -p /tmp/srv/plugins/AetheriumEconomy
           sed 's/starting-balance: 0/starting-balance: 100000/' /tmp/eco/src/main/resources/config.yml > /tmp/srv/plugins/AetheriumEconomy/config.yml
+          sed 's/^  - item: CHAIN$/  - item: IRON_CHAIN/' /tmp/eco/src/main/resources/vanilla-shop-prices.yml > /tmp/srv/plugins/AetheriumEconomy/vanilla-shop-prices.yml
           D=/tmp/srv/plugins/AETHERIUM-Control
           mkdir -p $D/imagenes/reemplazos/commerce
           convert -size 400x600 gradient:'#00ff66-#003311' $D/imagenes/reemplazos/commerce/commerce_goddess.png
@@ -39,7 +40,7 @@ jobs:
           for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done
           echo aetheriumcontrol reload > consola; sleep 8
           echo aetheriumcontrol status > consola; sleep 3
-          grep -iE 'econom|aetherium|Done \(|ERROR|Exception|\[!\]|PNG' server.log | head -30
+          grep -iE 'precios|SKU|econom|aetherium|Done \(|ERROR|Exception|\[!\]|PNG' server.log | head -30
       - timeout-minutes: 15
         env: { JAVA_TOOL_OPTIONS: '-Dfabric.client.gametest.disableNetworkSynchronizer=true' }
         run: xvfb-run -a -s "-screen 0 2560x1440x24 +extension GLX" gradle :client-fabric:runClientGameTest --no-daemon --stacktrace

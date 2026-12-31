@@ -183,7 +183,10 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.setScreen(() -> new CommerceScreen(null));
         context.waitTicks(20);
         clickIcon(context, 0);
-        context.waitTicks(100);
+        long started = System.currentTimeMillis();
+        context.waitFor(client -> EconomyClient.catalog.size() > 1500, 2400);
+        System.out.println("@@CHECK primera carga del catálogo (ms tras el icono): " + (System.currentTimeMillis() - started));
+        context.waitTicks(10);
         check(on(context, CatalogScreen.class), "icono abre el catálogo");
         int size = context.computeOnClient(client -> EconomyClient.catalog.size());
         check(size > 900, "catálogo completo: " + size);
