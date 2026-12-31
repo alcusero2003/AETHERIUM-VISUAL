@@ -98,8 +98,29 @@ final class Shop implements PluginMessageListener, Listener {
             if (id == null || !id.toString().matches("[a-z0-9_.:-]{2,96}")) continue;
             result.put(id.toString(), name == null ? id.toString() : name.toString());
         }
-        if (Bukkit.getPluginManager().isPluginEnabled("AetheriumEconomy")) {
+        Plugin economy = Bukkit.getPluginManager().getPlugin("AetheriumEconomy");
+        if (economy != null && economy.isEnabled()) {
             result.putIfAbsent("aetherium:vanilla", "Tienda general");
+            try {
+                Class<?> api = Class.forName("com.aetherium.economy.shop.NpcMarketApi", true,
+                        economy.getClass().getClassLoader());
+                RegisteredServiceProvider<?> registration = Bukkit.getServicesManager().getRegistration(api);
+                if (registration != null) {
+                    Object market = registration.getProvider();
+                    @SuppressWarnings("unchecked")
+                    List<Object> marketShops = (List<Object>) api.getMethod("shops").invoke(market);
+                    for (Object info : marketShops) {
+                        String shopId = (String) info.getClass().getMethod("shopId").invoke(info);
+                        if (!shopId.startsWith("player:")) continue;
+                        UUID seller = (UUID) info.getClass().getMethod("sellerAccount").invoke(info);
+                        String owner = Bukkit.getOfflinePlayer(seller).getName();
+                        if (owner == null || owner.isBlank()) owner = seller.toString().substring(0, 8);
+                        result.put(shopId, "Mercado de " + owner);
+                    }
+                }
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                plugin.getLogger().warning("No se pudieron listar los mercados de jugadores: " + ex.getMessage());
+            }
         }
         return result;
     }
@@ -121,7 +142,9 @@ final class Shop implements PluginMessageListener, Listener {
         final int page = requestedPage;
         final String selectedCategory = category;
         final String selectedGroup = group;
+        boolean playersOnly = requestedShop.equals("aetherium:players") || requestedShop.startsWith("player:");
         Map<String, String> shopList = shops();
+        if (playersOnly) shopList.entrySet().removeIf(entry -> !entry.getKey().startsWith("player:"));
         if (shopList.isEmpty()) {
             reply(player, shopList, "", 0, 1, new JsonArray(), new JsonArray(), category, group,
                     playersOnly ? "Todavía no hay mercados de jugadores publicados." : "El servidor no tiene tiendas configuradas.");
