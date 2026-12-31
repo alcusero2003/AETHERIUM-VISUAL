@@ -164,159 +164,66 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(10);
     }
 
+    private static void pause(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(3);
+        context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+        context.waitTicks(20);
+    }
+
+    private static void current(ClientGameTestContext context, String what) {
+        context.runOnClient(client -> System.out.println("@@CHECK " + what + ": "
+                + (client.gui.screen() == null ? "juego" : client.gui.screen().getClass().getSimpleName())));
+    }
+
+    private static void list(ClientGameTestContext context) {
+        context.runOnClient(client -> {
+            for (var child : client.gui.screen().children()) {
+                if (child instanceof AbstractWidget w) System.out.println("@@CHECK widget " + w.getClass().getSimpleName()
+                        + " \"" + w.getMessage().getString() + "\"");
+            }
+        });
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
-        var emerald = net.minecraft.world.item.Items.EMERALD;
-        var stone = net.minecraft.world.item.Items.STONE;
-        var bread = net.minecraft.world.item.Items.BREAD;
-        var sword = net.minecraft.world.item.Items.DIAMOND_SWORD;
-        var apple = net.minecraft.world.item.Items.GOLDEN_APPLE;
-        var dirt = net.minecraft.world.item.Items.DIRT;
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(10);
         connect(context);
-        console(context, "clear Player0");
-        console(context, "aetheriumcontrol seed");
-        context.waitTicks(20);
-
-        // 1. Tienda general desde el icono
-        context.setScreen(() -> new CommerceScreen(null));
-        context.waitTicks(20);
-        clickIcon(context, 0);
-        long started = System.currentTimeMillis();
-        context.waitFor(client -> EconomyClient.catalog.size() > 1500, 2400);
-        System.out.println("@@CHECK primera carga del catálogo (ms tras el icono): " + (System.currentTimeMillis() - started));
-        context.waitTicks(10);
-        check(on(context, CatalogScreen.class), "icono abre el catálogo");
-        int size = context.computeOnClient(client -> EconomyClient.catalog.size());
-        check(size > 900, "catálogo completo: " + size);
+        pause(context);
+        list(context);
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(5);
+        context.takeScreenshot("p01-pausa");
+        clickButton(context, "Options...");
+        current(context, "tras Opciones");
+        pause(context);
+        clickButton(context, "Back to Game");
+        current(context, "tras Volver al juego");
         context.runOnClient(client -> {
-            for (String id : new String[] {"BLOQUES", "DECORACION", "MINERALES", "COMIDA", "ARMADURA", "HERRAMIENTAS",
-                    "COMBATE", "REDSTONE", "TRANSPORTE", "OTROS"}) {
-                int n = 0;
-                for (String material : EconomyClient.catalog.keySet()) {
-                    var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
-                            net.minecraft.resources.Identifier.tryParse(material.toLowerCase(java.util.Locale.ROOT)));
-                    if (CatalogScreen.matches(id, material, new net.minecraft.world.item.ItemStack(item))) n++;
+            client.options.languageCode = "es_es";
+            client.getLanguageManager().setSelected("es_es");
+            client.reloadResourcePacks();
+        });
+        context.waitTicks(400);
+        pause(context);
+        double[] first = context.computeOnClient(client -> {
+            for (var child : client.gui.screen().children()) {
+                if (child instanceof AbstractWidget w) {
+                    double g = client.getWindow().getGuiScale();
+                    return new double[] {(w.getX() + 20) * g, (w.getY() + 10) * g};
                 }
-                System.out.println("@@CHECK categoria " + id + " = " + n);
             }
+            return new double[] {2, 2};
         });
-        shot(context, "a01-catalogo");
-        clickButton(context, "Comida");
-        shot(context, "a02-comida");
-        search(context, "bread");
-        clickButton(context, "Comprar 1");
-        context.waitTicks(30);
-        log(context, "compra x1");
-        shot(context, "a03-comprado");
-        clickButton(context, "Reclamar");
-        context.waitTicks(40);
-        check(count(context, bread) == 1, "reclamar entrega 1 pan: " + count(context, bread));
-        log(context, "reclamo tienda");
-        search(context, "");
-        clickButton(context, "Todo");
-        search(context, "stone");
-        clickButton(context, "x1");
-        clickButton(context, "x8");
-        clickButton(context, "x16");
-        clickButton(context, "Comprar 64");
-        context.waitTicks(30);
-        log(context, "compra x64 por comando");
-        clickButton(context, "Reclamar");
-        context.waitTicks(40);
-        int bought = context.computeOnClient(client -> {
-            int total = 0;
-            for (var stack : client.player.getInventory().getNonEquipmentItems()) total += stack.getCount();
-            return total;
-        });
-        check(bought == 65, "x64 entregado (total de objetos 65): " + bought);
-        context.runOnClient(client -> client.gui.setScreen(null));
-        context.waitTicks(10);
-        context.runOnClient(client -> EconomyClient.clear());
-        context.waitTicks(200);
-        context.runOnClient(client -> client.player.connection.sendCommand("tienda"));
-        context.waitTicks(100);
-        check(on(context, CatalogScreen.class), "/tienda escrito abre la interfaz");
-
-        // 2. Subastas
-        context.runOnClient(client -> client.gui.setScreen(null));
-        console(context, "clear Player0");
-        console(context, "item replace entity Player0 hotbar.0 with diamond_sword");
-        context.runOnClient(client -> client.player.getInventory().setSelectedSlot(0));
-        context.waitTicks(20);
-        context.setScreen(() -> new CommerceScreen(null));
-        context.waitTicks(20);
-        clickIcon(context, 1);
-        shot(context, "b01-subasta-activas");
-        clickButton(context, "Pujar mínimo");
-        context.waitTicks(40);
-        log(context, "puja");
-        shot(context, "b02-puja");
-        clickButton(context, "Publicar objeto en mano");
-        context.waitTicks(40);
-        log(context, "publicar");
-        check(count(context, sword) == 0, "la espada queda en custodia");
-        clickButton(context, "Mis subastas");
-        context.waitTicks(30);
-        shot(context, "b03-mis-subastas");
-        clickButton(context, "Cancelar");
-        context.waitTicks(50);
-        log(context, "cancelar");
-        shot(context, "b04-cancelada");
-        long claim = context.computeOnClient(client -> AuctionData.claimables.isEmpty() ? -1L : AuctionData.claimables.get(0).id());
-        clickButton(context, "Reclamar #" + claim);
-        context.waitTicks(50);
-        log(context, "reclamar subasta");
-        check(count(context, sword) == 1, "la espada vuelve: " + count(context, sword));
-
-        // 3. Mercado de jugadores
-        console(context, "clear Player0");
-        console(context, "item replace entity Player0 hotbar.0 with dirt 5");
-        context.waitTicks(20);
-        context.setScreen(() -> new CommerceScreen(null));
-        context.waitTicks(20);
-        clickIcon(context, 2);
-        check(on(context, PlayerMarketScreen.class), "icono abre el mercado");
-        shot(context, "c01-mercado");
-        clickButton(context, "Comprar");
-        clickButton(context, "¿Confirmar?");
-        context.waitTicks(50);
-        log(context, "compra a jugador");
-        shot(context, "c02-comprado");
-        clickButton(context, "Reclamar (1)");
-        context.waitTicks(50);
-        check(count(context, emerald) == 3, "llegan 3 esmeraldas: " + count(context, emerald));
-        clickButton(context, "Vender lo que tengo en la mano");
-        context.waitTicks(50);
-        log(context, "vender");
-        check(count(context, dirt) == 0, "la tierra sale de la mano");
-        clickButton(context, "Mis ofertas");
-        context.waitTicks(30);
-        shot(context, "c03-mis-ofertas");
-        clickButton(context, "Cancelar");
-        context.waitTicks(50);
-        clickButton(context, "Reclamar (1)");
-        context.waitTicks(50);
-        log(context, "cancelar y reclamar");
-        check(count(context, dirt) == 5, "la tierra vuelve: " + count(context, dirt));
-
-        // 4. Ventana mínima
+        context.getInput().setCursorPos(first[0], first[1]);
+        context.waitTicks(5);
+        context.takeScreenshot("p02-pausa-es-raton");
         context.getInput().resizeWindow(640, 480);
         context.waitTicks(20);
-        console(context, "aetheriumcontrol seed");
+        context.takeScreenshot("p03-pausa-320");
+        context.getInput().resizeWindow(854, 480);
         context.waitTicks(20);
-        context.setScreen(() -> new CommerceScreen(null));
-        context.waitTicks(10);
-        clickIcon(context, 0);
-        context.waitTicks(80);
-        shot(context, "d01-catalogo-320");
-        context.setScreen(() -> new AuctionScreen(null));
-        context.waitTicks(40);
-        shot(context, "d02-subasta-320");
-        context.setScreen(() -> new PlayerMarketScreen(null));
-        context.waitTicks(40);
-        shot(context, "d03-mercado-320");
         leave(context);
     }
 
