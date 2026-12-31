@@ -79,7 +79,8 @@ final class SkinButton extends AbstractButton {
     protected void extractContents(GuiGraphicsExtractor context) {
         boolean hover = active && (isHovered() || isFocused());
         Identifier plate = !active ? OFF : hover ? HOVER : PLATE;
-        int cap = Math.min(width / 2, Math.max(1, Math.round(CAP * height / (float) TEX_H)));
+        // En botones angostos los extremos se achican para que el texto se lea.
+        int cap = Math.min(Math.max(4, width / 6), Math.max(1, Math.round(CAP * height / (float) TEX_H)));
         slice(context, plate, getX(), cap, 0, CAP);
         if (width > cap * 2) slice(context, plate, getX() + cap, width - cap * 2, CAP, TEX_W - CAP * 2);
         slice(context, plate, getX() + width - cap, cap, TEX_W - CAP, CAP);
@@ -88,7 +89,7 @@ final class SkinButton extends AbstractButton {
         String text = getMessage().getString();
         int arrowW = text.startsWith("Volver") && width >= 50 ? Math.round(height * 0.5F) : 0;
         int gap = arrowW > 0 ? 4 : 0;
-        int room = Math.max(6, width - Math.max(4, cap) - arrowW - gap);
+        int room = Math.max(6, width - Math.max(2, cap) - arrowW - gap);
         int textW = font.width(text);
         float scale = textW > room ? room / (float) textW : 1.0F;
         float total = arrowW + gap + textW * scale;
