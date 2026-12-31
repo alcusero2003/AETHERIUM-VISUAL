@@ -52,8 +52,8 @@ public final class RpgInventoryScreen extends AbstractContainerScreen<InventoryM
         if (index == 0) return new int[] {236, 35};
         if (index <= 4) return new int[] {172 + (index - 1) % 2 * 18, 26 + (index - 1) / 2 * 18};
         if (index <= 8) return new int[] {10, 26 + (index - 5) * 20};
-        if (index <= 35) return new int[] {146 + (index - 9) % 9 * 18, 88 + (index - 9) / 9 * 18};
-        if (index <= 44) return new int[] {146 + (index - 36) * 18, 150};
+        if (index <= 35) return new int[] {146 + (index - 9) % 9 * 18, 86 + (index - 9) / 9 * 18};
+        if (index <= 44) return new int[] {146 + (index - 36) * 18, 152};
         return new int[] {118, 26};
     }
 
@@ -177,7 +177,7 @@ public final class RpgInventoryScreen extends AbstractContainerScreen<InventoryM
         context.text(font, "GEMAS", 56, 110, accent);
         context.text(font, "FABRICACIÓN", 146, 9, accent);
         context.text(font, "MOCHILA", 146, 75, accent);
-        context.text(font, "Barra rápida", 146, 140, 0xFFAAA4C0);
+        context.text(font, "Barra rápida", 146, 142, 0xFFAAA4C0);
     }
 
     @Override
