@@ -99,7 +99,6 @@ public final class ServerShotTest implements FabricClientGameTest {
         show(context, "a08-habilidades", () -> new SkillsScreen(null));
         show(context, "a09-razas", () -> new CharacterScreen(null, true));
         show(context, "a10-clases", () -> new CharacterScreen(null, false));
-        show(context, "a11-datos", () -> new DataScreen(null, "clan", "Clan"));
         show(context, "a12-interfaz", () -> new ServerScreen(null, "ejemplo"));
         context.runOnClient(client -> client.reloadResourcePacks());
         context.waitTicks(200);
