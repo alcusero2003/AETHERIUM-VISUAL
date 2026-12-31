@@ -185,48 +185,66 @@ public final class ServerShotTest implements FabricClientGameTest {
         });
     }
 
+    private static void snap(ClientGameTestContext context, String name) {
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(8);
+        context.takeScreenshot(name);
+        current(context, name);
+    }
+
+    private static void visit(ClientGameTestContext context, String label, String name) {
+        clickButton(context, label);
+        context.waitTicks(20);
+        snap(context, name);
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(10);
         connect(context);
+        context.waitTicks(100);
         pause(context);
-        list(context);
-        context.getInput().setCursorPos(2, 2);
-        context.waitTicks(5);
-        context.takeScreenshot("p01-pausa");
-        clickButton(context, "Options...");
-        current(context, "tras Opciones");
-        pause(context);
-        clickButton(context, "Back to Game");
-        current(context, "tras Volver al juego");
-        context.runOnClient(client -> {
-            client.options.languageCode = "es_es";
-            client.getLanguageManager().setSelected("es_es");
-            client.reloadResourcePacks();
+        snap(context, "m01-pausa");
+        visit(context, "Options...", "m02-opciones");
+        visit(context, "Video Settings...", "m03-video");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Music & Sounds...", "m04-sonido");
+        // Clic en la primera barra: el volumen tiene que cambiar.
+        context.runOnClient(client -> System.out.println("@@CHECK volumen antes "
+                + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
+        context.getInput().setCursorPos(854 * 0.4, 0);
+        double[] bar = context.computeOnClient(client -> {
+            double g = client.getWindow().getGuiScale();
+            return new double[] {(client.getWindow().getGuiScaledWidth() / 2.0 - 90) * g, 50 * g};
         });
-        context.waitTicks(400);
-        pause(context);
-        double[] first = context.computeOnClient(client -> {
-            for (var child : client.gui.screen().children()) {
-                if (child instanceof AbstractWidget w) {
-                    double g = client.getWindow().getGuiScale();
-                    return new double[] {(w.getX() + 20) * g, (w.getY() + 10) * g};
-                }
-            }
-            return new double[] {2, 2};
-        });
-        context.getInput().setCursorPos(first[0], first[1]);
-        context.waitTicks(5);
-        context.takeScreenshot("p02-pausa-es-raton");
-        context.getInput().resizeWindow(640, 480);
+        context.getInput().setCursorPos(bar[0], bar[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(10);
+        context.runOnClient(client -> System.out.println("@@CHECK volumen despues "
+                + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
+        snap(context, "m05-sonido-tras-clic");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Controls...", "m06-controles");
+        visit(context, "Key Binds...", "m07-teclas");
+        press(context, InputConstants.KEY_ESCAPE);
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Language...", "m08-idioma");
+        press(context, InputConstants.KEY_ESCAPE);
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Statistics", "m09-estadisticas");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Advancements", "m10-progresos");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "World Options...", "m11-mundo");
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(10);
+        leave(context);
+        context.setScreen(() -> new net.minecraft.client.gui.screens.options.OptionsScreen(new TitleScreen(),
+                net.minecraft.client.Minecraft.getInstance().options, false));
         context.waitTicks(20);
-        context.takeScreenshot("p03-pausa-320");
-        context.getInput().resizeWindow(854, 480);
-        context.waitTicks(20);
-        clickButton(context, "Desconectarse");
-        context.waitTicks(60);
-        current(context, "tras Desconectarse");
+        snap(context, "m12-opciones-desde-titulo");
         context.setScreen(TitleScreen::new);
         context.waitTicks(10);
     }
