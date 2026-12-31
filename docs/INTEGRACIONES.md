@@ -43,7 +43,7 @@ Un botón para un módulo nuevo puede aparecer sin actualizar el cliente si util
 
 | Repositorio | Plataforma | Integración visual prevista |
 |---|---|---|
-| `AETHERIUM-ECONOMY-AC` | Paper | Saldo, historial, comercio y subastas. |
+| `AETHERIUM-ECONOMY-AC` | Paper | Saldo e historial; Tienda general con catálogo vanilla, Casa de subastas y Mercado de jugadores mediante API de mercados y protocolo de subastas. |
 | `AETHERIUM-DIVINIDADES-` | Paper | Dioses, pactos, favor y notificaciones. |
 | `AETHERIUM-GRIETAS` | Paper | Grietas, expediciones y temporizadores. |
 | `AETHERIUM-PORTALES-DEL-MUNDO-` | Paper | Portales y destinos. |
@@ -57,4 +57,4 @@ Un botón para un módulo nuevo puede aparecer sin actualizar el cliente si util
 
 ## Estado
 
-El inventario y la arquitectura están documentados. Falta implementar los adaptadores, el protocolo CONTROL ↔ VISUAL, la descarga/caché de recursos, la edición desde Arquitecto y las pruebas reales en Paper + Fabric. No declarar conexión terminada hasta verificarla.
+La rama `integration/economy-commerce-26.4.1` incorpora la conexión específica de Comercio con AETHERIUM-ECONOMY-AC: catálogo vanilla, tiendas de jugadores y protocolo Paper para subastas. La compilación de Economy y sus pruebas unitarias pasan; la compilación de Visual se valida por separado. La integración aún requiere pruebas de extremo a extremo en un servidor Paper 26.4.1 y cliente Fabric 26.4.1 antes de instalarla en producción. Las demás integraciones de este inventario continúan pendientes; no deben considerarse activas por aparecer en la tabla.
