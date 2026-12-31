@@ -1,7 +1,6 @@
 package com.aetherium.visual.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -48,10 +47,10 @@ abstract class DataScreen extends Screen {
     }
 
     protected void addFooter() {
-        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
+        addRenderableWidget(SkinButton.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width - 110, height - 28, 96, 20).build());
         if (!DynamicUiConfig.section(section).isEmpty()) {
-            addRenderableWidget(Button.builder(Component.literal("Más opciones"),
+            addRenderableWidget(SkinButton.builder(Component.literal("Más opciones"),
                             b -> minecraft.gui.setScreen(new MenuSectionScreen(this, section, title.getString(), null)))
                     .bounds(width - 200, height - 28, 86, 20).build());
         }

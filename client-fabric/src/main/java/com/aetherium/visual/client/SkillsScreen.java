@@ -1,7 +1,6 @@
 package com.aetherium.visual.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -32,13 +31,13 @@ public final class SkillsScreen extends DataScreen {
                 GameData.Skill skill = data.skills().get(i);
                 String label = (data.level() < skill.unlockLevel() ? "[Nv " + skill.unlockLevel() + "] " : "")
                         + skill.name();
-                addRenderableWidget(Button.builder(Component.literal(label), b -> {
+                addRenderableWidget(SkinButton.builder(Component.literal(label), b -> {
                     selected = skill.id();
                     rebuildWidgets();
                 }).bounds(12, 26 + (i - page * perPage) * 20, listWidth, 18).build());
             }
             if (pages > 1) {
-                addRenderableWidget(Button.builder(Component.literal(">"), b -> {
+                addRenderableWidget(SkinButton.builder(Component.literal(">"), b -> {
                     page = (page + 1) % pages;
                     rebuildWidgets();
                 }).bounds(12, height - 28, 24, 20).build());
@@ -47,7 +46,7 @@ public final class SkillsScreen extends DataScreen {
             if (skill != null && data.level() >= skill.unlockLevel()) {
                 for (int slot = 1; slot <= 9; slot++) {
                     final int target = slot;
-                    addRenderableWidget(Button.builder(Component.literal(String.valueOf(slot)), b -> {
+                    addRenderableWidget(SkinButton.builder(Component.literal(String.valueOf(slot)), b -> {
                         if (minecraft.player != null) {
                             minecraft.player.connection.sendCommand(
                                     "habilidad asignar " + target + " " + skill.id());

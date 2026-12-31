@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 
@@ -47,7 +46,7 @@ public final class RankScreen extends Screen {
                     panelTop + 24 + (i / 6) * (cell + 6), cell, i));
         }
         detailTop = panelTop + 24 + 2 * (cell + 6) + 4;
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
+        addRenderableWidget(SkinButton.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 26, 120, 20).build());
     }
 

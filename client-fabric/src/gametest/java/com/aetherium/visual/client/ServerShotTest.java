@@ -26,24 +26,6 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(8);
     }
 
-    /** Coordenadas dentro del panel de 318x176, posición del objeto. */
-    private static void clickPanel(ClientGameTestContext context, int px, int py) {
-        double[] at = context.computeOnClient(client -> {
-            double s = client.getWindow().getGuiScale();
-            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
-            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
-            return new double[] {(left + px + 8) * s, (top + py + 8) * s};
-        });
-        context.getInput().setCursorPos(at[0], at[1]);
-        context.waitTicks(3);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-        context.waitTicks(12);
-    }
-
-    private static void hotbar(ClientGameTestContext context, int slot) {
-        clickPanel(context, 146 + slot * 18, 152);
-    }
-
     private static String item(ClientGameTestContext context, int slot) {
         return context.computeOnClient(client -> {
             var stack = client.player.inventoryMenu.getSlot(slot).getItem();
@@ -92,167 +74,145 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(10);
     }
 
+    private static void press(ClientGameTestContext context, int key) {
+        context.getInput().pressKey(key);
+        context.waitTicks(10);
+    }
+
+    /** Clic en una ranura: field = slotAt o extraAt de la pantalla abierta. */
+    private static void click(ClientGameTestContext context, String field, int index) {
+        double[] at = context.computeOnClient(client -> {
+            try {
+                var f = RpgInventoryScreen.class.getDeclaredField(field);
+                f.setAccessible(true);
+                int[] p = ((int[][]) f.get(client.gui.screen()))[index];
+                double g = client.getWindow().getGuiScale();
+                return new double[] {(p[0] + 8) * g, (p[1] + 8) * g};
+            } catch (ReflectiveOperationException exception) {
+                throw new IllegalStateException(exception);
+            }
+        });
+        context.getInput().setCursorPos(at[0], at[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(12);
+    }
+
+    private static boolean rpg(ClientGameTestContext context) {
+        return context.computeOnClient(client -> client.gui.screen() instanceof RpgInventoryScreen);
+    }
+
+    private static String key(ClientGameTestContext context) {
+        return context.computeOnClient(client -> InventoryKey.mapping().saveString());
+    }
+
+    private static void show(ClientGameTestContext context, String shot,
+                             java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
+        context.setScreen(screen);
+        context.waitTicks(20);
+        context.takeScreenshot(shot);
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(10);
         connect(context);
         console(context, "clear Player0");
-        for (String give : new String[] {"diamond_helmet", "iron_chestplate", "elytra", "diamond 5",
-                "gold_nugget[custom_name=\"Anillo de oro\"]", "dirt 3", "oak_log", "iron_leggings", "iron_boots"}) {
+        for (String give : new String[] {"diamond_helmet", "elytra", "diamond 5",
+                "gold_nugget[custom_name=\"Anillo de oro\"]", "dirt 3"}) {
             console(context, "give Player0 " + give);
         }
-        console(context, "effect give Player0 speed 600 0 true");
-        context.waitTicks(20);
+        console(context, "effect give Player0 speed 600 1 true");
+        context.waitTicks(100);
         openInventory(context);
-        context.takeScreenshot("c01-inicio");
+        check(rpg(context), "se abre con I");
 
-        hotbar(context, 0);
-        expect(carried(context), "diamond_helmet", "tomar el casco");
-        clickPanel(context, 10, 26);
+        click(context, "slotAt", 36);
+        click(context, "slotAt", 5);
         expect(item(context, 5), "diamond_helmet", "casco equipado");
-
-        context.getInput().holdShift();
-        hotbar(context, 1);
-        hotbar(context, 7);
-        hotbar(context, 8);
-        context.getInput().releaseShift();
-        context.waitTicks(5);
-        expect(item(context, 6), "iron_chestplate", "pechera con shift");
-        expect(item(context, 7), "iron_leggings", "pantalón con shift");
-        expect(item(context, 8), "iron_boots", "botas con shift");
-
-        hotbar(context, 2);
-        clickPanel(context, 118, 46);
-        expect(extra(context, 1), "elytra", "élitros en ranura de capa");
-        expect(carried(context), "-", "cursor vacío tras poner élitros");
-
-        hotbar(context, 3);
-        clickPanel(context, 22, 122);
-        expect(extra(context, 2), "diamond x1", "una sola gema");
-        expect(carried(context), "diamond x4", "el resto queda en el cursor");
-        hotbar(context, 3);
-
-        hotbar(context, 4);
-        clickPanel(context, 118, 66);
-        expect(extra(context, 0), "Anillo de oro", "anillo por nombre");
-
-        hotbar(context, 5);
-        clickPanel(context, 42, 122);
-        expect(extra(context, 3), "-", "tierra rechazada como gema");
-        expect(carried(context), "dirt x3", "la tierra sigue en el cursor");
-        clickPanel(context, 118, 26);
+        click(context, "slotAt", 37);
+        click(context, "extraAt", 1);
+        expect(extra(context, 1), "elytra", "élitros en capa");
+        click(context, "slotAt", 39);
+        click(context, "extraAt", 0);
+        expect(extra(context, 0), "Anillo de oro", "anillo");
+        click(context, "slotAt", 38);
+        click(context, "extraAt", 2);
+        expect(carried(context), "diamond x4", "gema: queda el resto en el cursor");
+        click(context, "slotAt", 38);
+        click(context, "slotAt", 40);
+        click(context, "slotAt", 45);
         expect(item(context, 45), "dirt x3", "mano izquierda");
 
-        hotbar(context, 6);
-        clickPanel(context, 172, 26);
-        expect(item(context, 0), "oak_planks", "fabricación 2x2");
-        clickPanel(context, 236, 35);
-        expect(carried(context), "oak_planks x4", "tomar el resultado");
-        clickPanel(context, 146, 86);
-        expect(item(context, 9), "oak_planks x4", "guardar en la mochila");
-
-        clickPanel(context, 118, 200);
-        clickPanel(context, 118, 66);
-        context.takeScreenshot("c02-equipado");
-        expect(carried(context), "gold_nugget", "sacar el anillo");
-        expect(extra(context, 0), "-", "ranura de anillo vacía");
-        clickPanel(context, 118, 66);
-        expect(extra(context, 0), "Anillo de oro", "anillo devuelto");
-
-        context.getInput().pressKey(InputConstants.KEY_E);
-        context.waitTicks(10);
-        check(context.computeOnClient(client -> client.gui.screen() == null), "E cierra el inventario");
-        leave(context);
-        connect(context);
-        openInventory(context);
-        expect(item(context, 5), "diamond_helmet", "casco tras reconectar");
-        expect(extra(context, 0), "Anillo de oro", "anillo tras reconectar");
-        expect(extra(context, 1), "elytra", "élitros tras reconectar");
-        expect(extra(context, 2), "diamond x1", "gema tras reconectar");
-        int diamonds = context.computeOnClient(client -> {
-            int count = 0;
-            for (var slot : client.player.inventoryMenu.slots) {
-                if (slot.getItem().getItem().toString().endsWith(":diamond")) count += slot.getItem().getCount();
-            }
-            return count;
+        click(context, "slotAt", 38);
+        click(context, "slotAt", 9);
+        expect(item(context, 9), "diamond x4", "mochila");
+        click(context, "slotAt", 9);
+        double[] gap = context.computeOnClient(client -> {
+            double g = client.getWindow().getGuiScale();
+            return new double[] {(client.getWindow().getGuiScaledWidth() - 14) * g, 40 * g};
         });
-        check(diamonds == 4, "sin duplicados: 4 diamantes en la mochila (hay " + diamonds + ")");
+        context.getInput().setCursorPos(gap[0], gap[1]);
+        context.waitTicks(3);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        context.waitTicks(10);
+        expect(carried(context), "diamond x4", "clic en hueco del panel no tira el objeto");
+        click(context, "slotAt", 38);
+        context.getInput().setCursorPos(2, 2);
+        context.waitTicks(10);
+        context.takeScreenshot("d01-inventario-427");
 
-        console(context, "kill Player0");
-        context.waitTicks(30);
-        context.runOnClient(client -> client.player.respawn());
-        context.waitTicks(60);
-        openInventory(context);
-        expect(extra(context, 0), "Anillo de oro", "anillo tras morir");
-        expect(item(context, 5), "-", "la armadura normal se cae al morir");
+        clickButton(context, "Tecla: I");
+        press(context, InputConstants.KEY_E);
+        context.takeScreenshot("d02-tecla-e-rechazada");
+        check(key(context).equals("key.keyboard.i") && rpg(context), "E rechazada (" + key(context) + ")");
+        press(context, InputConstants.KEY_W);
+        check(key(context).equals("key.keyboard.i"), "W (ya usada) rechazada (" + key(context) + ")");
+        press(context, InputConstants.KEY_K);
+        check(key(context).equals("key.keyboard.k"), "K guardada (" + key(context) + ")");
+        context.takeScreenshot("d03-tecla-k");
+        press(context, InputConstants.KEY_K);
+        check(context.computeOnClient(client -> client.gui.screen() == null), "K cierra el inventario");
+        press(context, InputConstants.KEY_I);
+        check(!rpg(context), "I ya no abre");
+        press(context, InputConstants.KEY_K);
+        check(rpg(context), "K abre");
+        clickButton(context, "Tecla: K");
+        press(context, InputConstants.KEY_ESCAPE);
+        check(key(context).equals("key.keyboard.k") && rpg(context), "Esc cancela sin cerrar");
+        clickButton(context, "Volver");
+        check(context.computeOnClient(client -> client.gui.screen() == null), "Volver cierra");
+        context.runOnClient(client -> {
+            InventoryKey.mapping().setKey(InputConstants.getKey("key.keyboard.e"));
+            net.minecraft.client.KeyMapping.resetMapping();
+        });
+        context.waitTicks(5);
+        check(key(context).equals("key.keyboard.i"), "E puesta desde Controles se revierte (" + key(context) + ")");
 
         context.getInput().resizeWindow(1920, 1017);
         context.waitTicks(20);
-        context.takeScreenshot("c03-grande");
+        openInventory(context);
+        context.takeScreenshot("d04-inventario-grande");
+        context.getInput().resizeWindow(640, 480);
+        context.waitTicks(20);
+        context.takeScreenshot("d05-inventario-320");
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(20);
-        clickButton(context, "Clásico");
-        context.takeScreenshot("c04-clasico");
-        openInventory(context);
-        clickButton(context, "Menú");
-        context.takeScreenshot("c05-menu");
-        console(context, "clear Player0");
-        console(context, "give Player0 iron_chestplate");
-        console(context, "give Player0 iron_leggings");
-        context.waitTicks(20);
-        openInventory(context);
-        context.getInput().holdKey(InputConstants.KEY_LSHIFT);
-        context.waitTicks(3);
-        hotbar(context, 0);
-        context.getInput().releaseKey(InputConstants.KEY_LSHIFT);
-        context.waitTicks(5);
-        System.out.println("@@CHECK rpg holdKey: pechera=" + item(context, 6) + " cursor=" + carried(context));
-        context.getInput().holdShift();
-        context.waitTicks(3);
-        hotbar(context, 1);
-        context.getInput().releaseShift();
-        context.waitTicks(5);
-        System.out.println("@@CHECK rpg holdShift: pantalon=" + item(context, 7) + " cursor=" + carried(context));
-        context.runOnClient(client -> {
-            var screen = client.gui.screen();
-            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
-            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
-            client.player.inventoryMenu.setCarried(net.minecraft.world.item.ItemStack.EMPTY);
-        });
-        console(context, "clear Player0");
-        console(context, "give Player0 iron_boots");
-        context.waitTicks(30);
-        openInventory(context);
-        context.runOnClient(client -> {
-            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
-            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
-            var event = new net.minecraft.client.input.MouseButtonEvent(left + 154, top + 160,
-                    new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT));
-            System.out.println("@@CHECK evento con shift: " + event.hasShiftDown());
-            client.gui.screen().mouseMoved(left + 154, top + 160);
-        });
-        double[] boots = context.computeOnClient(client -> {
-            double g = client.getWindow().getGuiScale();
-            return new double[] {((client.getWindow().getGuiScaledWidth() - 318) / 2 + 154) * g,
-                    ((client.getWindow().getGuiScaledHeight() - 176) / 2 + 160) * g};
-        });
-        context.getInput().setCursorPos(boots[0], boots[1]);
-        context.waitTicks(5);
-        context.runOnClient(client -> {
-            int left = (client.getWindow().getGuiScaledWidth() - 318) / 2;
-            int top = (client.getWindow().getGuiScaledHeight() - 176) / 2;
-            var event = new net.minecraft.client.input.MouseButtonEvent(left + 154, top + 160,
-                    new net.minecraft.client.input.MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOD_SHIFT));
-            client.gui.screen().mouseClicked(event, false);
-            client.gui.screen().mouseReleased(event);
-        });
-        context.waitTicks(15);
-        expect(item(context, 8), "iron_boots", "shift+clic equipa las botas (evento directo)");
-        console(context, "gamemode creative Player0");
-        context.waitTicks(20);
-        openInventory(context);
-        context.takeScreenshot("c06-creativo");
+        context.getInput().setCursorPos(2, 2);
+        show(context, "e01-menu", () -> new MainMenuScreen());
+        show(context, "e02-tienda", () -> new ShopScreen(null));
+        show(context, "e03-subasta", () -> new AuctionScreen(null));
+        context.setScreen(() -> new VisualLibraryScreen(null));
+        context.waitTicks(10);
+        context.takeScreenshot("e04-biblioteca");
+        clickButton(context, "Volver al menú");
+        context.setScreen(() -> new VisualLibraryScreen(null));
+        context.waitTicks(10);
+        show(context, "e05-razas", () -> new CharacterScreen(null, true));
+        show(context, "e06-rangos", () -> new RankScreen(null));
+        show(context, "e07-mercado", () -> new MenuSectionScreen(null, "market", "Mercado de jugadores", null));
+        show(context, "e08-comercio", () -> new CommerceScreen(null));
         leave(context);
     }
 

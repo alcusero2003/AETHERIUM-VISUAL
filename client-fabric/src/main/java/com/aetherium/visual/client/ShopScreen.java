@@ -3,7 +3,6 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.GamePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -134,7 +133,7 @@ public final class ShopScreen extends DataScreen {
             int shopCount = Math.min(data.shops().size(), 6);
             for (int i = 0; i < shopCount; i++) {
                 GameData.Entry shop = data.shops().get(i);
-                Button tab = Button.builder(Component.literal(shop.name()), b -> sendShop(shop.id()))
+                SkinButton tab = SkinButton.builder(Component.literal(shop.name()), b -> sendShop(shop.id()))
                         .bounds(10 + i * 84, 25, 80, 18).build();
                 tab.active = !shop.id().equals(data.shop());
                 addRenderableWidget(tab);
@@ -154,7 +153,7 @@ public final class ShopScreen extends DataScreen {
                     width < 620 && i == 7 ? "Redst." :
                     width < 620 && i == 8 ? "Transp." :
                     width < 620 && i == 4 ? "Armad." : CATEGORY_LABELS[i];
-            Button tab = Button.builder(Component.literal(label), b -> chooseCategory(id))
+            SkinButton tab = SkinButton.builder(Component.literal(label), b -> chooseCategory(id))
                     .bounds(10 + col * (buttonWidth + gap), categoryTop() + row * 22,
                             buttonWidth, 18).build();
             tab.active = !category.equals(id);
@@ -170,7 +169,7 @@ public final class ShopScreen extends DataScreen {
                 GameData.MaterialGroup material = ordered.get(i);
                 int x = 10 + (i % groupCols) * (groupW + 8);
                 int y = top + (i / groupCols) * 58;
-                addRenderableWidget(Button.builder(Component.empty(), b -> chooseGroup(material.id()))
+                addRenderableWidget(SkinButton.builder(Component.empty(), b -> chooseGroup(material.id()))
                         .bounds(x, y, groupW, 50).build());
             }
         } else if (data != null) {
@@ -187,7 +186,7 @@ public final class ShopScreen extends DataScreen {
                 int quantity = Math.min(AMOUNTS[amount], Math.max(1, itemStack.getMaxStackSize()));
                 int buyX = x + CARD_W - 104;
                 int buyY = y + 36;
-                Button buy = Button.builder(Component.empty(), b -> {
+                SkinButton buy = SkinButton.builder(Component.empty(), b -> {
                                 Sounds.play("ui.buy");
                                 send(new GamePayloads.ShopBuy(data.shop() + "|" + item.material() + "|" + quantity));
                         })
@@ -210,7 +209,7 @@ public final class ShopScreen extends DataScreen {
         boolean hasPrevious = data != null && (localPage > 0 || data.page() > 0);
         boolean hasNext = data != null && (category.equals("TODO") && group.isBlank()
                 ? false : localPage + 1 < localPages(data) || data.page() + 1 < data.pages());
-        Button previous = Button.builder(Component.literal(compact ? "<" : "Anterior"), b -> {
+        SkinButton previous = SkinButton.builder(Component.literal(compact ? "<" : "Anterior"), b -> {
             GameData.Shop current = GameData.shop;
             if (current == null) return;
             if (localPage > 0) {
@@ -221,7 +220,7 @@ public final class ShopScreen extends DataScreen {
         previous.active = hasPrevious;
         addRenderableWidget(previous);
 
-        Button next = Button.builder(Component.literal(compact ? ">" : "Siguiente"), b -> {
+        SkinButton next = SkinButton.builder(Component.literal(compact ? ">" : "Siguiente"), b -> {
             GameData.Shop current = GameData.shop;
             if (current == null) return;
             if (localPage + 1 < localPages(current)) {
@@ -232,11 +231,11 @@ public final class ShopScreen extends DataScreen {
         next.active = hasNext;
         addRenderableWidget(next);
 
-        addRenderableWidget(Button.builder(Component.literal((compact ? "x" : "Cantidad: ") + AMOUNTS[amount]), b -> {
+        addRenderableWidget(SkinButton.builder(Component.literal((compact ? "x" : "Cantidad: ") + AMOUNTS[amount]), b -> {
             amount = (amount + 1) % AMOUNTS.length;
             rebuildWidgets();
         }).bounds(amountX, height - 28, amountW, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Reclamar"),
+        addRenderableWidget(SkinButton.builder(Component.literal("Reclamar"),
                 b -> {
                     Sounds.play("ui.buy");
                     send(new GamePayloads.ShopBuy("reclamar"));
