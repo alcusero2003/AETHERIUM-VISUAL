@@ -2,7 +2,7 @@ name: Build AETHERIUM-VISUAL 0.9.10 (Minecraft 26.4.1)
 
 on:
   push:
-    branches: [main, "work/**", "feature/**"]
+    branches: [main, "work/**", "feature/**", "integration/**"]
   pull_request:
     branches: [main, "work/**"]
   workflow_dispatch:
