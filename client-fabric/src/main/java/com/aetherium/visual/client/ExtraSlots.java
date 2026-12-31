@@ -7,7 +7,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.NbtSizeTracker;
+import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.world.item.ItemStack;
 
 import java.io.ByteArrayInputStream;
@@ -37,7 +37,7 @@ final class ExtraSlots {
     private static ItemStack read(Minecraft client, byte[] bytes) {
         if (bytes.length == 0 || client.player == null) return ItemStack.EMPTY;
         try {
-            var tag = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtSizeTracker.of(2_000_000L));
+            var tag = NbtIo.readCompressed(new ByteArrayInputStream(bytes), NbtAccounter.create(2_000_000L));
             var ops = client.player.registryAccess().createSerializationContext(NbtOps.INSTANCE);
             return ItemStack.CODEC.parse(ops, tag).result().orElse(ItemStack.EMPTY);
         } catch (Exception exception) {
