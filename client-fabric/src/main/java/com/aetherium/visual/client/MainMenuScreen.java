@@ -232,6 +232,8 @@ public final class MainMenuScreen extends Screen {
                 ClientPlayNetworking.send(new ActionPayload(entry.target()));
             }
             onClose();
+        } else if (id.equals("inventory")) {
+            RpgInventoryScreen.open(minecraft);
         } else if (id.equals("ranks") || entry.target().equals("player.ranks")) {
             minecraft.gui.setScreen(new RankScreen(this));
         } else if (id.equals("commerce")) {

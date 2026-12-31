@@ -23,6 +23,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium_visuals", "main"));
     public static final String MOD_ID = "aetherium_visuals";
     private static KeyMapping openMenuKey;
+    private static KeyMapping inventoryKey;
 
     private static void requestProfile() {
         if (ClientPlayNetworking.canSend(PlayerProfileRequestPayload.ID)) {
@@ -37,6 +38,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         CursorLayer.init();
         GameClient.init();
         AuctionClient.register();
+        ExtraSlots.register();
         HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), context -> FrameHud.render(context));
         PayloadTypeRegistry.clientboundPlay().register(ControlManifestPayload.ID, ControlManifestPayload.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AssetChunkPayload.ID, AssetChunkPayload.CODEC);
@@ -74,6 +76,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
             DynamicUiConfig.reset();
             RemoteAssets.clear();
             AuctionClient.clear();
+            ExtraSlots.clear();
         }));
 
         openMenuKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -82,6 +85,17 @@ public final class AetheriumVisualClient implements ClientModInitializer {
                 InputConstants.KEY_E,
                 AetheriumVisualClient.CATEGORY
         ));
+        inventoryKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.aetherium_visuals.inventory",
+                InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_I,
+                AetheriumVisualClient.CATEGORY
+        ));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (inventoryKey.consumeClick()) {
+                if (client.gui.screen() == null) RpgInventoryScreen.open(client);
+            }
+        });
         // Procesar antes de handleKeybinds de Minecraft: así la pantalla personalizada
         // se abre primero y la tecla E no alcanza a abrir el inventario vanilla.
         ClientTickEvents.START_CLIENT_TICK.register(client -> {

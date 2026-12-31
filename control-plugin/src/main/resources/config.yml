@@ -62,6 +62,19 @@ secciones:
     - { nombre: "Lobby", comando: "aw lobby" }
     - { nombre: "Spawn", comando: "aw spawn" }
 
+# Qué objetos entran en las ranuras extra del inventario RPG. Vale un material de la lista,
+# o un objeto cuyo nombre tenga una de las palabras (por ejemplo, renombrado en un yunque).
+ranuras:
+  anillo:
+    materiales: []
+    palabras: ["anillo", "ring"]
+  capa:
+    materiales: ["ELYTRA"]
+    palabras: ["capa", "alas", "cape", "wings"]
+  gema:
+    materiales: ["DIAMOND", "EMERALD", "AMETHYST_SHARD", "LAPIS_LAZULI", "QUARTZ"]
+    palabras: ["gema", "gem"]
+
 # Avisos automáticos en pantalla.
 avisos:
   rango: true
