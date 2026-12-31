@@ -1,5 +1,6 @@
 package com.aetherium.visual.client;
 
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.aetherium.visual.client.network.AuctionPayloads;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -31,6 +32,7 @@ public final class AuctionScreen extends DataScreen {
             mine = false;
             page = 0;
             AuctionData.snapshot = null;
+            stopWaiting();
             AuctionData.result = null;
             rebuildWidgets();
         }).bounds(10, 25, 112, 20).build());
@@ -39,6 +41,7 @@ public final class AuctionScreen extends DataScreen {
             mine = true;
             page = 0;
             AuctionData.snapshot = null;
+            stopWaiting();
             AuctionData.result = null;
             rebuildWidgets();
         }).bounds(128, 25, 92, 20).build());
@@ -122,6 +125,7 @@ public final class AuctionScreen extends DataScreen {
     private void changePage(int next) {
         page = Math.max(0, next);
         AuctionData.snapshot = null;
+        stopWaiting();
         rebuildWidgets();
     }
 
@@ -136,11 +140,14 @@ public final class AuctionScreen extends DataScreen {
 
         AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
         if (snapshot == null || snapshot.mine() != mine || snapshot.page() != page) {
-            context.text(font, "Cargando subastas...", 10, 84, 0xFFB9B4CA);
+            context.text(font, waitingText("Cargando subastas...",
+                    ClientPlayNetworking.canSend(AuctionPayloads.BrowseRequest.ID)), 10, 84, 0xFFB9B4CA);
         } else if (snapshot.auctions().isEmpty()) {
+            stopWaiting();
             context.text(font, mine ? "No tienes subastas activas." : "No hay subastas activas.",
                     10, 88, 0xFFB9B4CA);
         } else {
+            stopWaiting();
             for (int i = 0; i < Math.min(6, snapshot.auctions().size()); i++) {
                 AuctionPayloads.Auction auction = snapshot.auctions().get(i);
                 int y = 88 + i * 32;

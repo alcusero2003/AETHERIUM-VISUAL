@@ -10,6 +10,9 @@ abstract class DataScreen extends Screen {
     protected final Screen parent;
     private final String section;
 
+    private static final long WAIT_MILLIS = 6000;
+    private long waitingSince;
+
     DataScreen(Screen parent, String section, String title) {
         super(Component.literal(title));
         this.parent = parent;
@@ -21,11 +24,29 @@ abstract class DataScreen extends Screen {
         return null;
     }
 
+    /** Texto mientras faltan datos; pasado un rato avisa en vez de quedarse cargando para siempre. */
+    protected String waitingText(String loading, boolean serverListens) {
+        if (!serverListens) return "Este servidor no tiene esta función activada.";
+        long now = System.currentTimeMillis();
+        if (waitingSince == 0) waitingSince = now;
+        return now - waitingSince < WAIT_MILLIS ? loading : "El servidor no responde. Vuelve a abrir la pantalla.";
+    }
+
+    /** Llamar cuando hay datos o se pide algo nuevo. */
+    protected void stopWaiting() {
+        waitingSince = 0;
+    }
+
     void refresh() {
         rebuildWidgets();
     }
 
     /** "Volver" y, si el servidor configuró botones para la sección, "Más opciones". */
+    /** Borde izquierdo de los botones de addFooter(). */
+    protected int footerLeft() {
+        return width - (DynamicUiConfig.section(section).isEmpty() ? 110 : 200);
+    }
+
     protected void addFooter() {
         addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width - 110, height - 28, 96, 20).build());

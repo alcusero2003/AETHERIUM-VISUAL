@@ -91,8 +91,9 @@ public final class CommerceScreen extends DataScreen {
     private void openShop() {
         if (ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)) {
             ClientPlayNetworking.send(new GamePayloads.ShopRequest("aetherium:vanilla|0|TODO|"));
-            minecraft.gui.setScreen(new ShopScreen(this));
         }
+        // Se abre igual: la tienda explica si el servidor no la ofrece.
+        minecraft.gui.setScreen(new ShopScreen(this));
     }
 
     @Override

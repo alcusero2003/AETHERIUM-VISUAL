@@ -13,7 +13,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Convierte un GIF en una sola imagen PNG con sus cuadros en cuadrícula, que el cliente anima. */
 final class Gifs {
@@ -25,9 +27,27 @@ final class Gifs {
     /** delay: milisegundos que dura cada cuadro. */
     record Sheet(byte[] png, int frames, int columns, int delay) {}
 
+    private record Cached(long size, long modified, int maxBytes, Sheet sheet) {}
+
+    /** Conversiones hechas, para no repetirlas en cada recarga si el GIF no cambió. */
+    private static final Map<String, Cached> CACHE = new HashMap<>();
+
     private Gifs() {}
 
-    static Sheet convert(File file, int maxBytes) throws IOException {
+    static synchronized Sheet convert(File file, int maxBytes) throws IOException {
+        String key = file.getAbsolutePath();
+        long size = file.length();
+        long modified = file.lastModified();
+        Cached cached = CACHE.get(key);
+        if (cached != null && cached.size() == size && cached.modified() == modified && cached.maxBytes() == maxBytes) {
+            return cached.sheet();
+        }
+        Sheet sheet = read(file, maxBytes);
+        CACHE.put(key, new Cached(size, modified, maxBytes, sheet));
+        return sheet;
+    }
+
+    private static Sheet read(File file, int maxBytes) throws IOException {
         try (ImageInputStream input = ImageIO.createImageInputStream(file)) {
             var readers = ImageIO.getImageReadersByFormatName("gif");
             if (input == null || !readers.hasNext()) throw new IOException("no se puede leer el GIF");

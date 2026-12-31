@@ -93,9 +93,11 @@ public final class CharacterScreen extends DataScreen {
         int wrap = width - x - 14;
         GameData.Character character = GameData.character;
         if (character == null) {
-            paragraph(context, "Esperando datos del servidor...", x, 30, wrap, 0xFFAAA4C0);
+            paragraph(context, waitingText("Esperando datos del servidor...",
+                    ClientPlayNetworking.canSend(GamePayloads.CharacterRequest.ID)), x, 30, wrap, 0xFFAAA4C0);
             return;
         }
+        stopWaiting();
         String current = race ? character.raceName() : character.className();
         int y = paragraph(context, "Actual: " + current, x, 30, wrap, VisualAppearance.accent()) + 8;
         if (selected == null) {

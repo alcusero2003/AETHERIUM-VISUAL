@@ -197,40 +197,50 @@ public final class ShopScreen extends DataScreen {
             }
         }
 
+        // En ventanas angostas la fila de abajo se compacta para no quedar tapada por "Volver".
+        boolean compact = footerLeft() < 360;
+        int previousW = compact ? 24 : 76;
+        int nextW = compact ? 24 : 82;
+        int amountW = compact ? 44 : 92;
+        int claimW = compact ? 60 : 70;
+        int nextX = 10 + previousW + 4;
+        int amountX = nextX + nextW + 4;
+        int claimX = amountX + amountW + 4;
+
         boolean hasPrevious = data != null && (localPage > 0 || data.page() > 0);
         boolean hasNext = data != null && (category.equals("TODO") && group.isBlank()
                 ? false : localPage + 1 < localPages(data) || data.page() + 1 < data.pages());
-        Button previous = Button.builder(Component.literal("Anterior"), b -> {
+        Button previous = Button.builder(Component.literal(compact ? "<" : "Anterior"), b -> {
             GameData.Shop current = GameData.shop;
             if (current == null) return;
             if (localPage > 0) {
                 localPage--;
                 rebuildWidgets();
             } else if (current.page() > 0) sendPage(current.page() - 1, localPageSpan() - 1);
-        }).bounds(10, height - 28, 76, 20).build();
+        }).bounds(10, height - 28, previousW, 20).build();
         previous.active = hasPrevious;
         addRenderableWidget(previous);
 
-        Button next = Button.builder(Component.literal("Siguiente"), b -> {
+        Button next = Button.builder(Component.literal(compact ? ">" : "Siguiente"), b -> {
             GameData.Shop current = GameData.shop;
             if (current == null) return;
             if (localPage + 1 < localPages(current)) {
                 localPage++;
                 rebuildWidgets();
             } else if (current.page() + 1 < current.pages()) sendPage(current.page() + 1, 0);
-        }).bounds(92, height - 28, 82, 20).build();
+        }).bounds(nextX, height - 28, nextW, 20).build();
         next.active = hasNext;
         addRenderableWidget(next);
 
-        addRenderableWidget(Button.builder(Component.literal("Cantidad: " + AMOUNTS[amount]), b -> {
+        addRenderableWidget(Button.builder(Component.literal((compact ? "x" : "Cantidad: ") + AMOUNTS[amount]), b -> {
             amount = (amount + 1) % AMOUNTS.length;
             rebuildWidgets();
-        }).bounds(180, height - 28, 92, 20).build());
+        }).bounds(amountX, height - 28, amountW, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Reclamar"),
                 b -> {
                     Sounds.play("ui.buy");
                     send(new GamePayloads.ShopBuy("reclamar"));
-                }).bounds(278, height - 28, 70, 20).build());
+                }).bounds(claimX, height - 28, claimW, 20).build());
         addFooter();
     }
 
@@ -252,9 +262,11 @@ public final class ShopScreen extends DataScreen {
                 width / 2, width < 800 ? height - 40 : height - 22, 0xFFE7C978);
 
         if (data == null) {
-            context.text(font, "Cargando tienda...", 10, contentTop() + 8, 0xFFAAA4C0);
+            context.text(font, waitingText("Cargando tienda...",
+                    ClientPlayNetworking.canSend(GamePayloads.ShopRequest.ID)), 10, contentTop() + 8, 0xFFAAA4C0);
             return;
         }
+        stopWaiting();
         if (!data.message().isBlank()) {
             context.text(font, data.message(), 10, contentTop() + 8, 0xFFFFB070);
         }

@@ -172,16 +172,25 @@ public final class MainMenuScreen extends Screen {
         gridRight = width - 14;
         gridBottom = height - GRID_BOTTOM_GAP;
 
-        int tabWidth = (gridRight - gridLeft - GAP * (TABS.length - 1)) / TABS.length;
+        // Cada pestaña ocupa según su texto, así "Personaje" no queda cortada.
+        int tabGap = 3;
+        int textTotal = 0;
+        for (String name : TABS) textTotal += font.width(name);
+        int room = gridRight - gridLeft - tabGap * (TABS.length - 1);
+        int padding = (room - textTotal) / TABS.length;
+        int tabX = gridLeft;
         for (int i = 0; i < TABS.length; i++) {
             final int index = i;
+            int tabWidth = padding >= 0 ? font.width(TABS[i]) + padding : room / TABS.length;
+            if (i == TABS.length - 1) tabWidth = gridRight - tabX;
             Button button = Button.builder(Component.literal(TABS[i]), b -> {
                 tab = index;
                 scrollOffset = 0;
                 rebuildWidgets();
-            }).bounds(gridLeft + i * (tabWidth + GAP), 34, tabWidth, 18).build();
+            }).bounds(tabX, 34, tabWidth, 18).build();
             button.active = i != tab;
             addRenderableWidget(button);
+            tabX += tabWidth + tabGap;
         }
 
         List<Entry> visible = entries().stream()
