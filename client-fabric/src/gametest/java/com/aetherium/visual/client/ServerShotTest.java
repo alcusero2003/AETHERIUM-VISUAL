@@ -224,7 +224,11 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.takeScreenshot("p03-pausa-320");
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(20);
-        leave(context);
+        clickButton(context, "Desconectarse");
+        context.waitTicks(60);
+        current(context, "tras Desconectarse");
+        context.setScreen(TitleScreen::new);
+        context.waitTicks(10);
     }
 
     private static void clickButton(ClientGameTestContext context, String label) {
