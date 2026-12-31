@@ -114,7 +114,7 @@ public final class PlayerMarketScreen extends DataScreen {
         addRenderableWidget(next);
         int pending = EconomyClient.players == null ? 0 : EconomyClient.players.pending();
         SkinButton claim = SkinButton.builder(Component.literal("Reclamar (" + pending + ")"), b -> act("reclamar"))
-                .bounds(66, height - 28, 90, 20).build();
+                .bounds(180, 24, 90, 18).build();
         claim.active = pending > 0;
         addRenderableWidget(claim);
         addFooter();
@@ -132,6 +132,17 @@ public final class PlayerMarketScreen extends DataScreen {
         if (id == null) return ItemStack.EMPTY;
         var item = BuiltInRegistries.ITEM.getValue(id);
         return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        EconomyClient.Players data = data();
+        if (data == null) return;
+        for (int i = 0; i < data.listings().size(); i++) {
+            int y = 76 + i * ROW;
+            context.fill(8, y, width - 8, y + ROW - 2, 0xAA101426);
+        }
     }
 
     @Override
@@ -157,7 +168,6 @@ public final class PlayerMarketScreen extends DataScreen {
             for (int i = 0; i < data.listings().size(); i++) {
                 EconomyClient.Listing listing = data.listings().get(i);
                 int y = 76 + i * ROW;
-                context.fill(8, y, width - 8, y + ROW - 2, 0xAA101426);
                 ItemStack icon = icon(listing.label());
                 if (!icon.isEmpty()) context.item(icon, 12, y + 4);
                 String name = (icon.isEmpty() ? listing.label() : icon.getHoverName().getString())

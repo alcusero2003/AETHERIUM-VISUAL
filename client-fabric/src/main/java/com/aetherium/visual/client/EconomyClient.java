@@ -28,7 +28,8 @@ final class EconomyClient {
     private static String notice = "";
     private static boolean noticeOk = true;
     private static long noticeAt;
-    private static long askedFromMenuAt;
+    private static boolean awaitingMenu;
+    private static long lastBatchAt;
 
     private EconomyClient() {}
 
@@ -71,9 +72,11 @@ final class EconomyClient {
         for (EconomyPayloads.Offer offer : batch.offers()) catalog.put(offer.material(), offer);
         catalogVersion++;
         // "/tienda" escrito a mano abre la interfaz; si la pidió el menú, ya está abierta (o se cerró a propósito).
-        boolean typed = System.currentTimeMillis() - askedFromMenuAt > 8000;
+        long now = System.currentTimeMillis();
+        boolean typed = !awaitingMenu && now - lastBatchAt > 5000;
+        awaitingMenu = false;
+        lastBatchAt = now;
         if (typed && (client.gui.screen() == null || client.gui.screen() instanceof ChatScreen)) {
-            askedFromMenuAt = System.currentTimeMillis();
             requestBalance();
             client.gui.setScreen(new CatalogScreen(null));
         }
@@ -86,7 +89,7 @@ final class EconomyClient {
 
     /** Pide el catálogo con el mismo comando que usaría el jugador. */
     static void requestCatalog() {
-        askedFromMenuAt = System.currentTimeMillis();
+        awaitingMenu = true;
         command("tienda");
         requestBalance();
     }
@@ -126,7 +129,8 @@ final class EconomyClient {
         balance = -1;
         players = null;
         noticeAt = 0;
-        askedFromMenuAt = 0;
+        awaitingMenu = false;
+        lastBatchAt = 0;
     }
 
     private static Players parse(String json) {
