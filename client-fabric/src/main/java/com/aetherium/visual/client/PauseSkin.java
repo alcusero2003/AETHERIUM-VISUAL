@@ -29,9 +29,9 @@ final class PauseSkin {
                     skinned.add(widget);
                 }
             }
-            ScreenEvents.afterExtract(screen).register((current, context, mouseX, mouseY, delta) -> {
+            ScreenEvents.afterExtract(screen).register((current, context) -> {
                 for (AbstractWidget widget : skinned) {
-                    if (widget.visible) SkinButton.draw(context, widget, back(widget));
+                    if (widget.isVisible()) SkinButton.draw(context, widget, back(widget));
                 }
             });
         });
