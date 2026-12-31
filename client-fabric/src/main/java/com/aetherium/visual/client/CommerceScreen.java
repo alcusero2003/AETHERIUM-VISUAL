@@ -23,7 +23,7 @@ public final class CommerceScreen extends DataScreen {
     private static final String[] HELP = {
             "Tienda: elige una categoría y un material. Selecciona una cantidad (1, 8, 16 o 64) y pulsa Comprar. Usa Reclamar para recibir entregas pendientes.",
             "Subastas: sostén el objeto en la mano, indica el precio inicial y una duración de 1 a 168 horas, y publícalo. Para comprar, puja al menos el mínimo. Reclama los objetos pendientes.",
-            "Mercado de jugadores: Próximamente. Aquí aparecerán las ofertas publicadas por otros aventureros."
+            "Mercado de jugadores: consulta los puestos de otros aventureros. Para vender, crea tu mercado con /tienda crear y publica artículos con /tienda publicar."
     };
 
     private int hovered = -1;
