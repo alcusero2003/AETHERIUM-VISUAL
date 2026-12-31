@@ -16,16 +16,4 @@ jobs:
           find ~/.gradle client-fabric/.gradle .gradle -name '*minecraft*.jar' 2>/dev/null | head -20
           CP=$(find ~/.gradle client-fabric/.gradle .gradle -name '*.jar' 2>/dev/null | grep -i minecraft | tr '\n' ':')
           echo "@@API"
-          for c in client.gui.components.inventory.SlotWidget client.gui.components.inventory.SlotGroup; do javap -p -cp "$CP" net.minecraft.$c; done
-          J=net.minecraft.client.gui.screens.inventory
-          dis() { javap -p -c -cp "$CP" $1 | awk -v m="$2" '$0 ~ m && /\(/ && /;$/ && !/invoke|Method|Field/ {p=1} p{print} p && /^$/ {p=0}' | sed 's/^ *[0-9]*: //'; }
-          dis $J.AbstractContainerScreen ' updateSlotWidgets\('
-          dis $J.AbstractContainerScreen ' setSlotWidgets\('
-          dis $J.AbstractContainerScreen ' updateScreenPositions\('
-          dis $J.AbstractContainerScreen ' extractSlots\('
-          dis $J.AbstractContainerScreen ' extractContents\('
-          dis $J.AbstractContainerScreen ' init\('
-          dis net.minecraft.client.gui.components.inventory.SlotWidget 'SlotWidget\(|extract'
-          javap -p -cp "$CP" $J.InventoryScreen | grep extractEntity
-          javap -cp "$CP" $J.InventoryScreen | grep -i entity
-          javap -cp "$CP" net.minecraft.client.gui.GuiGraphicsExtractor | grep -i 'entity\|blitSprite\|void item\|itemDecorations'
+          python3 .github/workflows/dis.py "$CP"
