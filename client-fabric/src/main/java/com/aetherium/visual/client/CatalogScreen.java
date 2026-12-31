@@ -246,7 +246,7 @@ public final class CatalogScreen extends DataScreen {
         if (GameData.shop != null && GameData.shop.shops().size() > 1) {
             addRenderableWidget(SkinButton.builder(Component.literal("Otras tiendas"),
                     b -> minecraft.gui.setScreen(new ShopScreen(this)))
-                    .bounds(110, height - 28, 86, 20).build());
+                    .bounds(10, 3, 86, 16).build());
         }
         addFooter();
     }
@@ -284,6 +284,20 @@ public final class CatalogScreen extends DataScreen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        int w = cardWidth();
+        int start = page * perPage();
+        for (int i = start; i < Math.min(visible.size(), start + perPage()); i++) {
+            int n = i - start;
+            int x = 8 + (n % columns()) * (w + 4);
+            int y = gridTop() + (n / columns()) * (CARD_H + 3);
+            context.fill(x, y, x + w, y + CARD_H, 0xDD2A1538);
+            context.outline(x, y, w, CARD_H, 0xFF6D3B8F);
+        }
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
         super.extractRenderState(context);
         if (EconomyClient.balance >= 0) {
@@ -291,11 +305,14 @@ public final class CatalogScreen extends DataScreen {
             context.text(font, text, width - font.width(text) - 10, 10, 0xFFF4C14B);
         }
         if (EconomyClient.catalog.isEmpty()) {
-            context.text(font, waitingText("Cargando catálogo...", EconomyClient.hasCatalog()),
-                    10, gridTop() + 6, 0xFFAAA4C0);
+            // La primera vez tras instalarlo, Economy tarda en crear el catálogo: no se da por perdido.
+            context.text(font, EconomyClient.hasCatalog() ? "Cargando catálogo..."
+                    : "Este servidor no tiene esta función activada.", 10, gridTop() + 6, 0xFFAAA4C0);
+            if (EconomyClient.hasCatalog()) {
+                context.text(font, "La primera vez puede tardar un poco.", 10, gridTop() + 18, 0xFFAAA4C0);
+            }
             return;
         }
-        stopWaiting();
         if (visible.isEmpty()) {
             context.text(font, "No hay artículos con ese filtro.", 10, gridTop() + 6, 0xFFFFB070);
         }
@@ -306,8 +323,6 @@ public final class CatalogScreen extends DataScreen {
             int n = i - start;
             int x = 8 + (n % columns()) * (w + 4);
             int y = gridTop() + (n / columns()) * (CARD_H + 3);
-            context.fill(x, y, x + w, y + CARD_H, 0xDD2A1538);
-            context.outline(x, y, w, CARD_H, 0xFF6D3B8F);
             context.item(entry.stack(), x + 4, y + 4);
             context.text(font, font.plainSubstrByWidth(entry.name(), w - 28), x + 24, y + 5, 0xFFF4ECFF);
             context.text(font, font.plainSubstrByWidth(entry.offer().price() + " AC", w - 100),

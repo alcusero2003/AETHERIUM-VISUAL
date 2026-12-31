@@ -30,7 +30,7 @@ public final class AuctionScreen extends DataScreen {
 
     /** Filas que caben sin tapar los reclamos ni los botones de abajo. */
     private int rows() {
-        int reserved = AuctionData.claimables.isEmpty() ? 44 : 94;
+        int reserved = AuctionData.claimables.isEmpty() ? 44 : 108;
         return Math.max(1, (height - TOP - reserved) / 32);
     }
 
@@ -109,7 +109,7 @@ public final class AuctionScreen extends DataScreen {
             AuctionPayloads.Claimable claimable = claimables.get(i);
             addRenderableWidget(SkinButton.builder(Component.literal("Reclamar #" + claimable.id()),
                             button -> AuctionClient.claim(claimable.id()))
-                    .bounds(10 + i * 116, height - 68, 108, 18).build());
+                    .bounds(10 + i * 116, height - 80, 108, 18).build());
         }
 
         if (page > 0) {
@@ -156,6 +156,17 @@ public final class AuctionScreen extends DataScreen {
     }
 
     @Override
+    public void extractBackground(GuiGraphicsExtractor context) {
+        super.extractBackground(context);
+        AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
+        if (snapshot == null || snapshot.mine() != mine || snapshot.page() != page) return;
+        for (int i = 0; i < Math.min(rows(), snapshot.auctions().size() - scroll); i++) {
+            int y = TOP + i * 32;
+            context.fill(8, y, width - 8, y + 28, 0x99101426);
+        }
+    }
+
+    @Override
     public void extractRenderState(GuiGraphicsExtractor context) {
         int mouseX = context.mouseX();
         int mouseY = context.mouseY();
@@ -181,7 +192,6 @@ public final class AuctionScreen extends DataScreen {
             for (int i = 0; i < Math.min(rows(), snapshot.auctions().size() - scroll); i++) {
                 AuctionPayloads.Auction auction = snapshot.auctions().get(scroll + i);
                 int y = TOP + i * 32;
-                context.fill(8, y, width - 8, y + 28, 0x77101426);
                 String label = auction.label() + " x" + auction.quantity() + "  ·  #" + auction.id();
                 context.text(font, font.plainSubstrByWidth(label, width - 132),
                         14, y + 3, 0xFFF0ECFA);
@@ -193,11 +203,11 @@ public final class AuctionScreen extends DataScreen {
         }
 
         if (!AuctionData.claimables.isEmpty()) {
-            context.text(font, "Objetos pendientes de reclamar:", 10, height - 82, 0xFFE7C978);
+            context.text(font, "Objetos pendientes de reclamar:", 10, height - 94, 0xFFE7C978);
             for (int i = 0; i < Math.min(2, AuctionData.claimables.size()); i++) {
                 AuctionPayloads.Claimable item = AuctionData.claimables.get(i);
                 context.text(font, item.label() + " x" + item.quantity(),
-                        10 + i * 116, height - 48, 0xFFF0ECFA);
+                        10 + i * 116, height - 58, 0xFFF0ECFA);
             }
         }
 
