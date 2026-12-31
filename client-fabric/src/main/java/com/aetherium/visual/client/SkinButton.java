@@ -14,7 +14,7 @@ import java.util.function.Consumer;
 
 /**
  * Botón de AETHERIUM con el marco del "Volver" del inicio de sesión. Reemplaza a los botones grises
- * en las pantallas del mod y en el menú de pausa (ver PauseSkin).
+ * en las pantallas del mod y en los menús de Esc (ver PauseSkin).
  */
 final class SkinButton extends AbstractButton {
     private static final Identifier PLATE = texture("plate");
@@ -90,12 +90,7 @@ final class SkinButton extends AbstractButton {
         int height = button.getHeight();
         boolean active = button.active;
         boolean hover = active && (button.isHovered() || button.isFocused());
-        Identifier plate = !active ? OFF : hover ? HOVER : PLATE;
-        // En botones angostos los extremos se achican para que el texto se lea.
-        int cap = Math.min(Math.max(4, width / 6), Math.max(1, Math.round(CAP * height / (float) TEX_H)));
-        slice(context, plate, x, y, cap, height, 0, CAP);
-        if (width > cap * 2) slice(context, plate, x + cap, y, width - cap * 2, height, CAP, TEX_W - CAP * 2);
-        slice(context, plate, x + width - cap, y, cap, height, TEX_W - CAP, CAP);
+        int cap = plate(context, x, y, width, height, active, hover);
 
         var font = Minecraft.getInstance().font;
         String text = button.getMessage().getString();
@@ -117,6 +112,21 @@ final class SkinButton extends AbstractButton {
         pose.scale(scale, scale);
         context.text(font, button.getMessage(), 0, 0, !active ? 0xFF9A94AC : hover ? 0xFFFFE7B0 : 0xFFFFFFFF);
         pose.popMatrix();
+    }
+
+    /** Solo el marco. Devuelve el ancho de los extremos. */
+    static int plate(GuiGraphicsExtractor context, int x, int y, int width, int height, boolean active, boolean hover) {
+        Identifier plate = !active ? OFF : hover ? HOVER : PLATE;
+        // En botones angostos los extremos se achican para que el texto se lea.
+        int cap = Math.min(Math.max(4, width / 6), Math.max(1, Math.round(CAP * height / (float) TEX_H)));
+        slice(context, plate, x, y, cap, height, 0, CAP);
+        if (width > cap * 2) slice(context, plate, x + cap, y, width - cap * 2, height, CAP, TEX_W - CAP * 2);
+        slice(context, plate, x + width - cap, y, cap, height, TEX_W - CAP, CAP);
+        return cap;
+    }
+
+    static void arrow(GuiGraphicsExtractor context, int x, int y) {
+        context.blit(GuiPipeline.TEXTURED, ARROW, x, y, 0.0F, 0.0F, 10, 8, 36, 30, 36, 30);
     }
 
     @Override

@@ -5,6 +5,7 @@
   "name": "AETHERIUM Visual",
   "description": "Interfaz, HUD, comercio, temas y biblioteca visual de AETHERIUM para Minecraft 26.4.1.",
   "environment": "client",
+  "mixins": ["aetherium_visuals.mixins.json"],
   "entrypoints": {
     "client": ["com.aetherium.visual.client.AetheriumVisualClient"]
   },
