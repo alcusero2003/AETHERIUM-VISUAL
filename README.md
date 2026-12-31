@@ -1,8 +1,8 @@
-# AETHERIUM VISUAL 0.9.11
+# AETHERIUM VISUAL 0.9.10
 
 Target: Minecraft Java 26.4.1 / Fabric client / Paper 26.4.1 / Java 25.
 
-- `client-fabric/`: mod cliente Fabric 0.9.11.
+- `client-fabric/`: mod cliente Fabric 0.9.10.
 - `paper-plugin/`: plugin Paper AETHERIUM-Visual 0.3.0.
 - `control-plugin/`: plugin Paper AETHERIUM-Control 0.9.2.
 - Economy target: AETHERIUM-ECONOMY-AC 0.16.1.
