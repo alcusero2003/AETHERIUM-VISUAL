@@ -4,7 +4,6 @@ import com.aetherium.visual.client.network.ActionPayload;
 import com.aetherium.visual.client.network.PlayerProfilePayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 
 import net.minecraft.network.chat.Component;
@@ -36,7 +35,7 @@ public final class MenuSectionScreen extends Screen {
         int top = (height - PANEL_HEIGHT) / 2;
         for (int i = 0; i < Math.min(buttons.size(), 6); i++) {
             DynamicUiConfig.SectionButton button = buttons.get(i);
-            addRenderableWidget(Button.builder(Component.literal(button.name()), b -> {
+            addRenderableWidget(SkinButton.builder(Component.literal(button.name()), b -> {
                 if (ClientPlayNetworking.canSend(ActionPayload.ID)) {
                     ClientPlayNetworking.send(new ActionPayload(button.action()));
                 }
@@ -44,7 +43,7 @@ public final class MenuSectionScreen extends Screen {
                 minecraft.gui.setScreen(null);
             }).bounds(width / 2 - 154 + (i % 2) * 158, top + 122 + (i / 2) * 24, 150, 20).build());
         }
-        addRenderableWidget(Button.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
+        addRenderableWidget(SkinButton.builder(Component.literal("Volver"), b -> minecraft.gui.setScreen(parent))
                 .bounds(width / 2 - 48, top + PANEL_HEIGHT - 26, 96, 20).build());
     }
 

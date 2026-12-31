@@ -3,7 +3,6 @@ package com.aetherium.visual.client;
 import com.aetherium.visual.client.network.GamePayloads;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -51,16 +50,16 @@ public final class CharacterScreen extends DataScreen {
         page = Math.min(page, pages - 1);
         for (int i = page * perPage; i < Math.min(options.size(), (page + 1) * perPage); i++) {
             GameData.Option option = options.get(i);
-            addRenderableWidget(Button.builder(Component.literal(option.name()), b -> {
+            addRenderableWidget(SkinButton.builder(Component.literal(option.name()), b -> {
                 selected = option;
                 confirming = false;
                 rebuildWidgets();
             }).bounds(12, 46 + (i - page * perPage) * 20, listWidth, 18).build());
         }
-        Button previous = Button.builder(Component.literal("<"), b -> { page--; rebuildWidgets(); })
+        SkinButton previous = SkinButton.builder(Component.literal("<"), b -> { page--; rebuildWidgets(); })
                 .bounds(12, height - 28, 24, 20).build();
         previous.active = page > 0;
-        Button next = Button.builder(Component.literal(">"), b -> { page++; rebuildWidgets(); })
+        SkinButton next = SkinButton.builder(Component.literal(">"), b -> { page++; rebuildWidgets(); })
                 .bounds(40, height - 28, 24, 20).build();
         next.active = page < pages - 1;
         addRenderableWidget(previous);
@@ -69,7 +68,7 @@ public final class CharacterScreen extends DataScreen {
         GameData.Character character = GameData.character;
         if (selected != null && character != null && character.canSelect()
                 && !selected.id().equals(race ? character.raceId() : character.classId())) {
-            addRenderableWidget(Button.builder(Component.literal(confirming ? "Confirmar" : "Elegir"), b -> {
+            addRenderableWidget(SkinButton.builder(Component.literal(confirming ? "Confirmar" : "Elegir"), b -> {
                 if (!confirming) {
                     confirming = true;
                 } else if (ClientPlayNetworking.canSend(GamePayloads.CharacterSelect.ID)) {

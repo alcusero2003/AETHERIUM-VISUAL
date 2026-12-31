@@ -7,7 +7,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
@@ -183,7 +182,7 @@ public final class MainMenuScreen extends Screen {
             final int index = i;
             int tabWidth = padding >= 0 ? font.width(TABS[i]) + padding : room / TABS.length;
             if (i == TABS.length - 1) tabWidth = gridRight - tabX;
-            Button button = Button.builder(Component.literal(TABS[i]), b -> {
+            SkinButton button = SkinButton.builder(Component.literal(TABS[i]), b -> {
                 tab = index;
                 scrollOffset = 0;
                 rebuildWidgets();
@@ -209,7 +208,7 @@ public final class MainMenuScreen extends Screen {
         }
         updateCardPositions();
 
-        addRenderableWidget(Button.builder(Component.literal("Cerrar"), b -> onClose())
+        addRenderableWidget(SkinButton.builder(Component.literal("Cerrar"), b -> onClose())
                 .bounds(width - 108, height - 27, 94, 20).build());
     }
 
@@ -284,7 +283,7 @@ public final class MainMenuScreen extends Screen {
         for (MenuCard card : cards) card.extractRenderState(context);
         context.disableScissor();
         for (var child : children()) {
-            if (child instanceof Button button) button.extractRenderState(context);
+            if (child instanceof SkinButton button) button.extractRenderState(context);
         }
 
         drawProfile(context);

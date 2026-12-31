@@ -4,7 +4,6 @@ import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.InputWithModifiers;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.GuiPipeline;
@@ -68,20 +67,20 @@ public final class VisualLibraryScreen extends Screen {
         else addOptionList();
         if (maxScrollRow > 0) {
             int x = panelLeft + panelWidth - 24;
-            addRenderableWidget(Button.builder(Component.literal("▲"), b -> scrollBy(-1))
+            addRenderableWidget(SkinButton.builder(Component.literal("▲"), b -> scrollBy(-1))
                     .bounds(x, viewportTop, 14, 14).build());
-            addRenderableWidget(Button.builder(Component.literal("▼"), b -> scrollBy(1))
+            addRenderableWidget(SkinButton.builder(Component.literal("▼"), b -> scrollBy(1))
                     .bounds(x, viewportBottom - 14, 14, 14).build());
         }
 
         if (!Season.name().isEmpty()) {
-            addRenderableWidget(Button.builder(Component.literal("Temporada: " + (Season.enabled() ? "sí" : "no")), b -> {
+            addRenderableWidget(SkinButton.builder(Component.literal("Temporada: " + (Season.enabled() ? "sí" : "no")), b -> {
                 Season.toggle();
                 rebuildWidgets();
             }).bounds(panelLeft + 8, panelTop + 3, 96, 16).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
+        addRenderableWidget(SkinButton.builder(Component.literal("Volver al menú"), b -> minecraft.gui.setScreen(parent))
                 .bounds(panelLeft + panelWidth - 132, panelTop + panelHeight - 28, 120, 20).build());
     }
 
@@ -97,9 +96,9 @@ public final class VisualLibraryScreen extends Screen {
             addRenderableWidget(new TabChoice(left + i * (TAB_WIDTH + 4), panelTop + 21, tabScroll + i));
         }
         if (scrolls) {
-            addRenderableWidget(Button.builder(Component.literal("◀"), b -> scrollTabs(-1))
+            addRenderableWidget(SkinButton.builder(Component.literal("◀"), b -> scrollTabs(-1))
                     .bounds(left - 18, panelTop + 37, 14, 18).build());
-            addRenderableWidget(Button.builder(Component.literal("▶"), b -> scrollTabs(1))
+            addRenderableWidget(SkinButton.builder(Component.literal("▶"), b -> scrollTabs(1))
                     .bounds(left + tabsVisible * (TAB_WIDTH + 4), panelTop + 37, 14, 18).build());
         }
     }
@@ -141,19 +140,19 @@ public final class VisualLibraryScreen extends Screen {
 
         int third = (panelWidth - 24 - 2 * GAP) / 3;
         int y = viewportBottom + 3;
-        addRenderableWidget(Button.builder(Component.literal("Estela: " + Trail.name(Season.trail(VisualAppearance.trail))), b -> {
+        addRenderableWidget(SkinButton.builder(Component.literal("Estela: " + Trail.name(Season.trail(VisualAppearance.trail))), b -> {
             int next = Season.trail(VisualAppearance.trail) + 1;
             VisualAppearance.trail = next >= Trail.count() ? -1 : next;
             Season.chosen(Season.TRAIL);
             VisualSettings.save();
             rebuildWidgets();
         }).bounds(panelLeft + 12, y, third, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Tamaño: " + CursorLayer.sizeName()), b -> {
+        addRenderableWidget(SkinButton.builder(Component.literal("Tamaño: " + CursorLayer.sizeName()), b -> {
             VisualAppearance.cursorSize = (VisualAppearance.cursorSize + 1) % CursorLayer.sizeCount();
             VisualSettings.save();
             rebuildWidgets();
         }).bounds(panelLeft + 12 + third + GAP, y, third, 18).build());
-        addRenderableWidget(Button.builder(Component.literal("Sonidos: " + Sounds.levelName()), b -> {
+        addRenderableWidget(SkinButton.builder(Component.literal("Sonidos: " + Sounds.levelName()), b -> {
             VisualAppearance.sounds = (VisualAppearance.sounds + 1) % Sounds.count();
             VisualSettings.save();
             Sounds.play("ui.buy");

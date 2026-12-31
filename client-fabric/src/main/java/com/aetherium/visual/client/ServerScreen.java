@@ -4,7 +4,6 @@ import com.aetherium.visual.client.network.ActionPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.InputWithModifiers;
@@ -37,7 +36,7 @@ final class ServerScreen extends Screen {
                 if (element.type().equals("boton")) addRenderableWidget(new ActionButton(element));
             }
         }
-        addRenderableWidget(Button.builder(Component.literal(parent == null ? "Cerrar" : "Volver"),
+        addRenderableWidget(SkinButton.builder(Component.literal(parent == null ? "Cerrar" : "Volver"),
                 b -> minecraft.gui.setScreen(parent)).bounds(width - 108, height - 28, 96, 20).build());
     }
 

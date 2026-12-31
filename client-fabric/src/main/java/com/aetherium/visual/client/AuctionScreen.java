@@ -4,7 +4,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import com.aetherium.visual.client.network.AuctionPayloads;
 import java.util.List;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -28,7 +27,7 @@ public final class AuctionScreen extends DataScreen {
 
     @Override
     protected void init() {
-        addRenderableWidget(Button.builder(Component.literal("Subastas activas"), button -> {
+        addRenderableWidget(SkinButton.builder(Component.literal("Subastas activas"), button -> {
             mine = false;
             page = 0;
             AuctionData.snapshot = null;
@@ -37,7 +36,7 @@ public final class AuctionScreen extends DataScreen {
             rebuildWidgets();
         }).bounds(10, 25, 112, 20).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Mis subastas"), button -> {
+        addRenderableWidget(SkinButton.builder(Component.literal("Mis subastas"), button -> {
             mine = true;
             page = 0;
             AuctionData.snapshot = null;
@@ -56,7 +55,7 @@ public final class AuctionScreen extends DataScreen {
         hoursField.setValue("24");
         addRenderableWidget(hoursField);
 
-        addRenderableWidget(Button.builder(Component.literal("Publicar objeto en mano"), button -> publish())
+        addRenderableWidget(SkinButton.builder(Component.literal("Publicar objeto en mano"), button -> publish())
                 .bounds(164, 57, Math.max(112, Math.min(190, width - 174)), 20).build());
 
         AuctionPayloads.Snapshot snapshot = AuctionData.snapshot;
@@ -66,11 +65,11 @@ public final class AuctionScreen extends DataScreen {
                 AuctionPayloads.Auction auction = snapshot.auctions().get(i);
                 int y = 92 + i * 32;
                 if (auction.seller()) {
-                    addRenderableWidget(Button.builder(Component.literal("Cancelar"), button ->
+                    addRenderableWidget(SkinButton.builder(Component.literal("Cancelar"), button ->
                                     AuctionClient.cancel(auction.id()))
                             .bounds(width - 88, y + 4, 78, 18).build());
                 } else {
-                    Button bid = Button.builder(Component.literal("Pujar mínimo"), button ->
+                    SkinButton bid = SkinButton.builder(Component.literal("Pujar mínimo"), button ->
                                     AuctionClient.bid(auction.id(), auction.minimumBid()))
                             .bounds(width - 104, y + 4, 94, 18).build();
                     bid.active = auction.minimumBid() > 0 && !auction.highBidder();
@@ -82,17 +81,17 @@ public final class AuctionScreen extends DataScreen {
         List<AuctionPayloads.Claimable> claimables = AuctionData.claimables;
         for (int i = 0; i < Math.min(2, claimables.size()); i++) {
             AuctionPayloads.Claimable claimable = claimables.get(i);
-            addRenderableWidget(Button.builder(Component.literal("Reclamar #" + claimable.id()),
+            addRenderableWidget(SkinButton.builder(Component.literal("Reclamar #" + claimable.id()),
                             button -> AuctionClient.claim(claimable.id()))
                     .bounds(10 + i * 116, height - 68, 108, 18).build());
         }
 
         if (page > 0) {
-            addRenderableWidget(Button.builder(Component.literal("Anterior"), button -> changePage(page - 1))
+            addRenderableWidget(SkinButton.builder(Component.literal("Anterior"), button -> changePage(page - 1))
                     .bounds(10, height - 28, 78, 20).build());
         }
         if (snapshot != null && snapshot.auctions().size() >= 20) {
-            addRenderableWidget(Button.builder(Component.literal("Siguiente"), button -> changePage(page + 1))
+            addRenderableWidget(SkinButton.builder(Component.literal("Siguiente"), button -> changePage(page + 1))
                     .bounds(94, height - 28, 78, 20).build());
         }
         addFooter();
