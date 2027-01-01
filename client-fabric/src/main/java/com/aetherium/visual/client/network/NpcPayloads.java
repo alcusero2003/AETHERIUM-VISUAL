@@ -7,9 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Protocolo v1 de diálogos de AETHERIUM NPC LIFE. */
+/** Protocolo v2 de diálogos de AETHERIUM NPC LIFE. */
 public final class NpcPayloads {
-    private static final int PROTOCOL = 1;
+    private static final int PROTOCOL = 2;
 
     private NpcPayloads() {}
 
@@ -21,12 +21,13 @@ public final class NpcPayloads {
     public static final int REPLY = 1;
     public static final int CLOSE = 2;
 
-    public record Button(String id, String label) {}
+    /** tab: 0 Charlar, 1 Órdenes, 2 Más. */
+    public record Button(String id, String label, int tab) {}
 
     /** mode: OPEN conversación nueva, REPLY respuesta del NPC, CLOSE cerrar la ventana. */
     public record Dialogue(int mode, int entityId, String image, String name, String title, String line,
-                           List<Button> buttons) implements CustomPacketPayload {
-        public static final Type<Dialogue> ID = NpcPayloads.id("npc_dialogue");
+                           int friendship, String friendshipName, List<Button> buttons) implements CustomPacketPayload {
+        public static final Type<Dialogue> ID = NpcPayloads.id("npc_dialogue_v2");
         public static final StreamCodec<RegistryFriendlyByteBuf, Dialogue> CODEC = StreamCodec.ofMember(
                 (payload, buffer) -> { throw new UnsupportedOperationException("Solo se recibe"); },
                 buffer -> {
@@ -38,11 +39,14 @@ public final class NpcPayloads {
                     String name = EconomyPayloads.readUtf(buffer);
                     String title = EconomyPayloads.readUtf(buffer);
                     String line = EconomyPayloads.readUtf(buffer);
+                    int friendship = buffer.readUnsignedByte();
+                    String friendshipName = EconomyPayloads.readUtf(buffer);
                     int count = buffer.readUnsignedByte();
                     List<Button> buttons = new ArrayList<>(count);
                     for (int i = 0; i < count; i++)
-                        buttons.add(new Button(EconomyPayloads.readUtf(buffer), EconomyPayloads.readUtf(buffer)));
-                    return new Dialogue(mode, entityId, image, name, title, line, List.copyOf(buttons));
+                        buttons.add(new Button(EconomyPayloads.readUtf(buffer), EconomyPayloads.readUtf(buffer),
+                                buffer.readUnsignedByte()));
+                    return new Dialogue(mode, entityId, image, name, title, line, friendship, friendshipName, List.copyOf(buttons));
                 });
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
