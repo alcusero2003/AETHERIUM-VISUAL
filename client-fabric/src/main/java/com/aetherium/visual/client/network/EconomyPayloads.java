@@ -29,7 +29,7 @@ public final class EconomyPayloads {
     }
 
     /** Texto en el formato de DataOutput.writeUTF, que es el que usa Paper en estos canales. */
-    private static void writeUtf(RegistryFriendlyByteBuf buffer, String value) {
+    static void writeUtf(RegistryFriendlyByteBuf buffer, String value) {
         try {
             ByteArrayOutputStream bytes = new ByteArrayOutputStream();
             new DataOutputStream(bytes).writeUTF(value);
@@ -39,7 +39,7 @@ public final class EconomyPayloads {
         }
     }
 
-    private static String readUtf(RegistryFriendlyByteBuf buffer) {
+    static String readUtf(RegistryFriendlyByteBuf buffer) {
         int length = buffer.readUnsignedShort();
         if (length > 4096) throw new IllegalArgumentException("Texto demasiado largo");
         byte[] encoded = new byte[length + 2];

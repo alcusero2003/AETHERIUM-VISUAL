@@ -3,6 +3,7 @@
 #   plugins/AETHERIUM-Control/imagenes/fondos/
 #   plugins/AETHERIUM-Control/imagenes/marcos/
 #   plugins/AETHERIUM-Control/imagenes/flechas/   (flechas del ratón; recomendado 64×64 con fondo transparente)
+#   plugins/AETHERIUM-Control/imagenes/npc/       (retrato de cada NPC: el nombre en minúsculas, p. ej. don_jose.png)
 # Los temas de temporada se configuran en temporadas.yml.
 # y ejecuta /aetheriumcontrol reload
 # En fondos, flechas e interfaz también valen GIF animados (hasta 16 MB; se reducen solos).
