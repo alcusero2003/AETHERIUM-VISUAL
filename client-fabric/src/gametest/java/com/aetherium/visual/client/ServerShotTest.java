@@ -228,6 +228,8 @@ public final class ServerShotTest implements FabricClientGameTest {
         tap(context, "Enviar");
         context.waitTicks(80);
         snap(context, "p05-segunda-respuesta");
+        context.runOnClient(client -> client.player.connection.sendCommand("balance"));
+        context.waitTicks(40);
         tap(context, "Contratar 500 AC");
         context.waitTicks(60);
         snap(context, "p06-contratado");
@@ -273,6 +275,9 @@ public final class ServerShotTest implements FabricClientGameTest {
         snap(context, "p14-despedido");
         tap(context, "Adiós");
         current(context, "tras Adios");
+        context.runOnClient(client -> client.player.connection.sendCommand("balance"));
+        context.waitTicks(40);
+        context.takeScreenshot("p15-saldo-final");
         leave(context);
     }
 
