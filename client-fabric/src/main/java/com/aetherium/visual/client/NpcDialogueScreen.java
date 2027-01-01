@@ -135,7 +135,8 @@ final class NpcDialogueScreen extends Screen {
             int drawH = Math.max(1, Math.round(image.height() * scale));
             RemoteAssets.draw(context, image, x + (w - drawW) / 2, y + (h - drawH) / 2, drawW, drawH);
         } else if (minecraft.level != null && minecraft.level.getEntity(data.entityId()) instanceof LivingEntity npc) {
-            int size = (int) Math.min(w / 1.4F, h / 2.4F);
+            // Deja sitio arriba para el nombre que flota sobre el personaje.
+            int size = (int) Math.min(w / 1.6F, h / 3.1F);
             EntityPortraitWidget.extractEntityInInventoryFollowsMouse(context, x, y, x + w, y + h, size, 0.0625F, npc);
         }
         int plate = height - MARGIN - 26;

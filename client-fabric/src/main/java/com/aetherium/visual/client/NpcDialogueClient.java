@@ -14,11 +14,11 @@ final class NpcDialogueClient {
         ClientPlayNetworking.registerGlobalReceiver(NpcPayloads.Dialogue.ID, (payload, context) ->
                 context.client().execute(() -> {
                     var current = context.client().gui.screen();
-                    if (current instanceof NpcDialogueScreen screen && screen.entityId() == payload.entityId()
-                            && !payload.open()) {
-                        screen.reply(payload);
-                    } else if (payload.open()) {
+                    if (payload.mode() == NpcPayloads.OPEN) {
                         context.client().gui.setScreen(new NpcDialogueScreen(payload));
+                    } else if (current instanceof NpcDialogueScreen screen) {
+                        if (payload.mode() == NpcPayloads.CLOSE) context.client().gui.setScreen(null);
+                        else if (screen.entityId() == payload.entityId()) screen.reply(payload);
                     }
                 }));
     }
