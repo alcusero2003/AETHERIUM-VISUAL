@@ -37,6 +37,8 @@ final class NpcDialogueScreen extends Screen {
     private int columns;
     private int visibleRows;
     private int gridTop;
+    private int markX;
+    private int markWidth;
     private long typingSince = net.minecraft.util.Util.getMillis();
 
     NpcDialogueScreen(NpcPayloads.Dialogue data) {
@@ -92,8 +94,11 @@ final class NpcDialogueScreen extends Screen {
                 continue;
             }
             int target = tabs.get(i);
-            String label = (target == tab ? "» " : "") + TABS[target];
-            addRenderableWidget(SkinButton.builder(Component.literal(label), button -> {
+            if (target == tab) {
+                markX = x + 6;
+                markWidth = tabWidth - 12;
+            }
+            addRenderableWidget(SkinButton.builder(Component.literal(TABS[target]), button -> {
                 tab = target;
                 actionScroll = 0;
                 rebuildWidgets();
@@ -177,6 +182,8 @@ final class NpcDialogueScreen extends Screen {
         BorderStyle.draw(context, 0, 0, width, height);
         panel(context, MARGIN, MARGIN, portraitWidth, height - MARGIN * 2);
         panel(context, chatX, MARGIN, chatWidth, chatBottom - MARGIN);
+        // Raya bajo la pestaña abierta.
+        context.fill(markX, gridTop - 3, markX + markWidth, gridTop - 1, 0xFFFFE7B0);
         portrait(context);
         chat(context);
     }
