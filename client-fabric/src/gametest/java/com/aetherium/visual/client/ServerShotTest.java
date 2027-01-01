@@ -205,39 +205,58 @@ public final class ServerShotTest implements FabricClientGameTest {
         connect(context);
         context.waitTicks(100);
         pause(context);
-        snap(context, "m01-pausa");
-        visit(context, "Options...", "m02-opciones");
-        visit(context, "Video Settings...", "m03-video");
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Music & Sounds...", "m04-sonido");
-        // Clic en la primera barra: el volumen tiene que cambiar.
-        context.runOnClient(client -> System.out.println("@@CHECK volumen antes "
-                + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
-        context.getInput().setCursorPos(854 * 0.4, 0);
-        double[] bar = context.computeOnClient(client -> {
-            double g = client.getWindow().getGuiScale();
-            return new double[] {(client.getWindow().getGuiScaledWidth() / 2.0 - 90) * g, 50 * g};
+        snap(context, "f01-pausa");
+        context.runOnClient(client -> {
+            client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
+            client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(1.0);
         });
-        context.getInput().setCursorPos(bar[0], bar[1]);
-        context.waitTicks(3);
-        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        visit(context, "Options...", "f02-opciones");
+        visit(context, "Music & Sounds...", "f03-barras-0-y-100");
+        // Clic en los extremos y en el centro de la barra general.
+        for (double where : new double[] {150, 0, -150}) {
+            double[] bar = context.computeOnClient(client -> {
+                double g = client.getWindow().getGuiScale();
+                return new double[] {(client.getWindow().getGuiScaledWidth() / 2.0 + where) * g, 50 * g};
+            });
+            context.getInput().setCursorPos(bar[0], bar[1]);
+            context.waitTicks(3);
+            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            context.waitTicks(10);
+            context.runOnClient(client -> System.out.println("@@CHECK clic en " + where + " -> volumen "
+                    + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
+        }
+        snap(context, "f04-barra-tras-clic");
+        press(context, InputConstants.KEY_ESCAPE);
+        // Cambio del fondo elegido en la Biblioteca Visual.
+        context.runOnClient(client -> VisualAppearance.background = 4);
+        snap(context, "f05-opciones-otro-fondo");
+        visit(context, "Video Settings...", "f06-video");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Controls...", "f07-controles");
+        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(client.gui.screen(), client.options)));
+        context.waitTicks(20);
+        snap(context, "f08-teclas");
+        press(context, InputConstants.KEY_ESCAPE);
+        press(context, InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(client.gui.screen(), client.options, client.getLanguageManager())));
+        context.waitTicks(20);
+        snap(context, "f09-idioma");
+        press(context, InputConstants.KEY_ESCAPE);
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Statistics", "f10-estadisticas");
+        press(context, InputConstants.KEY_ESCAPE);
+        visit(context, "Advancements", "f11-progresos");
+        press(context, InputConstants.KEY_ESCAPE);
+        context.runOnClient(client -> client.gui.setScreen(null));
         context.waitTicks(10);
-        context.runOnClient(client -> System.out.println("@@CHECK volumen despues "
-                + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
-        snap(context, "m05-sonido-tras-clic");
+        context.getInput().holdKey(InputConstants.KEY_F3);
         press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Controls...", "m06-controles");
-        visit(context, "Key Binds...", "m07-teclas");
-        press(context, InputConstants.KEY_ESCAPE);
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Language...", "m08-idioma");
-        press(context, InputConstants.KEY_ESCAPE);
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Statistics", "m09-estadisticas");
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Advancements", "m10-progresos");
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "World Options...", "m11-mundo");
+        context.getInput().releaseKey(InputConstants.KEY_F3);
+        snap(context, "f12-f3-esc");
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(10);
+        openInventory(context);
+        snap(context, "f13-inventario");
         context.runOnClient(client -> client.gui.setScreen(null));
         context.waitTicks(10);
         leave(context);
@@ -245,7 +264,7 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(20);
         clickButton(context, "Options...");
         context.waitTicks(20);
-        snap(context, "m12-opciones-desde-titulo");
+        snap(context, "f14-opciones-desde-titulo");
         context.setScreen(TitleScreen::new);
         context.waitTicks(10);
     }
