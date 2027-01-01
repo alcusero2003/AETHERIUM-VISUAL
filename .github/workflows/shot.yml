@@ -16,7 +16,11 @@ jobs:
       - run: |
           jar=$(find ~/.gradle client-fabric/.gradle .gradle -name '*.jar' -size +15M 2>/dev/null | while read f; do unzip -l "$f" 2>/dev/null | grep -q 'net/minecraft/client/gui/components/AbstractButton.class' && echo "$f" && break; done)
           echo "JAR $jar"
-          for c in AbstractButton 'Button$Plain' Button AbstractSliderButton AbstractWidget CycleButton Checkbox; do
-            echo "@@CHECK ==== $c"
-            javap -p -c -cp "$jar" "net.minecraft.client.gui.components.$c" | grep -E '^  [a-zA-Z].*\(|invoke|getstatic.*(SPRITE|Sprite)|^[a-z].*class' | sed 's/^ *[0-9]*: //' | awk '{print "@@CHECK " $0}'
+          mkdir -p /tmp/c; cd /tmp/c; unzip -qo "$jar" 'net/minecraft/client/*'
+          for f in $(find net/minecraft/client/gui -name '*.class'); do
+            javap -p -cp /tmp/c "${f%.class}" 2>/dev/null | grep -E 'void extract(Background|MenuBackground|BlurredBackground|TransparentBackground|Panorama|ListBackground|ListSeparators)[A-Za-z]*\(' | sed "s|^|@@CHECK ${f%.class} |"
           done
+          echo "@@CHECK ==== Screen"
+          javap -p -c -cp /tmp/c net.minecraft.client.gui.screens.Screen | awk '/extract[A-Za-z]*(Background|RenderStateWithTooltip|Panorama)[A-Za-z]*\(/{f=1} /^$/{f=0} f{sub(/^ *[0-9]*: /,""); if ($0 ~ /invoke|\(/) print "@@CHECK " $0}'
+          echo "@@CHECK ==== Slider"
+          javap -p -c -cp /tmp/c net.minecraft.client.gui.components.AbstractSliderButton | grep -E 'bipush|blitSprite|getX|getWidth|dmul|double value|d2i' | head -60 | sed 's/^/@@CHECK /'
