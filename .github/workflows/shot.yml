@@ -20,7 +20,4 @@ jobs:
           for f in $(find net/minecraft/client/gui -name '*.class'); do
             javap -p -cp /tmp/c "${f%.class}" 2>/dev/null | grep -E 'void extract(Background|MenuBackground|BlurredBackground|TransparentBackground|Panorama|ListBackground|ListSeparators)[A-Za-z]*\(' | sed "s|^|@@CHECK ${f%.class} |"
           done
-          echo "@@CHECK ==== Screen"
-          javap -p -c -cp /tmp/c net.minecraft.client.gui.screens.Screen | awk '/extract[A-Za-z]*(Background|RenderStateWithTooltip|Panorama)[A-Za-z]*\(/{f=1} /^$/{f=0} f{sub(/^ *[0-9]*: /,""); if ($0 ~ /invoke|\(/) print "@@CHECK " $0}'
-          echo "@@CHECK ==== Slider"
-          javap -p -c -cp /tmp/c net.minecraft.client.gui.components.AbstractSliderButton | grep -E 'bipush|blitSprite|getX|getWidth|dmul|double value|d2i' | head -60 | sed 's/^/@@CHECK /'
+          javap -p -c -cp /tmp/c net.minecraft.client.gui.components.AbstractSliderButton | awk '/setValueFromMouse/{f=1} f&&/^$/{exit} f{print "@@CHECK " $0}'
