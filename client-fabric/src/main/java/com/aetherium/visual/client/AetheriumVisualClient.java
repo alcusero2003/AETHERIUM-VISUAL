@@ -38,6 +38,7 @@ public final class AetheriumVisualClient implements ClientModInitializer {
         GameClient.init();
         AuctionClient.register();
         EconomyClient.register();
+        NpcDialogueClient.register();
         PauseSkin.register();
         ExtraSlots.register();
         HudElementRegistry.addLast(net.minecraft.resources.Identifier.fromNamespaceAndPath("aetherium", "hud_aetheriumvisualclient"), context -> FrameHud.render(context));

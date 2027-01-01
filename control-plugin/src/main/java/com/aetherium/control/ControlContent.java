@@ -76,6 +76,7 @@ final class ControlContent implements PluginMessageListener, Listener {
         scan(result, "marcos", "marco");
         scan(result, "flechas", "flecha");
         scan(result, "interfaz", "imagen");
+        scan(result, "npc", "npc");
         writeReplacementList();
         scanReplacements(result, new File(plugin.getDataFolder(), "imagenes/reemplazos"), "");
         return result;

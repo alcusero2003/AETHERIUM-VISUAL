@@ -1,0 +1,31 @@
+package com.aetherium.visual.client;
+
+import com.aetherium.visual.client.network.NpcPayloads;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+
+/** Abre y actualiza la conversación que manda AETHERIUM NPC LIFE. */
+final class NpcDialogueClient {
+    private NpcDialogueClient() {}
+
+    static void register() {
+        PayloadTypeRegistry.clientboundPlay().register(NpcPayloads.Dialogue.ID, NpcPayloads.Dialogue.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(NpcPayloads.Action.ID, NpcPayloads.Action.CODEC);
+        ClientPlayNetworking.registerGlobalReceiver(NpcPayloads.Dialogue.ID, (payload, context) ->
+                context.client().execute(() -> {
+                    var current = context.client().gui.screen();
+                    if (current instanceof NpcDialogueScreen screen && screen.entityId() == payload.entityId()
+                            && !payload.open()) {
+                        screen.reply(payload);
+                    } else if (payload.open()) {
+                        context.client().gui.setScreen(new NpcDialogueScreen(payload));
+                    }
+                }));
+    }
+
+    static void send(String action) {
+        if (ClientPlayNetworking.canSend(NpcPayloads.Action.ID)) {
+            ClientPlayNetworking.send(new NpcPayloads.Action(action));
+        }
+    }
+}
