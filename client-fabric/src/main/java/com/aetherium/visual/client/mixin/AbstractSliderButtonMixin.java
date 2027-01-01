@@ -26,8 +26,20 @@ public abstract class AbstractSliderButtonMixin {
     @Redirect(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = BLIT, ordinal = 1))
     private void aetherium$handle(GuiGraphicsExtractor context, GuiPipeline pipeline, Identifier sprite,
                                   int x, int y, int width, int height, int color) {
-        if (!PauseSkin.handle(context, x, y, width, height)) {
+        if (!PauseSkin.handle(context, (AbstractSliderButton) (Object) this, x)) {
             context.blitSprite(pipeline, sprite, x, y, width, height, color);
         }
+    }
+
+    @Redirect(method = "setValueFromMouse", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;getX()I"))
+    private int aetherium$trackX(AbstractSliderButton slider) {
+        return PauseSkin.trackX(slider);
+    }
+
+    @Redirect(method = "setValueFromMouse", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;getWidth()I"))
+    private int aetherium$trackWidth(AbstractSliderButton slider) {
+        return PauseSkin.trackWidth(slider);
     }
 }
