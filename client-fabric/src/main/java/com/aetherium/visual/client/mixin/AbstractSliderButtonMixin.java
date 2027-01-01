@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.resources.Identifier;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -26,8 +27,21 @@ public abstract class AbstractSliderButtonMixin {
     @Redirect(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = BLIT, ordinal = 1))
     private void aetherium$handle(GuiGraphicsExtractor context, GuiPipeline pipeline, Identifier sprite,
                                   int x, int y, int width, int height, int color) {
-        if (!PauseSkin.handle(context, x, y, width, height)) {
+        if (!PauseSkin.handle(context, (AbstractSliderButton) (Object) this, x)) {
             context.blitSprite(pipeline, sprite, x, y, width, height, color);
         }
+    }
+
+    @Redirect(method = "setValueFromMouse", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;getX()I"))
+    private int aetherium$trackX(AbstractSliderButton slider) {
+        return PauseSkin.trackX(slider);
+    }
+
+    @Redirect(method = "setValueFromMouse", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;width:I",
+            opcode = Opcodes.GETFIELD))
+    private int aetherium$trackWidth(AbstractSliderButton slider) {
+        return PauseSkin.trackWidth(slider);
     }
 }

@@ -2,6 +2,6 @@
   "required": true,
   "package": "com.aetherium.visual.client.mixin",
   "compatibilityLevel": "JAVA_25",
-  "client": ["AbstractButtonMixin", "AbstractSliderButtonMixin"],
+  "client": ["AbstractButtonMixin", "AbstractSliderButtonMixin", "ScreenBackgroundMixin"],
   "injectors": { "defaultRequire": 1 }
 }
