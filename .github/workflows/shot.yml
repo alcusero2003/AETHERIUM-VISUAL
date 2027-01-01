@@ -20,4 +20,4 @@ jobs:
           for f in $(find net/minecraft/client/gui -name '*.class'); do
             javap -p -cp /tmp/c "${f%.class}" 2>/dev/null | grep -E 'void extract(Background|MenuBackground|BlurredBackground|TransparentBackground|Panorama|ListBackground|ListSeparators)[A-Za-z]*\(' | sed "s|^|@@CHECK ${f%.class} |"
           done
-          javap -p -c -cp /tmp/c net.minecraft.client.gui.components.AbstractSliderButton | awk '/setValueFromMouse/{f=1} f&&/^$/{exit} f{print "@@CHECK " $0}'
+          javap -p -c -cp /tmp/c net.minecraft.client.gui.components.AbstractSliderButton | awk '/^  [a-z].*setValueFromMouse\(/{f=1} f&&/^$/{exit} f{print "@@CHECK " $0}'
