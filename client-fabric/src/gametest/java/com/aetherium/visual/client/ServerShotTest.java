@@ -206,34 +206,66 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(100);
         console(context, "op Player0");
         talk(context, "11111111-1111-1111-1111-111111111111");
-        snap(context, "n01-comerciante");
-        clickButton(context, "Hablar");
-        context.waitTicks(20);
-        clickButton(context, "¿Quién eres?");
-        context.waitTicks(20);
-        snap(context, "n02-tras-hablar");
-        clickButton(context, "Sígueme");
-        context.waitTicks(20);
-        snap(context, "n03-sigueme");
-        clickButton(context, "Comerciar");
-        context.waitTicks(30);
-        snap(context, "n04-comerciar");
-        context.runOnClient(client -> client.gui.setScreen(null));
+        snap(context, "p01-charlar");
+        double[] area = context.computeOnClient(client -> {
+            double g = client.getWindow().getGuiScale();
+            return new double[] {client.getWindow().getGuiScaledWidth() * 0.65 * g, (client.getWindow().getGuiScaledHeight() - 20) * g};
+        });
+        context.getInput().setCursorPos(area[0], area[1]);
+        context.waitTicks(3);
+        context.getInput().scroll(-1);
         context.waitTicks(5);
-        console(context, "kill @e[type=villager]");
-        talk(context, "22222222-2222-2222-2222-222222222222");
-        snap(context, "n05-sin-imagen");
-        press(context, InputConstants.KEY_ESCAPE);
-        current(context, "tras Esc");
-        context.getInput().resizeWindow(640, 480);
-        context.waitTicks(10);
-        talkAgain(context);
-        snap(context, "n06-chica");
-        console(context, "execute at Player0 run tp Player0 ~ ~ ~12");
-        clickButton(context, "Hablar");
+        context.getInput().scroll(-1);
+        context.waitTicks(5);
+        snap(context, "p02-desplazado-con-rueda");
+        tap(context, "Un secreto");
+        snap(context, "p03-secreto");
+        tap(context, "▲");
+        tap(context, "▲");
+        tap(context, "Dame un consejo");
+        tap(context, "Más");
+        tap(context, "Dar regalo");
+        snap(context, "p04-regalo-sin-objeto");
+        console(context, "give Player0 bread 3");
         context.waitTicks(20);
-        snap(context, "n07-lejos");
-        context.runOnClient(client -> client.gui.setScreen(null));
+        tap(context, "Dar regalo");
+        context.waitTicks(20);
+        context.runOnClient(client -> System.out.println("@@CHECK pan en mano: " + client.player.getMainHandItem()));
+        snap(context, "p05-regalo");
+        tap(context, "Dar regalo");
+        tap(context, "Órdenes");
+        snap(context, "p06-ordenes");
+        tap(context, "▼");
+        tap(context, "▼");
+        snap(context, "p07-ordenes-abajo");
+        tap(context, "Patrullar");
+        tap(context, "▲");
+        tap(context, "▲");
+        console(context, "data merge entity @e[type=villager,limit=1] {NoAI:0b}");
+        console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~ ~ ~6");
+        context.waitTicks(10);
+        distance(context, "antes de Ven aqui");
+        tap(context, "Ven aquí");
+        context.waitTicks(120);
+        distance(context, "despues de Ven aqui");
+        tap(context, "Detente");
+        tap(context, "▼");
+        tap(context, "Marcar punto");
+        tap(context, "▼");
+        tap(context, "Defender");
+        tap(context, "No pelear");
+        tap(context, "Más");
+        tap(context, "Estado");
+        snap(context, "p08-estado");
+        context.getInput().resizeWindow(640, 480);
+        context.waitTicks(20);
+        tap(context, "Órdenes");
+        snap(context, "p09-chica");
+        context.getInput().resizeWindow(1280, 720);
+        context.waitTicks(20);
+        snap(context, "p10-grande");
+        tap(context, "Adiós");
+        current(context, "tras Adios");
         context.getInput().resizeWindow(854, 480);
         context.waitTicks(10);
         leave(context);
@@ -262,6 +294,24 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(40);
         current(context, "tras clic derecho");
+    }
+
+    /** Clic en un botón por su texto, con o sin la marca de pestaña activa. */
+    private static void tap(ClientGameTestContext context, String label) {
+        boolean marked = context.computeOnClient(client -> client.gui.screen() != null && client.gui.screen().children().stream()
+                .anyMatch(child -> child instanceof AbstractWidget w && w.getMessage().getString().equals("» " + label)));
+        clickButton(context, marked ? "» " + label : label);
+        context.waitTicks(15);
+    }
+
+    private static void distance(ClientGameTestContext context, String what) {
+        context.runOnClient(client -> {
+            for (var entity : client.level.entitiesForRendering()) {
+                if (entity instanceof net.minecraft.world.entity.npc.villager.Villager) {
+                    System.out.println("@@CHECK " + what + ": " + entity.distanceTo(client.player));
+                }
+            }
+        });
     }
 
     private static void clickButton(ClientGameTestContext context, String label) {
