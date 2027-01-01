@@ -17,10 +17,14 @@ public final class NpcPayloads {
         return new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath("aetherium", path));
     }
 
+    public static final int OPEN = 0;
+    public static final int REPLY = 1;
+    public static final int CLOSE = 2;
+
     public record Button(String id, String label) {}
 
-    /** open: conversación nueva; si no, es la respuesta del NPC a un botón. */
-    public record Dialogue(boolean open, int entityId, String image, String name, String title, String line,
+    /** mode: OPEN conversación nueva, REPLY respuesta del NPC, CLOSE cerrar la ventana. */
+    public record Dialogue(int mode, int entityId, String image, String name, String title, String line,
                            List<Button> buttons) implements CustomPacketPayload {
         public static final Type<Dialogue> ID = NpcPayloads.id("npc_dialogue");
         public static final StreamCodec<RegistryFriendlyByteBuf, Dialogue> CODEC = StreamCodec.ofMember(
@@ -28,7 +32,7 @@ public final class NpcPayloads {
                 buffer -> {
                     int version = buffer.readUnsignedByte();
                     if (version != PROTOCOL) throw new IllegalArgumentException("Protocolo de NPC incompatible: " + version);
-                    boolean open = buffer.readUnsignedByte() == 0;
+                    int mode = buffer.readUnsignedByte();
                     int entityId = buffer.readInt();
                     String image = EconomyPayloads.readUtf(buffer);
                     String name = EconomyPayloads.readUtf(buffer);
@@ -38,7 +42,7 @@ public final class NpcPayloads {
                     List<Button> buttons = new ArrayList<>(count);
                     for (int i = 0; i < count; i++)
                         buttons.add(new Button(EconomyPayloads.readUtf(buffer), EconomyPayloads.readUtf(buffer)));
-                    return new Dialogue(open, entityId, image, name, title, line, List.copyOf(buttons));
+                    return new Dialogue(mode, entityId, image, name, title, line, List.copyOf(buttons));
                 });
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
