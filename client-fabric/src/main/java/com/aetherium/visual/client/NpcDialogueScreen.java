@@ -1,7 +1,11 @@
 package com.aetherium.visual.client;
 
 import com.aetherium.visual.client.network.NpcPayloads;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -11,15 +15,17 @@ import net.minecraft.world.entity.LivingEntity;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Conversación con un NPC: su imagen a la izquierda, el chat a la derecha y las acciones debajo. */
+/** Conversación libre con un NPC: su imagen a la izquierda, el chat para escribirle a la derecha y los botones de acción debajo. */
 final class NpcDialogueScreen extends Screen {
     private static final int MARGIN = 8;
     private static final int GAP = 6;
     private static final int LINE = 10;
     private static final int MAX_MESSAGES = 60;
+    private static final int MAX_TEXT = 200;
 
+    /** Un aviso del juego no lleva nombre. */
     private record Message(String speaker, String text, boolean mine) {}
-    private static final String[] TABS = {"Charlar", "Órdenes", "Más"};
+    private static final String[] TABS = {"Trato", "Seguir", "Ruta", "Militar"};
     /** Milisegundos por letra al "escribir" la respuesta. */
     private static final int TYPE_SPEED = 15;
 
@@ -27,6 +33,10 @@ final class NpcDialogueScreen extends Screen {
 
     private final List<Message> messages = new ArrayList<>();
     private NpcPayloads.Dialogue data;
+    private EditBox input;
+    private SkinButton sendButton;
+    private String draft = "";
+    private boolean thinking;
     private int scroll;
     private int portraitWidth;
     private int chatX;
@@ -44,7 +54,9 @@ final class NpcDialogueScreen extends Screen {
     NpcDialogueScreen(NpcPayloads.Dialogue data) {
         super(Component.literal(data.name()));
         this.data = data;
-        messages.add(new Message(data.name(), data.line(), false));
+        thinking = data.thinking();
+        if (!data.line().isEmpty()) messages.add(new Message(data.name(), data.line(), false));
+        if (!data.ai()) messages.add(new Message("", "La IA de los NPC está desactivada en este servidor. Los botones sí funcionan.", false));
     }
 
     int entityId() {
@@ -54,8 +66,13 @@ final class NpcDialogueScreen extends Screen {
     void reply(NpcPayloads.Dialogue next) {
         boolean changed = !next.buttons().equals(data.buttons());
         data = next;
-        add(new Message(next.name(), next.line(), false));
-        typingSince = net.minecraft.util.Util.getMillis();
+        thinking = next.thinking();
+        if (next.mode() == NpcPayloads.NOTICE) {
+            add(new Message("", next.line(), false));
+        } else {
+            add(new Message(next.name(), next.line(), false));
+            typingSince = net.minecraft.util.Util.getMillis();
+        }
         if (changed) rebuildWidgets();
     }
 
@@ -81,18 +98,31 @@ final class NpcDialogueScreen extends Screen {
         columns = gridWidth >= 300 ? 3 : 2;
         gridTop = height - MARGIN - visibleRows * 20 - (visibleRows - 1) * 4;
         int tabTop = gridTop - 24;
-        chatBottom = tabTop - GAP;
+        int inputTop = tabTop - 24;
+        chatBottom = inputTop - GAP;
 
-        // Pestañas y "Adiós".
-        int slots = tabs.size() + 1;
+        // Caja para escribir, "Enviar" y "Adiós".
+        int sendWidth = 52;
+        int byeWidth = 44;
+        int inputWidth = chatWidth - sendWidth - byeWidth - 8;
+        input = new EditBox(font, chatX, inputTop + 1, inputWidth, 18, Component.literal("Mensaje"));
+        input.setMaxLength(MAX_TEXT);
+        input.setHint(Component.literal("Escribe lo que quieras..."));
+        input.setValue(draft);
+        input.setResponder(value -> draft = value);
+        addRenderableWidget(input);
+        sendButton = SkinButton.builder(Component.literal("Enviar"), button -> submit())
+                .bounds(chatX + inputWidth + 4, inputTop, sendWidth, 20).build();
+        addRenderableWidget(sendButton);
+        addRenderableWidget(SkinButton.builder(Component.literal("Adiós"), button -> onClose())
+                .bounds(chatX + chatWidth - byeWidth, inputTop, byeWidth, 20).build());
+        setFocused(input);
+
+        // Pestañas de acciones.
+        int slots = Math.max(1, tabs.size());
         int tabWidth = (chatWidth - 4 * (slots - 1)) / slots;
-        for (int i = 0; i < slots; i++) {
+        for (int i = 0; i < tabs.size(); i++) {
             int x = chatX + i * (tabWidth + 4);
-            if (i == tabs.size()) {
-                addRenderableWidget(SkinButton.builder(Component.literal("Adiós"), button -> onClose())
-                        .bounds(x, tabTop, tabWidth, 20).build());
-                continue;
-            }
             int target = tabs.get(i);
             if (target == tab) {
                 markX = x + 6;
@@ -129,6 +159,32 @@ final class NpcDialogueScreen extends Screen {
             addRenderableWidget(up);
             addRenderableWidget(down);
         }
+    }
+
+    private void submit() {
+        String text = draft.trim();
+        if (text.isEmpty() || thinking) return;
+        if (!NpcDialogueClient.say(text)) return;
+        add(new Message("Tú", text, true));
+        thinking = data.ai();
+        input.setValue("");
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (input.isFocused() && (event.key() == InputConstants.KEY_RETURN || event.key() == InputConstants.KEY_NUMPADENTER)) {
+            submit();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    /** Tras pulsar un botón se puede seguir escribiendo sin volver a la caja. */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        boolean handled = super.mouseClicked(event, doubleClick);
+        setFocused(input);
+        return handled;
     }
 
     private List<Integer> tabs() {
@@ -177,6 +233,7 @@ final class NpcDialogueScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor context) {
+        sendButton.active = !thinking && !draft.isBlank();
         VisualAppearance.drawBackground(context, width, height);
         context.fill(0, 0, width, height, 0x66090B15);
         BorderStyle.draw(context, 0, 0, width, height);
@@ -232,17 +289,24 @@ final class NpcDialogueScreen extends Screen {
         List<Row> rows = new ArrayList<>();
         int typed = (int) ((net.minecraft.util.Util.getMillis() - typingSince) / TYPE_SPEED);
         int lastReply = -1;
-        for (int i = 0; i < messages.size(); i++) if (!messages.get(i).mine()) lastReply = i;
+        for (int i = 0; i < messages.size(); i++)
+            if (!messages.get(i).mine() && !messages.get(i).speaker().isEmpty()) lastReply = i;
         for (int index = 0; index < messages.size(); index++) {
             Message message = messages.get(index);
             String body = index == lastReply && typed < message.text().length()
                     ? message.text().substring(0, typed) : message.text();
             if (!rows.isEmpty()) rows.add(new Row(FormattedCharSequence.EMPTY, 0));
-            rows.add(new Row(Component.literal(message.speaker()).getVisualOrderText(),
+            boolean notice = message.speaker().isEmpty();
+            if (!notice) rows.add(new Row(Component.literal(message.speaker()).getVisualOrderText(),
                     message.mine() ? 0xFF8FD6FF : VisualAppearance.accent()));
             for (FormattedCharSequence part : font.split(Component.literal(body), textWidth)) {
-                rows.add(new Row(part, message.mine() ? 0xFFCDE9FF : 0xFFFFFFFF));
+                rows.add(new Row(part, notice ? 0xFFB9B3D0 : message.mine() ? 0xFFCDE9FF : 0xFFFFFFFF));
             }
+        }
+        if (thinking) {
+            if (!rows.isEmpty()) rows.add(new Row(FormattedCharSequence.EMPTY, 0));
+            String dots = ".".repeat(1 + (int) (net.minecraft.util.Util.getMillis() / 350 % 3));
+            rows.add(new Row(Component.literal(data.name() + " está pensando" + dots).getVisualOrderText(), 0xFFB9B3D0));
         }
         int visible = Math.max(1, (chatBottom - MARGIN - 12) / LINE);
         scroll = Math.min(scroll, Math.max(0, rows.size() - visible));

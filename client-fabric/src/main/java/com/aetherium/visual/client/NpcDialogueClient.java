@@ -11,6 +11,7 @@ final class NpcDialogueClient {
     static void register() {
         PayloadTypeRegistry.clientboundPlay().register(NpcPayloads.Dialogue.ID, NpcPayloads.Dialogue.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(NpcPayloads.Action.ID, NpcPayloads.Action.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(NpcPayloads.Chat.ID, NpcPayloads.Chat.CODEC);
         ClientPlayNetworking.registerGlobalReceiver(NpcPayloads.Dialogue.ID, (payload, context) ->
                 context.client().execute(() -> {
                     var current = context.client().gui.screen();
@@ -21,6 +22,12 @@ final class NpcDialogueClient {
                         else if (screen.entityId() == payload.entityId()) screen.reply(payload);
                     }
                 }));
+    }
+
+    static boolean say(String text) {
+        if (!ClientPlayNetworking.canSend(NpcPayloads.Chat.ID)) return false;
+        ClientPlayNetworking.send(new NpcPayloads.Chat(text));
+        return true;
     }
 
     static void send(String action) {
