@@ -1,6 +1,6 @@
 allprojects {
     group = 'com.aetherium.visual'
-    version = '0.9.17'
+    version = '0.9.18'
 }
 
 // The Fabric Loom project must own its Java plugin and Minecraft classpath.
