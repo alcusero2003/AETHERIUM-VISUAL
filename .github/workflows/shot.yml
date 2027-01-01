@@ -22,6 +22,29 @@ jobs:
         run: |
           git clone -q -b migration/npc-dialogue-1.12.0 https://github.com/alcusero2003/Aetherium-NPC-LIFE.git /tmp/npc
           cd /tmp/npc && gradle build --no-daemon -q && ls build/libs
+      - name: IA simulada
+        run: |
+          cat > /tmp/ia.py <<'PY'
+          import json, time
+          from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+          class H(BaseHTTPRequestHandler):
+              def do_POST(self):
+                  body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                  print('PETICION', self.path, self.headers.get('Authorization'), json.dumps(body, ensure_ascii=False), flush=True)
+                  last = body['messages'][-1]['content']
+                  if 'error' in last:
+                      self.send_response(500); self.end_headers(); self.wfile.write(b'fallo de prueba'); return
+                  time.sleep(2)
+                  said = [m['content'] for m in body['messages'][1:-1] if m['role'] == 'user']
+                  text = '[IA de prueba] Me dijiste: "%s". Antes: %d mensajes tuyos%s. 🐉' % (last, len(said), ', el primero: "%s"' % said[0][:25] if said else '')
+                  out = json.dumps({'choices': [{'message': {'role': 'assistant', 'content': text}}]}).encode()
+                  self.send_response(200); self.send_header('Content-Type', 'application/json'); self.end_headers(); self.wfile.write(out)
+              def log_message(self, *a): pass
+          ThreadingHTTPServer(('127.0.0.1', 11434), H).serve_forever()
+          PY
+          (nohup python3 -u /tmp/ia.py > /tmp/ia.log 2>&1 &)
+          mkdir -p /tmp/srv/plugins/Aetherium-NPC-LIFE
+          sed -e 's/^clave: ""/clave: "clave-de-prueba"/' -e 's/^espera_segundos: 3/espera_segundos: 1/' /tmp/npc/src/main/resources/ia.yml > /tmp/srv/plugins/Aetherium-NPC-LIFE/ia.yml
       - name: Servidor Paper
         run: |
           mkdir -p /tmp/srv/plugins/AETHERIUM-Control/imagenes/{fondos,flechas}
@@ -55,6 +78,7 @@ jobs:
         run: xvfb-run -a -s "-screen 0 2560x1440x24 +extension GLX" gradle :client-fabric:runClientGameTest --no-daemon --stacktrace
       - if: always()
         run: |
+          echo '--- ia'; sed 's/^/@@CHECK /' /tmp/ia.log | cut -c1-900
           echo '--- servidor'; sed -n '/Done (/,$p' /tmp/srv/server.log | tail -60
           files=$(find client-fabric/build -name '*.png' -path '*screenshots*' | sort)
           n=0

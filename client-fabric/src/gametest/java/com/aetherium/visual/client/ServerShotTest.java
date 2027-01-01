@@ -198,6 +198,11 @@ public final class ServerShotTest implements FabricClientGameTest {
         snap(context, name);
     }
 
+    private static void type(ClientGameTestContext context, String text) {
+        context.getInput().typeChars(text);
+        context.waitTicks(3);
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(854, 480);
@@ -206,41 +211,30 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(100);
         console(context, "op Player0");
         talk(context, "11111111-1111-1111-1111-111111111111");
-        snap(context, "p01-charlar");
-        double[] area = context.computeOnClient(client -> {
-            double g = client.getWindow().getGuiScale();
-            return new double[] {client.getWindow().getGuiScaledWidth() * 0.65 * g, (client.getWindow().getGuiScaledHeight() - 20) * g};
-        });
-        context.getInput().setCursorPos(area[0], area[1]);
-        context.waitTicks(3);
-        context.getInput().scroll(-1);
-        context.waitTicks(5);
-        context.getInput().scroll(-1);
-        context.waitTicks(5);
-        snap(context, "p02-desplazado-con-rueda");
-        tap(context, "Un secreto");
-        snap(context, "p03-secreto");
-        tap(context, "▲");
-        tap(context, "▲");
-        tap(context, "Dame un consejo");
-        tap(context, "Más");
-        tap(context, "Dar regalo");
-        snap(context, "p04-regalo-sin-objeto");
-        console(context, "give Player0 bread 3");
-        context.waitTicks(20);
-        tap(context, "Dar regalo");
-        context.waitTicks(20);
-        context.runOnClient(client -> System.out.println("@@CHECK pan en mano: " + client.player.getMainHandItem()));
-        snap(context, "p05-regalo");
-        tap(context, "Dar regalo");
-        tap(context, "Órdenes");
-        snap(context, "p06-ordenes");
-        tap(context, "▼");
-        tap(context, "▼");
-        snap(context, "p07-ordenes-abajo");
-        tap(context, "Patrullar");
-        tap(context, "▲");
-        tap(context, "▲");
+        context.waitTicks(60);
+        snap(context, "p01-saludo");
+        // Sin permisos de administrador: así se ve lo que ve un jugador normal.
+        tap(context, "Adiós");
+        console(context, "deop Player0");
+        talkAgain(context);
+        context.waitTicks(60);
+        snap(context, "p02-jugador-normal");
+        type(context, "Hola Tomas, ¿qué opinas de los dragones e ir de pesca?");
+        press(context, InputConstants.KEY_RETURN);
+        snap(context, "p03-pensando");
+        context.waitTicks(80);
+        snap(context, "p04-respuesta");
+        type(context, "¿y te acuerdas de lo que te dije?");
+        tap(context, "Enviar");
+        context.waitTicks(80);
+        snap(context, "p05-segunda-respuesta");
+        tap(context, "Contratar 500 AC");
+        context.waitTicks(60);
+        snap(context, "p06-contratado");
+        type(context, "gracias por aceptar");
+        press(context, InputConstants.KEY_RETURN);
+        context.waitTicks(80);
+        tap(context, "Seguir");
         console(context, "data merge entity @e[type=villager,limit=1] {NoAI:0b}");
         console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~ ~ ~6");
         context.waitTicks(10);
@@ -249,33 +243,37 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(120);
         distance(context, "despues de Ven aqui");
         tap(context, "Detente");
-        tap(context, "▼");
-        tap(context, "Marcar punto");
-        tap(context, "▼");
+        snap(context, "p07-seguir");
+        tap(context, "Militar");
+        tap(context, "Alistar");
+        tap(context, "Cambiar rol");
         tap(context, "Defender");
-        tap(context, "No pelear");
-        tap(context, "Más");
-        tap(context, "Estado");
-        snap(context, "p08-estado");
+        snap(context, "p08-militar");
+        tap(context, "Ruta");
+        tap(context, "Marcar punto");
+        snap(context, "p09-ruta");
         context.getInput().resizeWindow(640, 480);
         context.waitTicks(20);
-        tap(context, "Órdenes");
-        snap(context, "p09-chica");
+        snap(context, "p10-chica");
         context.getInput().resizeWindow(1280, 720);
         context.waitTicks(20);
-        snap(context, "p10-grande");
+        snap(context, "p11-grande");
+        context.getInput().resizeWindow(854, 480);
+        context.waitTicks(20);
+        type(context, "provoca un error");
+        press(context, InputConstants.KEY_RETURN);
+        context.waitTicks(80);
+        snap(context, "p12-ia-caida");
+        tap(context, "Trato");
+        tap(context, "Estado");
+        tap(context, "Despedir");
+        snap(context, "p13-confirmar-despido");
+        tap(context, "Despedir");
+        context.waitTicks(20);
+        snap(context, "p14-despedido");
         tap(context, "Adiós");
         current(context, "tras Adios");
-        context.getInput().resizeWindow(854, 480);
-        context.waitTicks(10);
         leave(context);
-        context.setScreen(TitleScreen::new);
-        context.waitTicks(20);
-        clickButton(context, "Options...");
-        context.waitTicks(20);
-        snap(context, "f14-opciones-desde-titulo");
-        context.setScreen(TitleScreen::new);
-        context.waitTicks(10);
     }
 
     private static void talk(ClientGameTestContext context, String id) {
