@@ -5,6 +5,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.resources.Identifier;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -37,8 +38,9 @@ public abstract class AbstractSliderButtonMixin {
         return PauseSkin.trackX(slider);
     }
 
-    @Redirect(method = "setValueFromMouse", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;getWidth()I"))
+    @Redirect(method = "setValueFromMouse", at = @At(value = "FIELD",
+            target = "Lnet/minecraft/client/gui/components/AbstractSliderButton;width:I",
+            opcode = Opcodes.GETFIELD))
     private int aetherium$trackWidth(AbstractSliderButton slider) {
         return PauseSkin.trackWidth(slider);
     }
