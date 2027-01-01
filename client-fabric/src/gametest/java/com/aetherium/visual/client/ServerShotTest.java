@@ -204,60 +204,37 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(10);
         connect(context);
         context.waitTicks(100);
-        pause(context);
-        snap(context, "f01-pausa");
-        context.runOnClient(client -> {
-            client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).set(0.0);
-            client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MUSIC).set(1.0);
-        });
-        visit(context, "Options...", "f02-opciones");
-        visit(context, "Music & Sounds...", "f03-barras-0-y-100");
-        // Clic en los extremos y en el centro de la barra general.
-        for (double where : new double[] {150, 0, -150}) {
-            double[] bar = context.computeOnClient(client -> {
-                double g = client.getWindow().getGuiScale();
-                return new double[] {(client.getWindow().getGuiScaledWidth() / 2.0 + where) * g, 50 * g};
-            });
-            context.getInput().setCursorPos(bar[0], bar[1]);
-            context.waitTicks(3);
-            context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
-            context.waitTicks(10);
-            context.runOnClient(client -> System.out.println("@@CHECK clic en " + where + " -> volumen "
-                    + client.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER).get()));
-        }
-        snap(context, "f04-barra-tras-clic");
-        press(context, InputConstants.KEY_ESCAPE);
-        // Cambio del fondo elegido en la Biblioteca Visual.
-        context.runOnClient(client -> VisualAppearance.background = 4);
-        snap(context, "f05-opciones-otro-fondo");
-        visit(context, "Video Settings...", "f06-video");
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Controls...", "f07-controles");
-        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.controls.KeyBindsScreen(client.gui.screen(), client.options)));
+        console(context, "op Player0");
+        talk(context, "11111111-1111-1111-1111-111111111111");
+        snap(context, "n01-comerciante");
+        clickButton(context, "Hablar");
         context.waitTicks(20);
-        snap(context, "f08-teclas");
-        press(context, InputConstants.KEY_ESCAPE);
-        press(context, InputConstants.KEY_ESCAPE);
-        context.runOnClient(client -> client.gui.setScreen(new net.minecraft.client.gui.screens.options.LanguageSelectScreen(client.gui.screen(), client.options, client.getLanguageManager())));
+        clickButton(context, "¿Quién eres?");
         context.waitTicks(20);
-        snap(context, "f09-idioma");
-        press(context, InputConstants.KEY_ESCAPE);
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Statistics", "f10-estadisticas");
-        press(context, InputConstants.KEY_ESCAPE);
-        visit(context, "Advancements", "f11-progresos");
-        press(context, InputConstants.KEY_ESCAPE);
+        snap(context, "n02-tras-hablar");
+        clickButton(context, "Sígueme");
+        context.waitTicks(20);
+        snap(context, "n03-sigueme");
+        clickButton(context, "Comerciar");
+        context.waitTicks(30);
+        snap(context, "n04-comerciar");
         context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(5);
+        console(context, "kill @e[type=villager]");
+        talk(context, "22222222-2222-2222-2222-222222222222");
+        snap(context, "n05-sin-imagen");
+        press(context, InputConstants.KEY_ESCAPE);
+        current(context, "tras Esc");
+        context.getInput().resizeWindow(640, 480);
         context.waitTicks(10);
-        context.getInput().holdKey(InputConstants.KEY_F3);
-        press(context, InputConstants.KEY_ESCAPE);
-        context.getInput().releaseKey(InputConstants.KEY_F3);
-        snap(context, "f12-f3-esc");
+        talkAgain(context);
+        snap(context, "n06-chica");
+        console(context, "execute at Player0 run tp Player0 ~ ~ ~12");
+        clickButton(context, "Hablar");
+        context.waitTicks(20);
+        snap(context, "n07-lejos");
         context.runOnClient(client -> client.gui.setScreen(null));
-        context.waitTicks(10);
-        openInventory(context);
-        snap(context, "f13-inventario");
-        context.runOnClient(client -> client.gui.setScreen(null));
+        context.getInput().resizeWindow(854, 480);
         context.waitTicks(10);
         leave(context);
         context.setScreen(TitleScreen::new);
@@ -267,6 +244,24 @@ public final class ServerShotTest implements FabricClientGameTest {
         snap(context, "f14-opciones-desde-titulo");
         context.setScreen(TitleScreen::new);
         context.waitTicks(10);
+    }
+
+    private static void talk(ClientGameTestContext context, String id) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        console(context, "execute at Player0 run tp Player0 ~ ~ ~ 0 0");
+        context.runOnClient(client -> client.player.connection.sendCommand("aenpc spawn " + id));
+        context.waitTicks(20);
+        console(context, "execute as @e[type=villager] run data merge entity @s {NoAI:1b,Silent:1b}");
+        console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~ ~ ~2 180 0");
+        context.waitTicks(20);
+        talkAgain(context);
+    }
+
+    private static void talkAgain(ClientGameTestContext context) {
+        context.getInput().setCursorPos(427, 240);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(40);
+        current(context, "tras clic derecho");
     }
 
     private static void clickButton(ClientGameTestContext context, String label) {

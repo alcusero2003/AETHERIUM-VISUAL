@@ -18,6 +18,10 @@ jobs:
         run: |
           git clone -q https://github.com/darcus0esp435-sketch/AETHERIUM-ECONOMY-AC.git /tmp/eco
           cd /tmp/eco && git checkout -q 174e8a6 && gradle shadowJar --no-daemon -q && ls build/libs
+      - name: Compilar NPC LIFE
+        run: |
+          git clone -q -b migration/npc-dialogue-1.12.0 https://github.com/alcusero2003/Aetherium-NPC-LIFE.git /tmp/npc
+          cd /tmp/npc && gradle build --no-daemon -q && ls build/libs
       - name: Servidor Paper
         run: |
           mkdir -p /tmp/srv/plugins/AETHERIUM-Control/imagenes/{fondos,flechas}
@@ -27,6 +31,11 @@ jobs:
           sed 's/starting-balance: 0/starting-balance: 100000/' /tmp/eco/src/main/resources/config.yml > /tmp/srv/plugins/AetheriumEconomy/config.yml
           sed 's/^  - item: CHAIN$/  - item: IRON_CHAIN/' /tmp/eco/src/main/resources/vanilla-shop-prices.yml > /tmp/srv/plugins/AetheriumEconomy/vanilla-shop-prices.yml
           D=/tmp/srv/plugins/AETHERIUM-Control
+          cp /tmp/npc/build/libs/*.jar /tmp/srv/plugins/
+          mkdir -p $D/imagenes/npc /tmp/srv/plugins/Aetherium-NPC-LIFE/npcs
+          convert -size 500x700 gradient:'#ff9ad5-#3a1050' -fill white -pointsize 60 -gravity center -annotate 0 'TOMAS' $D/imagenes/npc/tomas.png
+          printf 'id: 11111111-1111-1111-1111-111111111111\nname: Tomas\nprofession: MERCHANT\nmerchant-shop-id: prueba_tienda\n' > /tmp/srv/plugins/Aetherium-NPC-LIFE/npcs/11111111-1111-1111-1111-111111111111.yml
+          printf 'id: 22222222-2222-2222-2222-222222222222\nname: Don Jose\nprofession: BLACKSMITH\n' > /tmp/srv/plugins/Aetherium-NPC-LIFE/npcs/22222222-2222-2222-2222-222222222222.yml
           mkdir -p $D/imagenes/reemplazos/commerce
           convert -size 400x600 gradient:'#00ff66-#003311' $D/imagenes/reemplazos/commerce/commerce_goddess.png
           sed -e 's/menu: false /menu: true  /' control-plugin/src/main/resources/interfaces.yml > $D/interfaces.yml
