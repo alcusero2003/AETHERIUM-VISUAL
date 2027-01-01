@@ -7,9 +7,9 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
-/** Protocolo v2 de diálogos de AETHERIUM NPC LIFE. */
+/** Protocolo v3 de diálogos de AETHERIUM NPC LIFE. */
 public final class NpcPayloads {
-    private static final int PROTOCOL = 2;
+    private static final int PROTOCOL = 3;
 
     private NpcPayloads() {}
 
@@ -20,14 +20,15 @@ public final class NpcPayloads {
     public static final int OPEN = 0;
     public static final int REPLY = 1;
     public static final int CLOSE = 2;
+    public static final int NOTICE = 3;
 
-    /** tab: 0 Charlar, 1 Órdenes, 2 Más. */
+    /** tab: 0 Trato, 1 Seguir, 2 Ruta, 3 Militar. */
     public record Button(String id, String label, int tab) {}
 
-    /** mode: OPEN conversación nueva, REPLY respuesta del NPC, CLOSE cerrar la ventana. */
+    /** mode: OPEN conversación nueva, REPLY lo que dice el NPC, CLOSE cerrar la ventana, NOTICE aviso del juego. */
     public record Dialogue(int mode, int entityId, String image, String name, String title, String line,
-                           int friendship, String friendshipName, List<Button> buttons) implements CustomPacketPayload {
-        public static final Type<Dialogue> ID = NpcPayloads.id("npc_dialogue_v2");
+                           int friendship, String friendshipName, boolean ai, boolean thinking, List<Button> buttons) implements CustomPacketPayload {
+        public static final Type<Dialogue> ID = NpcPayloads.id("npc_dialogue_v3");
         public static final StreamCodec<RegistryFriendlyByteBuf, Dialogue> CODEC = StreamCodec.ofMember(
                 (payload, buffer) -> { throw new UnsupportedOperationException("Solo se recibe"); },
                 buffer -> {
@@ -41,13 +42,27 @@ public final class NpcPayloads {
                     String line = EconomyPayloads.readUtf(buffer);
                     int friendship = buffer.readUnsignedByte();
                     String friendshipName = EconomyPayloads.readUtf(buffer);
+                    int flags = buffer.readUnsignedByte();
                     int count = buffer.readUnsignedByte();
                     List<Button> buttons = new ArrayList<>(count);
                     for (int i = 0; i < count; i++)
                         buttons.add(new Button(EconomyPayloads.readUtf(buffer), EconomyPayloads.readUtf(buffer),
                                 buffer.readUnsignedByte()));
-                    return new Dialogue(mode, entityId, image, name, title, line, friendship, friendshipName, List.copyOf(buttons));
+                    return new Dialogue(mode, entityId, image, name, title, line, friendship, friendshipName,
+                            (flags & 1) != 0, (flags & 2) != 0, List.copyOf(buttons));
                 });
+        @Override public Type<? extends CustomPacketPayload> type() { return ID; }
+    }
+
+    /** Lo que el jugador escribe al NPC. */
+    public record Chat(String text) implements CustomPacketPayload {
+        public static final Type<Chat> ID = NpcPayloads.id("npc_chat");
+        public static final StreamCodec<RegistryFriendlyByteBuf, Chat> CODEC = StreamCodec.ofMember(
+                (payload, buffer) -> {
+                    buffer.writeByte(PROTOCOL);
+                    EconomyPayloads.writeUtf(buffer, payload.text());
+                },
+                buffer -> { throw new UnsupportedOperationException("Solo se envía"); });
         @Override public Type<? extends CustomPacketPayload> type() { return ID; }
     }
 
