@@ -224,7 +224,7 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(5);
         context.getInput().holdKey(options -> options.keyShift);
         context.waitTicks(10);
-        context.getInput().setCursorPos(427, 240);
+        aim(context);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(20);
         context.getInput().releaseKey(options -> options.keyShift);
@@ -235,10 +235,18 @@ public final class ServerShotTest implements FabricClientGameTest {
     private static void plainClick(ClientGameTestContext context) {
         context.runOnClient(client -> client.gui.setScreen(null));
         context.waitTicks(10);
-        context.getInput().setCursorPos(427, 240);
+        aim(context);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
         context.waitTicks(30);
         current(context, "clic normal");
+    }
+
+    /** Mueve el cursor y vuelve a mirar al aldeano (mover el mouse en juego gira la cámara). */
+    private static void aim(ClientGameTestContext context) {
+        context.getInput().setCursorPos(427, 240);
+        context.waitTicks(5);
+        console(context, "execute as Player0 at @s run tp @s ~ ~ ~ 0 20");
+        context.waitTicks(10);
     }
 
     private static void front(ClientGameTestContext context) {
@@ -294,6 +302,7 @@ public final class ServerShotTest implements FabricClientGameTest {
         tap(context, "Patrullar");
         snap(context, "p01-patrulla");
         tap(context, "Adiós");
+        console(context, "data merge entity @e[type=villager,limit=1] {NoAI:0b}");
         for (int i = 0; i < 6; i++) {
             context.waitTicks(100);
             villagers(context, "patrulla " + (i + 1) * 5 + " s");
