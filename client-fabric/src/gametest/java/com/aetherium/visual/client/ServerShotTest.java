@@ -203,6 +203,58 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(3);
     }
 
+    private static void villagers(ClientGameTestContext context, String what) {
+        context.runOnClient(client -> {
+            for (var entity : client.level.entitiesForRendering()) {
+                if (entity instanceof net.minecraft.world.entity.npc.villager.Villager) {
+                    System.out.println("@@CHECK " + what + ": jugador=" + client.player.position() + " aldeano=" + entity.position());
+                }
+            }
+        });
+    }
+
+    private static void say(ClientGameTestContext context, String text) {
+        type(context, text);
+        press(context, InputConstants.KEY_RETURN);
+        context.waitTicks(80);
+    }
+
+    private static void sneakClick(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(5);
+        context.getInput().holdKey(options -> options.keyShift);
+        context.waitTicks(10);
+        context.getInput().setCursorPos(427, 240);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(20);
+        context.getInput().releaseKey(options -> options.keyShift);
+        context.waitTicks(60);
+        current(context, "agachado + clic derecho");
+    }
+
+    private static void plainClick(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        context.waitTicks(10);
+        context.getInput().setCursorPos(427, 240);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+        context.waitTicks(30);
+        current(context, "clic normal");
+    }
+
+    private static void front(ClientGameTestContext context) {
+        console(context, "execute at Player0 run tp Player0 ~ ~ ~ 0 20");
+        console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~ ~ ~2 180 0");
+        context.waitTicks(20);
+    }
+
+    private static void shell(String command) {
+        try {
+            new ProcessBuilder("bash", "-c", command).inheritIO().start().waitFor();
+        } catch (java.io.IOException | InterruptedException exception) {
+            throw new IllegalStateException(exception);
+        }
+    }
+
     @Override
     public void runTest(ClientGameTestContext context) {
         context.getInput().resizeWindow(854, 480);
@@ -210,75 +262,100 @@ public final class ServerShotTest implements FabricClientGameTest {
         connect(context);
         context.waitTicks(100);
         console(context, "op Player0");
+        context.runOnClient(client -> client.player.connection.sendCommand("balance"));
+        context.waitTicks(20);
         talk(context, "11111111-1111-1111-1111-111111111111");
         context.waitTicks(60);
-        snap(context, "p01-saludo");
-        // Sin permisos de administrador: así se ve lo que ve un jugador normal.
-        tap(context, "Adiós");
-        console(context, "deop Player0");
-        talkAgain(context);
-        context.waitTicks(60);
-        snap(context, "p02-jugador-normal");
-        type(context, "Hola Tomas, ¿qué opinas de los dragones e ir de pesca?");
-        press(context, InputConstants.KEY_RETURN);
-        snap(context, "p03-pensando");
-        context.waitTicks(80);
-        snap(context, "p04-respuesta");
-        type(context, "¿y te acuerdas de lo que te dije?");
-        tap(context, "Enviar");
-        context.waitTicks(80);
-        snap(context, "p05-segunda-respuesta");
-        context.runOnClient(client -> client.player.connection.sendCommand("balance"));
-        context.waitTicks(40);
+        say(context, "me llamo Dario y me gusta pescar");
         tap(context, "Contratar 500 AC");
         context.waitTicks(60);
-        snap(context, "p06-contratado");
-        type(context, "gracias por aceptar");
-        press(context, InputConstants.KEY_RETURN);
-        context.waitTicks(80);
         tap(context, "Seguir");
+        tap(context, "Sígueme");
+        tap(context, "Adiós");
         console(context, "data merge entity @e[type=villager,limit=1] {NoAI:0b}");
-        console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~ ~ ~6");
-        context.waitTicks(10);
-        distance(context, "antes de Ven aqui");
-        tap(context, "Ven aquí");
-        context.waitTicks(120);
-        distance(context, "despues de Ven aqui");
+        console(context, "execute at Player0 run tp Player0 ~12 ~ ~");
+        context.waitTicks(20);
+        distance(context, "Sigueme: recien alejado");
+        context.waitTicks(200);
+        distance(context, "Sigueme: 10 s despues");
+        talkAgainAt(context);
+        tap(context, "Seguir");
         tap(context, "Detente");
-        snap(context, "p07-seguir");
-        tap(context, "Militar");
-        tap(context, "Alistar");
-        tap(context, "Cambiar rol");
-        tap(context, "Defender");
-        snap(context, "p08-militar");
         tap(context, "Ruta");
         tap(context, "Marcar punto");
-        snap(context, "p09-ruta");
-        context.getInput().resizeWindow(640, 480);
-        context.waitTicks(20);
-        snap(context, "p10-chica");
-        context.getInput().resizeWindow(1280, 720);
-        context.waitTicks(20);
-        snap(context, "p11-grande");
-        context.getInput().resizeWindow(854, 480);
-        context.waitTicks(20);
-        type(context, "provoca un error");
-        press(context, InputConstants.KEY_RETURN);
-        context.waitTicks(80);
-        snap(context, "p12-ia-caida");
-        tap(context, "Trato");
-        tap(context, "Estado");
-        tap(context, "Despedir");
-        snap(context, "p13-confirmar-despido");
-        tap(context, "Despedir");
-        context.waitTicks(20);
-        snap(context, "p14-despedido");
         tap(context, "Adiós");
-        current(context, "tras Adios");
-        context.runOnClient(client -> client.player.connection.sendCommand("balance"));
+        console(context, "execute at Player0 run tp Player0 ~8 ~ ~");
+        context.waitTicks(20);
+        console(context, "execute at Player0 run tp @e[type=villager,limit=1] ~1 ~ ~1");
+        context.waitTicks(20);
+        talkAgainAt(context);
+        tap(context, "Ruta");
+        tap(context, "Marcar punto");
+        tap(context, "Patrullar");
+        snap(context, "p01-patrulla");
+        tap(context, "Adiós");
+        for (int i = 0; i < 6; i++) {
+            context.waitTicks(100);
+            villagers(context, "patrulla " + (i + 1) * 5 + " s");
+        }
+        talkAgainAt(context);
+        tap(context, "Seguir");
+        tap(context, "Detente");
+        tap(context, "Trato");
+        tap(context, "Comerciar");
         context.waitTicks(40);
-        context.takeScreenshot("p15-saldo-final");
+        snap(context, "p02-comerciar");
+
+        // Aldeano común.
+        context.runOnClient(client -> client.gui.setScreen(null));
+        console(context, "kill @e[type=villager]");
+        console(context, "deop Player0");
+        console(context, "execute at Player0 run tp Player0 ~ ~ ~ 0 20");
+        console(context, "execute at Player0 run summon villager ~ ~ ~2 {NoAI:1b,Silent:1b,VillagerData:{profession:\"minecraft:farmer\",level:2,type:\"minecraft:plains\"},Xp:10}");
+        context.waitTicks(30);
+        plainClick(context);
+        snap(context, "p03-comercio-normal");
+        sneakClick(context);
+        snap(context, "p04-aldeano-comun");
+        say(context, "¿qué estás sembrando este año?");
+        tap(context, "Contratar 500 AC");
+        context.waitTicks(60);
+        snap(context, "p05-aldeano-contratado");
+        tap(context, "Adiós");
+        plainClick(context);
+        snap(context, "p06-contratado-clic-normal");
+        sneakClick(context);
+        tap(context, "Trato");
+        tap(context, "Despedir");
+        tap(context, "Despedir");
+        context.waitTicks(20);
+        snap(context, "p07-despedido");
+        tap(context, "Adiós");
+
+        // Reinicio real del servidor: Tomas debe recordar.
         leave(context);
+        shell("pkill -f 'tail -f consola'; echo");
+        shell("cd /tmp/srv && printf 'stop\n' > /dev/null; pkill -INT -f 'paper.jar'; for i in $(seq 1 60); do pgrep -f 'paper.jar' >/dev/null || break; sleep 1; done");
+        shell("cd /tmp/srv && grep -c . plugins/Aetherium-NPC-LIFE/memoria.yml | sed 's/^/@@CHECK lineas de memoria.yml: /'; mv server.log server1.log");
+        shell("cd /tmp/srv && (tail -f consola | java -Xmx1G -jar paper.jar nogui > server.log 2>&1 &) ; for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done");
+        context.waitTicks(40);
+        connect(context);
+        context.waitTicks(100);
+        console(context, "op Player0");
+        talk(context, "11111111-1111-1111-1111-111111111111");
+        context.waitTicks(60);
+        say(context, "¿te acuerdas de mí?");
+        snap(context, "p08-tras-reiniciar");
+        tap(context, "Adiós");
+        leave(context);
+    }
+
+    private static void talkAgainAt(ClientGameTestContext context) {
+        context.runOnClient(client -> client.gui.setScreen(null));
+        console(context, "data merge entity @e[type=villager,limit=1] {NoAI:1b}");
+        front(context);
+        talkAgain(context);
+        context.waitTicks(40);
     }
 
     private static void talk(ClientGameTestContext context, String id) {
