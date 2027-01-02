@@ -219,8 +219,13 @@ public final class ServerShotTest implements FabricClientGameTest {
         context.waitTicks(80);
     }
 
+    /** Cierra como el jugador (Esc), para que el servidor también cierre el comercio. */
+    private static void close(ClientGameTestContext context) {
+        if (context.computeOnClient(client -> client.gui.screen() != null)) press(context, InputConstants.KEY_ESCAPE);
+    }
+
     private static void sneakClick(ClientGameTestContext context) {
-        context.runOnClient(client -> client.gui.setScreen(null));
+        close(context);
         context.waitTicks(5);
         context.getInput().holdKey(options -> options.keyShift);
         context.waitTicks(10);
@@ -233,7 +238,7 @@ public final class ServerShotTest implements FabricClientGameTest {
     }
 
     private static void plainClick(ClientGameTestContext context) {
-        context.runOnClient(client -> client.gui.setScreen(null));
+        close(context);
         context.waitTicks(10);
         aim(context);
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
@@ -342,11 +347,12 @@ public final class ServerShotTest implements FabricClientGameTest {
         tap(context, "Adiós");
 
         // Reinicio real del servidor: Tomas debe recordar.
-        leave(context);
-        shell("pkill -f 'tail -f consola'; echo");
-        shell("cd /tmp/srv && printf 'stop\n' > /dev/null; pkill -INT -f 'paper.jar'; for i in $(seq 1 60); do pgrep -f 'paper.jar' >/dev/null || break; sleep 1; done");
-        shell("cd /tmp/srv && grep -c . plugins/Aetherium-NPC-LIFE/memoria.yml | sed 's/^/@@CHECK lineas de memoria.yml: /'; mv server.log server1.log");
-        shell("cd /tmp/srv && (tail -f consola | java -Xmx1G -jar paper.jar nogui > server.log 2>&1 &) ; for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done");
+        console(context, "stop");
+        context.waitTicks(40);
+        context.setScreen(TitleScreen::new);
+        shell("for i in $(seq 1 60); do pgrep -f '[p]aper.jar' >/dev/null || break; sleep 1; done; pkill -f '[t]ail -f consola'; true");
+        shell("cd /tmp/srv && echo \"lineas de memoria.yml: $(grep -c . plugins/Aetherium-NPC-LIFE/memoria.yml)\" >> /tmp/ia.log; mv server.log server1.log");
+        shell("cd /tmp/srv && (tail -f consola | java -Xmx1G -jar paper.jar nogui > server.log 2>&1 &) </dev/null >/dev/null 2>&1; for i in $(seq 1 90); do grep -q 'Done (' server.log && break; sleep 2; done");
         context.waitTicks(40);
         connect(context);
         context.waitTicks(100);
