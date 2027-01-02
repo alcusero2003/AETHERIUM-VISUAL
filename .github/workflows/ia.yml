@@ -12,5 +12,5 @@ jobs:
           curl -fsSL https://ollama.com/install.sh | sh
           (nproc; free -g) || true
           curl -s --retry 10 --retry-connrefused --retry-delay 2 http://localhost:11434/ >/dev/null || (nohup ollama serve >/tmp/o.log 2>&1 & sleep 5)
-          for m in qwen2.5:3b gemma3:4b qwen2.5:7b llama3.1:8b; do ollama pull $m >/dev/null 2>&1; done
+          for m in gemma3:4b llama3.1:8b; do ollama pull $m >/dev/null 2>&1; done
           python3 probar.py
